@@ -514,6 +514,16 @@ The detector found at most 1 of 4 shifts per scenario. Which policy is best depe
 consistent with the policy-selection result. Not covered: request-rate changes (they do not change eviction
 order in an object-count cache without time-based expiry) and object-size changes (see byte-level results).
 
+## Final-report analyses: randomized policies, winner persistence, per-source transfer, one-hit share
+
+**Randomized policies (`scripts/seed_average.py`, `scripts/fix_random_rates.py`).** CACHEUS, LHD and LeCaR are randomized in libCacheSim and the Python binding exposes no seed. `switching.py` and `s3fifo_tuning.py` compute per-window hit rates by simulating growing prefixes (500k, 1M, ... 3M requests) as separate runs and differencing the cumulative hits. That is exact for the deterministic candidates, but for the three randomized policies each prefix is an independent draw, so the difference amplifies run-to-run noise (14 of 2052 window rates fell outside [0, 1]). We re-ran each randomized policy 5 times as one continuous per-request run and averaged the per-window rates; `s3fifo_tuning_raw_avg_f{fr}.csv` holds the corrected rates. Within a continuous run, CACHEUS varies by about 0.7 to 1.0 hit-rate points per window between runs on average; LHD and LeCaR vary by at most about 0.13. With averaged rates the per-window ceiling over default S3-FIFO (relative miss-ratio reduction vs ARC, windows 2 to 6) is +2.30% [1.13, 4.10] at 1%, +2.28% [1.67, 2.94] at 5% and +3.07% [2.25, 4.03] at 10%, down from +2.67%, +3.47% and +4.21% with the differenced rates. Plan outcomes (margin rule, learned switcher, re-tuning) were produced by simulating each plan and are not affected, although the switchers chose their plans from the differenced rates.
+
+**Winner persistence (`scripts/winner_persistence.py`, corrected rates).** Among all 17 candidates, last window's winner is still the best in the next window 54%, 49% and 42% of the time at 1%, 5% and 10% caches, and within one hit-rate point of the best 93%, 85% and 78% of the time. Following last window's winner with free switching loses 0.20, 0.64 and 1.08 points against the per-window ceiling.
+
+**Per-source transfer (`scripts/source_breakdown.py`).** At 1% the margin rule beats the learned switcher by +1.70% [0.67, 3.00] (better on 24 of 38 traces); at 5% and 10% the two are indistinguishable (+0.07% and +0.02%). The learned switcher's transfer gap is largest on CloudPhysics at 1% (cross-validated +1.75 points on the training sources, -0.38 on CloudPhysics) and on MSR at 5% and 10%.
+
+**One-hit share and cache size (`scripts/fig_onehit.py`, `results/real/figures/fig8_onehit_by_size.png`).** Traces are split into thirds by one-hit share. The room over default S3-FIFO is largest on the reuse-heavy third (+4.0%, +3.5% and +4.6% at 1%, 5% and 10%), but the margin rule only realizes gains at 1% (+2.2% on the reuse-heavy third, +1.4% on the middle third).
+
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
    the fixed one: precision 1.00, recall 0.97, mean delay 1,667 vs 1,757 accesses, and it is on for

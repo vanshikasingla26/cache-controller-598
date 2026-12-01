@@ -1,0 +1,343 @@
+trace,source,same,within1,rank,regret,fraction,set
+msr:hm_0,msr,0.4,1.0,4.0,0.17552000000001228,0.01,all 17
+msr:prn_0,msr,0.4,0.8,4.4,0.4254000000000275,0.01,all 17
+msr:prn_1,msr,0.8,1.0,1.8,0.18412000000000006,0.01,all 17
+msr:proj_0,msr,0.2,1.0,2.6,0.17992000000002123,0.01,all 17
+msr:proj_4,msr,0.4,0.8,4.4,0.4092240000000061,0.01,all 17
+msr:prxy_0,msr,1.0,1.0,1.0,0.0,0.01,all 17
+msr:src1_0,msr,0.4,0.8,4.2,0.3554880000000059,0.01,all 17
+msr:usr_2,msr,0.4,0.6,7.4,0.7930800000000022,0.01,all 17
+msr:web_2,msr,0.4,1.0,3.0,0.14208000000000193,0.01,all 17
+cp:w100,cp,0.6,1.0,1.6,0.01664000000000172,0.01,all 17
+cp:w101,cp,0.6,1.0,1.6,0.0364399999999776,0.01,all 17
+cp:w102,cp,0.4,1.0,2.8,0.23896000000000867,0.01,all 17
+cp:w103,cp,0.4,1.0,1.6,0.039400000000000546,0.01,all 17
+cp:w104,cp,0.0,0.6,6.2,0.9414559999999996,0.01,all 17
+cp:w105,cp,0.2,0.8,4.0,0.40879999999999195,0.01,all 17
+cp:w106,cp,1.0,1.0,1.0,0.0,0.01,all 17
+cp:w18,cp,0.6,0.8,4.0,0.41403999999999996,0.01,all 17
+cp:w19,cp,0.6,0.8,1.6,0.37240000000000373,0.01,all 17
+cp:w32,cp,0.0,0.8,6.0,1.0168479999999844,0.01,all 17
+cp:w33,cp,1.0,1.0,1.0,0.0,0.01,all 17
+cp:w36,cp,0.4,1.0,1.6,0.0037200000000154887,0.01,all 17
+cp:w37,cp,0.6,0.8,2.6,0.20615200000000639,0.01,all 17
+cp:w40,cp,1.0,1.0,1.0,0.0,0.01,all 17
+cp:w41,cp,0.2,1.0,2.2,0.003839999999996735,0.01,all 17
+cp:w42,cp,0.0,1.0,3.4,0.1729600000000196,0.01,all 17
+cp:w43,cp,1.0,1.0,1.0,0.0,0.01,all 17
+ali:alibabaBlock_0,ali,0.6,1.0,1.4,0.03836799999999414,0.01,all 17
+ali:alibabaBlock_100,ali,0.4,1.0,3.8,0.03948000000001194,0.01,all 17
+ali:alibabaBlock_11,ali,1.0,1.0,1.0,0.0,0.01,all 17
+ali:alibabaBlock_14,ali,0.4,1.0,2.0,0.10844000000000449,0.01,all 17
+ali:alibabaBlock_15,ali,1.0,1.0,1.0,0.0,0.01,all 17
+ali:alibabaBlock_150,ali,0.6,1.0,1.8,0.011959999999986337,0.01,all 17
+ali:alibabaBlock_165,ali,0.0,0.8,6.2,0.6771200000000135,0.01,all 17
+ali:alibabaBlock_166,ali,0.8,1.0,1.2,0.0014800000000001034,0.01,all 17
+meta:block_traces_1,meta,0.8,1.0,1.2,0.03852799999999803,0.01,all 17
+meta:block_traces_2,meta,0.6,1.0,2.2,0.07112800000001869,0.01,all 17
+meta:block_traces_3,meta,0.6,1.0,1.6,0.011255999999998777,0.01,all 17
+meta:block_traces_4,meta,0.6,1.0,1.8,0.18515999999999339,0.01,all 17
+msr:hm_0,msr,0.2,1.0,3.2,0.15056000000000508,0.01,8 S3-FIFO settings
+msr:prn_0,msr,0.8,1.0,1.2,0.01900000000001114,0.01,8 S3-FIFO settings
+msr:prn_1,msr,0.8,1.0,1.6,0.18412000000000006,0.01,8 S3-FIFO settings
+msr:proj_0,msr,0.2,1.0,2.4,0.17992000000002123,0.01,8 S3-FIFO settings
+msr:proj_4,msr,0.4,0.8,3.2,0.267919999999998,0.01,8 S3-FIFO settings
+msr:prxy_0,msr,0.8,1.0,1.4,0.0454800000000084,0.01,8 S3-FIFO settings
+msr:src1_0,msr,0.8,1.0,1.4,0.06139999999999794,0.01,8 S3-FIFO settings
+msr:usr_2,msr,0.2,1.0,4.0,0.316000000000008,0.01,8 S3-FIFO settings
+msr:web_2,msr,0.4,0.8,3.8,0.30179999999999196,0.01,8 S3-FIFO settings
+cp:w100,cp,0.6,1.0,1.4,0.01664000000000172,0.01,8 S3-FIFO settings
+cp:w101,cp,0.6,1.0,1.4,0.0364399999999776,0.01,8 S3-FIFO settings
+cp:w102,cp,0.4,1.0,1.8,0.23896000000000867,0.01,8 S3-FIFO settings
+cp:w103,cp,0.8,1.0,1.2,0.028200000000001068,0.01,8 S3-FIFO settings
+cp:w104,cp,0.2,0.6,4.0,0.8121600000000017,0.01,8 S3-FIFO settings
+cp:w105,cp,0.0,1.0,3.4,0.2592000000000022,0.01,8 S3-FIFO settings
+cp:w106,cp,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+cp:w18,cp,0.6,0.8,3.2,0.41403999999999996,0.01,8 S3-FIFO settings
+cp:w19,cp,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+cp:w32,cp,0.4,0.8,2.4,0.6811999999999893,0.01,8 S3-FIFO settings
+cp:w33,cp,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+cp:w36,cp,0.4,1.0,1.6,0.0037200000000154887,0.01,8 S3-FIFO settings
+cp:w37,cp,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+cp:w40,cp,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+cp:w41,cp,0.2,1.0,2.2,0.003839999999996735,0.01,8 S3-FIFO settings
+cp:w42,cp,0.0,1.0,2.6,0.12148000000001558,0.01,8 S3-FIFO settings
+cp:w43,cp,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+ali:alibabaBlock_0,ali,0.6,1.0,1.4,0.022280000000002076,0.01,8 S3-FIFO settings
+ali:alibabaBlock_100,ali,0.4,1.0,3.4,0.03948000000001194,0.01,8 S3-FIFO settings
+ali:alibabaBlock_11,ali,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+ali:alibabaBlock_14,ali,0.4,1.0,1.8,0.1292000000000158,0.01,8 S3-FIFO settings
+ali:alibabaBlock_15,ali,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+ali:alibabaBlock_150,ali,0.6,1.0,1.6,0.023559999999994828,0.01,8 S3-FIFO settings
+ali:alibabaBlock_165,ali,0.2,0.6,4.6,0.7609600000000043,0.01,8 S3-FIFO settings
+ali:alibabaBlock_166,ali,0.8,1.0,1.2,0.004240000000002198,0.01,8 S3-FIFO settings
+meta:block_traces_1,meta,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+meta:block_traces_2,meta,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+meta:block_traces_3,meta,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+meta:block_traces_4,meta,1.0,1.0,1.0,0.0,0.01,8 S3-FIFO settings
+msr:hm_0,msr,0.6,1.0,1.4,0.0828800000000129,0.01,9 policies
+msr:prn_0,msr,0.6,1.0,2.6,0.15980000000000133,0.01,9 policies
+msr:prn_1,msr,0.4,0.8,2.4,0.4188319999999905,0.01,9 policies
+msr:proj_0,msr,0.6,1.0,1.6,0.17808000000002125,0.01,9 policies
+msr:proj_4,msr,0.4,0.8,2.0,0.40898400000000396,0.01,9 policies
+msr:prxy_0,msr,1.0,1.0,1.0,0.0,0.01,9 policies
+msr:src1_0,msr,0.4,0.8,2.4,0.3554880000000059,0.01,9 policies
+msr:usr_2,msr,0.4,0.6,3.2,0.7566800000000005,0.01,9 policies
+msr:web_2,msr,0.6,1.0,1.4,0.05459999999998799,0.01,9 policies
+cp:w100,cp,1.0,1.0,1.0,0.0,0.01,9 policies
+cp:w101,cp,1.0,1.0,1.0,0.0,0.01,9 policies
+cp:w102,cp,0.8,1.0,1.2,0.08272000000000049,0.01,9 policies
+cp:w103,cp,0.6,1.0,1.4,0.017360000000000042,0.01,9 policies
+cp:w104,cp,0.4,0.8,2.2,0.40225600000000766,0.01,9 policies
+cp:w105,cp,0.4,0.8,2.8,0.5436000000000085,0.01,9 policies
+cp:w106,cp,1.0,1.0,1.0,0.0,0.01,9 policies
+cp:w18,cp,0.6,0.8,2.6,0.3148800000000026,0.01,9 policies
+cp:w19,cp,1.0,1.0,1.0,0.0,0.01,9 policies
+cp:w32,cp,0.0,0.6,3.8,1.3743279999999978,0.01,9 policies
+cp:w33,cp,0.6,1.0,1.4,0.002648000000002071,0.01,9 policies
+cp:w36,cp,1.0,1.0,1.0,0.0,0.01,9 policies
+cp:w37,cp,0.4,0.8,2.4,0.4402479999999908,0.01,9 policies
+cp:w40,cp,1.0,1.0,1.0,0.0,0.01,9 policies
+cp:w41,cp,0.8,1.0,1.4,0.008375999999998385,0.01,9 policies
+cp:w42,cp,0.2,1.0,2.4,0.24755999999999556,0.01,9 policies
+cp:w43,cp,1.0,1.0,1.0,0.0,0.01,9 policies
+ali:alibabaBlock_0,ali,0.6,1.0,1.4,0.04870400000000075,0.01,9 policies
+ali:alibabaBlock_100,ali,0.8,1.0,1.4,0.00908,0.01,9 policies
+ali:alibabaBlock_11,ali,1.0,1.0,1.0,0.0,0.01,9 policies
+ali:alibabaBlock_14,ali,0.6,1.0,1.4,0.09671999999998207,0.01,9 policies
+ali:alibabaBlock_15,ali,1.0,1.0,1.0,0.0,0.01,9 policies
+ali:alibabaBlock_150,ali,0.8,1.0,1.2,0.00999999999999659,0.01,9 policies
+ali:alibabaBlock_165,ali,0.2,1.0,2.2,0.46540000000000814,0.01,9 policies
+ali:alibabaBlock_166,ali,1.0,1.0,1.0,0.0,0.01,9 policies
+meta:block_traces_1,meta,0.8,1.0,1.2,0.03852799999999803,0.01,9 policies
+meta:block_traces_2,meta,0.6,1.0,2.2,0.07112800000001869,0.01,9 policies
+meta:block_traces_3,meta,0.6,1.0,1.6,0.011255999999998777,0.01,9 policies
+meta:block_traces_4,meta,0.6,1.0,1.8,0.18515999999999339,0.01,9 policies
+msr:hm_0,msr,0.2,1.0,4.2,0.3128399999999729,0.05,all 17
+msr:prn_0,msr,0.8,0.8,2.4,0.3436000000000007,0.05,all 17
+msr:prn_1,msr,0.2,0.6,4.6,2.134999999999991,0.05,all 17
+msr:proj_0,msr,0.0,0.8,8.0,1.1523999999999859,0.05,all 17
+msr:proj_4,msr,0.6,0.8,4.8,2.7584800000000103,0.05,all 17
+msr:prxy_0,msr,0.2,1.0,3.2,0.13896000000000014,0.05,all 17
+msr:src1_0,msr,0.4,0.8,4.0,0.546439999999988,0.05,all 17
+msr:usr_2,msr,0.2,0.6,8.2,2.285928,0.05,all 17
+msr:web_2,msr,0.0,0.8,5.4,0.4932799999999964,0.05,all 17
+cp:w100,cp,1.0,1.0,1.0,0.0,0.05,all 17
+cp:w101,cp,0.4,1.0,1.8,0.07675999999999945,0.05,all 17
+cp:w102,cp,0.6,1.0,3.2,0.12183199999999203,0.05,all 17
+cp:w103,cp,0.2,0.6,5.0,0.6159599999999983,0.05,all 17
+cp:w104,cp,0.4,0.6,6.2,1.9104000000000212,0.05,all 17
+cp:w105,cp,0.2,1.0,3.8,0.23892000000000096,0.05,all 17
+cp:w106,cp,0.4,1.0,2.2,0.16640000000000868,0.05,all 17
+cp:w18,cp,0.2,0.8,4.6,0.31084000000000145,0.05,all 17
+cp:w19,cp,0.4,0.6,3.2,2.2924399999999743,0.05,all 17
+cp:w32,cp,0.0,0.0,10.6,2.507839999999993,0.05,all 17
+cp:w33,cp,1.0,1.0,1.0,0.0,0.05,all 17
+cp:w36,cp,1.0,1.0,1.0,0.0,0.05,all 17
+cp:w37,cp,0.4,0.8,2.8,0.5011999999999986,0.05,all 17
+cp:w40,cp,1.0,1.0,1.0,0.0,0.05,all 17
+cp:w41,cp,1.0,1.0,1.0,0.0,0.05,all 17
+cp:w42,cp,0.0,0.2,9.6,3.278248000000027,0.05,all 17
+cp:w43,cp,0.8,1.0,1.6,0.09152000000000556,0.05,all 17
+ali:alibabaBlock_0,ali,0.4,1.0,2.0,0.053439999999999085,0.05,all 17
+ali:alibabaBlock_100,ali,0.2,1.0,4.0,0.12561599999999185,0.05,all 17
+ali:alibabaBlock_11,ali,0.0,1.0,2.4,0.0383999999999773,0.05,all 17
+ali:alibabaBlock_14,ali,0.4,0.8,1.8,0.4470000000000084,0.05,all 17
+ali:alibabaBlock_15,ali,0.6,1.0,1.4,0.045160000000004176,0.05,all 17
+ali:alibabaBlock_150,ali,1.0,1.0,1.0,0.0,0.05,all 17
+ali:alibabaBlock_165,ali,0.6,0.6,4.6,1.280480000000003,0.05,all 17
+ali:alibabaBlock_166,ali,1.0,1.0,1.0,0.0,0.05,all 17
+meta:block_traces_1,meta,0.8,1.0,1.2,0.002488000000005286,0.05,all 17
+meta:block_traces_2,meta,0.6,1.0,1.6,0.030544000000010386,0.05,all 17
+meta:block_traces_3,meta,0.4,1.0,2.2,0.06214399999999074,0.05,all 17
+meta:block_traces_4,meta,1.0,1.0,1.0,1.8474111129762605e-14,0.05,all 17
+msr:hm_0,msr,0.2,1.0,3.4,0.3128399999999729,0.05,8 S3-FIFO settings
+msr:prn_0,msr,0.0,0.8,5.6,0.5073200000000412,0.05,8 S3-FIFO settings
+msr:prn_1,msr,0.2,0.8,2.2,0.9429200000000051,0.05,8 S3-FIFO settings
+msr:proj_0,msr,0.4,1.0,3.6,0.3395199999999804,0.05,8 S3-FIFO settings
+msr:proj_4,msr,0.4,1.0,2.8,0.25540000000000623,0.05,8 S3-FIFO settings
+msr:prxy_0,msr,0.2,1.0,2.0,0.03207999999998208,0.05,8 S3-FIFO settings
+msr:src1_0,msr,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+msr:usr_2,msr,0.2,0.6,4.2,1.4622400000000095,0.05,8 S3-FIFO settings
+msr:web_2,msr,0.2,0.8,3.4,0.6176400000000063,0.05,8 S3-FIFO settings
+cp:w100,cp,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+cp:w101,cp,0.4,1.0,1.6,0.07675999999999945,0.05,8 S3-FIFO settings
+cp:w102,cp,0.0,1.0,2.8,0.05887999999996794,0.05,8 S3-FIFO settings
+cp:w103,cp,0.4,0.8,3.0,0.5478000000000023,0.05,8 S3-FIFO settings
+cp:w104,cp,0.4,0.8,2.8,0.6813200000000244,0.05,8 S3-FIFO settings
+cp:w105,cp,0.2,1.0,3.0,0.23635999999999271,0.05,8 S3-FIFO settings
+cp:w106,cp,0.6,1.0,1.4,0.024800000000010414,0.05,8 S3-FIFO settings
+cp:w18,cp,0.0,0.8,3.8,0.6206800000000041,0.05,8 S3-FIFO settings
+cp:w19,cp,0.6,1.0,1.4,0.01487999999998948,0.05,8 S3-FIFO settings
+cp:w32,cp,0.0,0.0,6.0,2.2971599999999937,0.05,8 S3-FIFO settings
+cp:w33,cp,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+cp:w36,cp,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+cp:w37,cp,0.6,0.8,2.2,0.40179999999999866,0.05,8 S3-FIFO settings
+cp:w40,cp,0.8,1.0,1.2,0.0007200000000011642,0.05,8 S3-FIFO settings
+cp:w41,cp,0.6,1.0,1.4,0.028239999999999554,0.05,8 S3-FIFO settings
+cp:w42,cp,0.8,0.8,2.2,0.4781199999999995,0.05,8 S3-FIFO settings
+cp:w43,cp,0.8,1.0,1.4,0.09152000000000556,0.05,8 S3-FIFO settings
+ali:alibabaBlock_0,ali,0.6,1.0,1.4,0.00840000000000174,0.05,8 S3-FIFO settings
+ali:alibabaBlock_100,ali,0.6,1.0,1.8,0.041799999999999976,0.05,8 S3-FIFO settings
+ali:alibabaBlock_11,ali,0.2,1.0,1.8,0.007799999999980401,0.05,8 S3-FIFO settings
+ali:alibabaBlock_14,ali,0.4,0.8,2.4,0.32988,0.05,8 S3-FIFO settings
+ali:alibabaBlock_15,ali,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+ali:alibabaBlock_150,ali,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+ali:alibabaBlock_165,ali,0.4,0.4,4.4,3.058520000000017,0.05,8 S3-FIFO settings
+ali:alibabaBlock_166,ali,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+meta:block_traces_1,meta,0.0,1.0,2.0,0.025679999999996993,0.05,8 S3-FIFO settings
+meta:block_traces_2,meta,0.6,1.0,1.4,0.004599999999999227,0.05,8 S3-FIFO settings
+meta:block_traces_3,meta,1.0,1.0,1.0,0.0,0.05,8 S3-FIFO settings
+meta:block_traces_4,meta,0.8,1.0,1.2,0.0020399999999980876,0.05,8 S3-FIFO settings
+msr:hm_0,msr,0.6,1.0,1.6,0.1447600000000108,0.05,9 policies
+msr:prn_0,msr,0.8,0.8,1.2,0.2574399999999997,0.05,9 policies
+msr:prn_1,msr,0.6,0.6,1.8,1.633959999999972,0.05,9 policies
+msr:proj_0,msr,0.6,0.8,2.4,0.8137600000000049,0.05,9 policies
+msr:proj_4,msr,0.6,0.8,2.4,2.7428400000000077,0.05,9 policies
+msr:prxy_0,msr,0.6,1.0,1.6,0.10539999999999736,0.05,9 policies
+msr:src1_0,msr,0.4,0.8,3.4,0.546439999999988,0.05,9 policies
+msr:usr_2,msr,0.4,0.8,3.0,1.9241679999999977,0.05,9 policies
+msr:web_2,msr,0.0,0.4,3.6,2.773199999999988,0.05,9 policies
+cp:w100,cp,1.0,1.0,1.0,0.0,0.05,9 policies
+cp:w101,cp,1.0,1.0,1.0,0.0,0.05,9 policies
+cp:w102,cp,0.6,1.0,1.8,0.0892320000000069,0.05,9 policies
+cp:w103,cp,0.2,0.6,3.0,0.6739439999999945,0.05,9 policies
+cp:w104,cp,0.2,0.4,4.2,1.9152400000000043,0.05,9 policies
+cp:w105,cp,0.4,0.8,1.8,0.5308400000000155,0.05,9 policies
+cp:w106,cp,0.4,1.0,1.6,0.2125600000000091,0.05,9 policies
+cp:w18,cp,0.4,1.0,3.4,0.18179200000000248,0.05,9 policies
+cp:w19,cp,0.6,0.6,1.8,2.286119999999979,0.05,9 policies
+cp:w32,cp,0.0,0.4,4.4,1.9158800000000045,0.05,9 policies
+cp:w33,cp,1.0,1.0,1.0,0.0,0.05,9 policies
+cp:w36,cp,1.0,1.0,1.0,0.0,0.05,9 policies
+cp:w37,cp,0.6,0.8,2.2,0.8575599999999991,0.05,9 policies
+cp:w40,cp,1.0,1.0,1.0,0.0,0.05,9 policies
+cp:w41,cp,1.0,1.0,1.0,0.0,0.05,9 policies
+cp:w42,cp,0.0,0.2,4.8,3.278248000000027,0.05,9 policies
+cp:w43,cp,1.0,1.0,1.0,0.0,0.05,9 policies
+ali:alibabaBlock_0,ali,0.6,1.0,1.4,0.056119999999998525,0.05,9 policies
+ali:alibabaBlock_100,ali,0.2,1.0,2.8,0.17435199999999612,0.05,9 policies
+ali:alibabaBlock_11,ali,0.8,1.0,1.2,0.062439999999995166,0.05,9 policies
+ali:alibabaBlock_14,ali,0.6,1.0,1.6,0.14835999999999955,0.05,9 policies
+ali:alibabaBlock_15,ali,0.2,1.0,1.8,0.0872399999999871,0.05,9 policies
+ali:alibabaBlock_150,ali,0.6,0.8,1.6,0.38124000000000535,0.05,9 policies
+ali:alibabaBlock_165,ali,0.6,0.6,2.4,1.2662000000000035,0.05,9 policies
+ali:alibabaBlock_166,ali,0.8,1.0,1.2,0.023000000000001818,0.05,9 policies
+meta:block_traces_1,meta,0.8,1.0,1.2,0.002488000000005286,0.05,9 policies
+meta:block_traces_2,meta,0.6,1.0,1.6,0.030544000000010386,0.05,9 policies
+meta:block_traces_3,meta,0.4,1.0,1.8,0.06214399999999074,0.05,9 policies
+meta:block_traces_4,meta,1.0,1.0,1.0,1.8474111129762605e-14,0.05,9 policies
+msr:hm_0,msr,0.0,1.0,5.8,0.4041200000000146,0.1,all 17
+msr:prn_0,msr,0.0,0.4,10.2,1.402872000000039,0.1,all 17
+msr:prn_1,msr,0.2,0.2,4.8,1.7514800000000463,0.1,all 17
+msr:proj_0,msr,0.0,0.6,7.0,1.0695999999999928,0.1,all 17
+msr:proj_4,msr,0.6,0.6,4.6,1.7493999999999996,0.1,all 17
+msr:prxy_0,msr,0.0,1.0,5.0,0.11504000000004737,0.1,all 17
+msr:src1_0,msr,0.4,1.0,3.0,0.01336800000001812,0.1,all 17
+msr:usr_2,msr,0.4,0.6,6.2,2.9301439999999905,0.1,all 17
+msr:web_2,msr,0.0,0.2,11.4,10.347359999999998,0.1,all 17
+cp:w100,cp,0.4,1.0,1.6,0.06776000000000977,0.1,all 17
+cp:w101,cp,0.6,0.8,2.0,0.4660799999999924,0.1,all 17
+cp:w102,cp,0.4,0.8,2.4,0.4790400000000119,0.1,all 17
+cp:w103,cp,0.4,0.8,3.4,0.38872000000000073,0.1,all 17
+cp:w104,cp,0.2,0.4,6.2,2.0697599999999925,0.1,all 17
+cp:w105,cp,0.0,0.4,6.0,1.036520000000015,0.1,all 17
+cp:w106,cp,0.8,1.0,2.0,0.14647999999999967,0.1,all 17
+cp:w18,cp,0.2,0.8,6.0,0.8641999999999959,0.1,all 17
+cp:w19,cp,0.8,0.8,1.4,0.5656800000000033,0.1,all 17
+cp:w32,cp,0.0,0.0,10.0,5.713519999999994,0.1,all 17
+cp:w33,cp,0.8,1.0,1.6,0.1602000000000004,0.1,all 17
+cp:w36,cp,1.0,1.0,1.0,0.0,0.1,all 17
+cp:w37,cp,0.0,0.2,9.0,4.686079999999999,0.1,all 17
+cp:w40,cp,1.0,1.0,1.0,0.0,0.1,all 17
+cp:w41,cp,1.0,1.0,1.0,0.0,0.1,all 17
+cp:w42,cp,0.4,0.6,4.6,1.0161599999999988,0.1,all 17
+cp:w43,cp,0.6,1.0,1.4,0.14271999999999352,0.1,all 17
+ali:alibabaBlock_0,ali,0.8,1.0,1.2,0.008999999999994656,0.1,all 17
+ali:alibabaBlock_100,ali,0.6,1.0,2.4,0.08972800000000233,0.1,all 17
+ali:alibabaBlock_11,ali,0.8,1.0,1.8,0.07732000000000454,0.1,all 17
+ali:alibabaBlock_14,ali,0.2,1.0,4.6,0.3218399999999889,0.1,all 17
+ali:alibabaBlock_15,ali,0.8,1.0,1.8,0.07980000000000445,0.1,all 17
+ali:alibabaBlock_150,ali,0.4,0.8,5.0,0.6043599999999912,0.1,all 17
+ali:alibabaBlock_165,ali,0.2,0.6,4.8,1.9001600000000025,0.1,all 17
+ali:alibabaBlock_166,ali,0.6,1.0,2.4,0.0768400000000021,0.1,all 17
+meta:block_traces_1,meta,0.6,1.0,1.6,0.0204000000000093,0.1,all 17
+meta:block_traces_2,meta,0.6,1.0,2.4,0.11273599999999959,0.1,all 17
+meta:block_traces_3,meta,0.2,1.0,3.6,0.17431199999999195,0.1,all 17
+meta:block_traces_4,meta,0.0,1.0,3.4,0.07449600000001907,0.1,all 17
+msr:hm_0,msr,0.2,1.0,3.4,0.23044000000001574,0.1,8 S3-FIFO settings
+msr:prn_0,msr,0.0,1.0,5.0,0.555920000000009,0.1,8 S3-FIFO settings
+msr:prn_1,msr,0.4,0.6,2.4,0.5009599999999977,0.1,8 S3-FIFO settings
+msr:proj_0,msr,0.2,1.0,3.0,0.19443999999999023,0.1,8 S3-FIFO settings
+msr:proj_4,msr,0.6,0.8,2.4,0.21972000000000608,0.1,8 S3-FIFO settings
+msr:prxy_0,msr,0.2,1.0,1.8,0.016880000000045924,0.1,8 S3-FIFO settings
+msr:src1_0,msr,0.8,1.0,1.2,0.00035999999999600794,0.1,8 S3-FIFO settings
+msr:usr_2,msr,0.4,0.8,3.0,1.1901599999999886,0.1,8 S3-FIFO settings
+msr:web_2,msr,0.2,0.4,5.4,5.612959999999999,0.1,8 S3-FIFO settings
+cp:w100,cp,1.0,1.0,1.0,0.0,0.1,8 S3-FIFO settings
+cp:w101,cp,0.8,0.8,1.4,0.2775200000000012,0.1,8 S3-FIFO settings
+cp:w102,cp,0.4,1.0,1.8,0.06483999999998105,0.1,8 S3-FIFO settings
+cp:w103,cp,0.4,0.8,2.6,0.35715999999999043,0.1,8 S3-FIFO settings
+cp:w104,cp,0.2,0.2,3.0,1.8776399999999918,0.1,8 S3-FIFO settings
+cp:w105,cp,0.2,0.6,4.0,0.7900400000000112,0.1,8 S3-FIFO settings
+cp:w106,cp,0.8,1.0,1.6,0.08212000000000046,0.1,8 S3-FIFO settings
+cp:w18,cp,0.4,0.8,2.8,0.43924000000000857,0.1,8 S3-FIFO settings
+cp:w19,cp,0.6,1.0,1.4,0.13139999999999502,0.1,8 S3-FIFO settings
+cp:w32,cp,0.0,0.4,5.4,4.70336000000001,0.1,8 S3-FIFO settings
+cp:w33,cp,0.6,1.0,1.4,0.0035199999999804277,0.1,8 S3-FIFO settings
+cp:w36,cp,1.0,1.0,1.0,0.0,0.1,8 S3-FIFO settings
+cp:w37,cp,0.0,0.4,4.2,1.9396000000000335,0.1,8 S3-FIFO settings
+cp:w40,cp,1.0,1.0,1.0,0.0,0.1,8 S3-FIFO settings
+cp:w41,cp,0.8,1.0,1.2,0.02255999999999858,0.1,8 S3-FIFO settings
+cp:w42,cp,0.4,0.6,2.6,0.8367600000000049,0.1,8 S3-FIFO settings
+cp:w43,cp,0.8,1.0,1.2,0.07792000000000102,0.1,8 S3-FIFO settings
+ali:alibabaBlock_0,ali,1.0,1.0,1.0,0.0,0.1,8 S3-FIFO settings
+ali:alibabaBlock_100,ali,0.4,1.0,2.0,0.10544000000002178,0.1,8 S3-FIFO settings
+ali:alibabaBlock_11,ali,0.6,1.0,2.4,0.07519999999999953,0.1,8 S3-FIFO settings
+ali:alibabaBlock_14,ali,0.0,0.8,4.4,0.5683199999999999,0.1,8 S3-FIFO settings
+ali:alibabaBlock_15,ali,0.6,1.0,2.0,0.042599999999991665,0.1,8 S3-FIFO settings
+ali:alibabaBlock_150,ali,0.4,1.0,3.8,0.18896000000000016,0.1,8 S3-FIFO settings
+ali:alibabaBlock_165,ali,0.4,0.8,1.8,0.7049599999999998,0.1,8 S3-FIFO settings
+ali:alibabaBlock_166,ali,0.6,1.0,2.0,0.08448000000000633,0.1,8 S3-FIFO settings
+meta:block_traces_1,meta,0.8,1.0,1.2,0.015960000000001175,0.1,8 S3-FIFO settings
+meta:block_traces_2,meta,0.8,1.0,1.2,0.016279999999996166,0.1,8 S3-FIFO settings
+meta:block_traces_3,meta,0.6,1.0,1.4,0.017359999999989384,0.1,8 S3-FIFO settings
+meta:block_traces_4,meta,0.8,1.0,1.2,0.03484000000000265,0.1,8 S3-FIFO settings
+msr:hm_0,msr,0.4,1.0,1.8,0.16588000000000563,0.1,9 policies
+msr:prn_0,msr,0.0,0.4,4.6,1.312712000000039,0.1,9 policies
+msr:prn_1,msr,0.2,0.2,2.2,1.5420800000000554,0.1,9 policies
+msr:proj_0,msr,0.2,0.4,4.2,1.7806800000000167,0.1,9 policies
+msr:proj_4,msr,0.6,0.6,3.0,1.816040000000002,0.1,9 policies
+msr:prxy_0,msr,0.4,1.0,2.0,0.08832000000000165,0.1,9 policies
+msr:src1_0,msr,0.8,1.0,1.8,0.001208000000000009,0.1,9 policies
+msr:usr_2,msr,0.4,0.6,2.0,2.256344000000012,0.1,9 policies
+msr:web_2,msr,0.0,0.2,6.2,9.549319999999986,0.1,9 policies
+cp:w100,cp,1.0,1.0,1.0,0.0,0.1,9 policies
+cp:w101,cp,0.4,1.0,1.6,0.19519999999999554,0.1,9 policies
+cp:w102,cp,0.4,0.8,2.0,0.4790400000000119,0.1,9 policies
+cp:w103,cp,0.4,0.6,3.2,0.6201680000000096,0.1,9 policies
+cp:w104,cp,0.4,0.4,5.0,2.4243280000000005,0.1,9 policies
+cp:w105,cp,0.4,0.8,1.8,0.6305200000000113,0.1,9 policies
+cp:w106,cp,0.8,1.0,1.2,0.14139999999999872,0.1,9 policies
+cp:w18,cp,0.2,0.8,4.4,0.407199999999997,0.1,9 policies
+cp:w19,cp,0.8,0.8,1.6,1.560920000000003,0.1,9 policies
+cp:w32,cp,0.2,0.2,4.4,5.134840000000006,0.1,9 policies
+cp:w33,cp,0.8,1.0,1.6,0.1602000000000004,0.1,9 policies
+cp:w36,cp,1.0,1.0,1.0,0.0,0.1,9 policies
+cp:w37,cp,0.0,0.0,5.4,5.785647999999979,0.1,9 policies
+cp:w40,cp,1.0,1.0,1.0,0.0,0.1,9 policies
+cp:w41,cp,1.0,1.0,1.0,0.0,0.1,9 policies
+cp:w42,cp,0.4,0.6,2.6,0.8987599999999961,0.1,9 policies
+cp:w43,cp,0.6,1.0,1.4,0.27576000000001527,0.1,9 policies
+ali:alibabaBlock_0,ali,0.6,1.0,1.4,0.01512000000000029,0.1,9 policies
+ali:alibabaBlock_100,ali,0.6,1.0,3.0,0.14008800000000043,0.1,9 policies
+ali:alibabaBlock_11,ali,0.8,1.0,1.2,0.05523999999999063,0.1,9 policies
+ali:alibabaBlock_14,ali,0.6,1.0,1.4,0.20335999999999502,0.1,9 policies
+ali:alibabaBlock_15,ali,0.8,1.0,1.2,0.06863999999999919,0.1,9 policies
+ali:alibabaBlock_150,ali,0.4,0.8,2.2,0.4369599999999991,0.1,9 policies
+ali:alibabaBlock_165,ali,0.4,0.6,2.8,1.7469999999999941,0.1,9 policies
+ali:alibabaBlock_166,ali,0.8,1.0,1.2,0.0163999999999902,0.1,9 policies
+meta:block_traces_1,meta,0.6,0.8,2.8,3.330736000000003,0.1,9 policies
+meta:block_traces_2,meta,0.8,1.0,1.2,0.006391999999999598,0.1,9 policies
+meta:block_traces_3,meta,0.4,1.0,2.0,0.13199199999999395,0.1,9 policies
+meta:block_traces_4,meta,0.4,1.0,1.8,0.023224000000000446,0.1,9 policies
