@@ -1,0 +1,21 @@
+PER-SOURCE TRANSFER, cache 1%, windows 2-6. Gains over default S3-FIFO in hit-rate points (relative miss-ratio reduction vs ARC, minus default, in brackets)
+  source   n  learned: CV on train -> held-out   gap    margin rule        re-tune
+  ali     8   +0.96 ->  -0.28 (-0.34%)   -1.24   +0.12 (+0.17%)   -0.19 (-0.26%)
+  cp     17   +1.75 ->  -0.38 (-1.74%)   -2.13   +0.36 (+0.44%)   +0.40 (+0.53%)
+  meta    4   +0.97 ->  +1.62 (+3.12%)   +0.65   +2.19 (+4.22%)   +1.67 (+3.22%)
+  msr     9   +0.65 ->  +0.13 (+0.19%)   -0.52   +1.96 (+2.32%)   +0.45 (+0.65%)
+  margin rule minus learned switcher, all traces: +1.70% [+0.67, +3.00], margin better on 24/38
+PER-SOURCE TRANSFER, cache 5%, windows 2-6. Gains over default S3-FIFO in hit-rate points (relative miss-ratio reduction vs ARC, minus default, in brackets)
+  source   n  learned: CV on train -> held-out   gap    margin rule        re-tune
+  ali     8   +1.12 ->  +0.35 (+0.51%)   -0.77   +0.00 (+0.00%)   -0.50 (-1.03%)
+  cp     17   +0.35 ->  -0.79 (-1.35%)   -1.14   -0.61 (-0.78%)   -0.16 (-0.25%)
+  meta    4   +0.82 ->  +0.20 (+0.42%)   -0.62   +0.28 (+0.61%)   +2.61 (+5.26%)
+  msr     9   +0.52 ->  -0.97 (-1.20%)   -1.49   -1.27 (-1.60%)   -0.64 (-0.96%)
+  margin rule minus learned switcher, all traces: +0.07% [-0.54, +0.65], margin better on 19/38
+PER-SOURCE TRANSFER, cache 10%, windows 2-6. Gains over default S3-FIFO in hit-rate points (relative miss-ratio reduction vs ARC, minus default, in brackets)
+  source   n  learned: CV on train -> held-out   gap    margin rule        re-tune
+  ali     8   +0.11 ->  +0.00 (+0.00%)   -0.11   +0.00 (+0.00%)   -0.42 (-1.40%)
+  cp     17   +0.15 ->  -0.42 (-0.31%)   -0.57   +0.20 (+0.39%)   -0.30 (-0.19%)
+  meta    4   +0.02 ->  +0.00 (+0.00%)   -0.02   +0.00 (+0.00%)   +1.93 (+3.92%)
+  msr     9   +0.40 ->  -1.12 (-1.15%)   -1.52   -1.65 (-2.41%)   -0.92 (-1.36%)
+  margin rule minus learned switcher, all traces: +0.02% [-0.79, +0.93], margin better on 8/38
