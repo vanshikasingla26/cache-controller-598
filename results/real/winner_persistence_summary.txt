@@ -1,0 +1,24 @@
+WINNER PERSISTENCE, cache 1%, 38 traces, 5 window pairs each; mean [95% CI over traces]
+  all 17              same winner 48% [38%, 57%]; within 1 pt 84%; mean rank 3.13; regret 0.85 pts [0.42, 1.40]
+      ali   ( 8) same 60%, within 1 pt 90%, regret 0.66 pts
+      cp    (17) same 47%, within 1 pt 82%, regret 0.79 pts
+      meta  ( 4) same 65%, within 1 pt 100%, regret 0.08 pts
+      msr   ( 9) same 31%, within 1 pt 76%, regret 1.48 pts
+  8 S3-FIFO settings  same winner 63% [52%, 73%]; within 1 pt 96%; mean rank 1.93; regret 0.13 pts [0.07, 0.21]
+  9 policies          same winner 60% [51%, 69%]; within 1 pt 84%; mean rank 1.96; regret 0.83 pts [0.40, 1.36]
+WINNER PERSISTENCE, cache 5%, 38 traces, 5 window pairs each; mean [95% CI over traces]
+  all 17              same winner 43% [32%, 54%]; within 1 pt 80%; mean rank 3.86; regret 2.57 pts [0.67, 5.29]
+      ali   ( 8) same 52%, within 1 pt 92%, regret 0.26 pts
+      cp    (17) same 48%, within 1 pt 79%, regret 3.07 pts
+      meta  ( 4) same 55%, within 1 pt 95%, regret 0.27 pts
+      msr   ( 9) same 18%, within 1 pt 64%, regret 4.70 pts
+  8 S3-FIFO settings  same winner 52% [41%, 62%]; within 1 pt 90%; mean rank 2.26; regret 0.36 pts [0.18, 0.58]
+  9 policies          same winner 51% [39%, 62%]; within 1 pt 80%; mean rank 2.33; regret 2.61 pts [0.70, 5.31]
+WINNER PERSISTENCE, cache 10%, 38 traces, 5 window pairs each; mean [95% CI over traces]
+  all 17              same winner 38% [29%, 47%]; within 1 pt 74%; mean rank 4.31; regret 1.78 pts [0.82, 3.11]
+      ali   ( 8) same 52%, within 1 pt 92%, regret 0.42 pts
+      cp    (17) same 42%, within 1 pt 69%, regret 2.31 pts
+      meta  ( 4) same 35%, within 1 pt 100%, regret 0.11 pts
+      msr   ( 9) same 18%, within 1 pt 53%, regret 2.73 pts
+  8 S3-FIFO settings  same winner 51% [41%, 61%]; within 1 pt 86%; mean rank 2.36; regret 0.58 pts [0.26, 0.99]
+  9 policies          same winner 47% [39%, 56%]; within 1 pt 74%; mean rank 2.57; regret 1.86 pts [0.87, 3.23]
