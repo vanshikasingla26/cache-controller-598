@@ -34,11 +34,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--fig", default="results/real/figures/fig8_onehit_by_size.png")
+    ap.add_argument("--rates", default="_avg", help="'_avg': randomized policies averaged over 5 continuous runs "
+                    "(fix_random_rates.py); '': original prefix-differenced rates")
     a = ap.parse_args()
     wc = pd.read_csv(os.path.join(a.out, "workload_characteristics.csv")).set_index("trace")
     rows = []
     for fr in ("0.01", "0.05", "0.1"):
-        tun = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw_f{fr}.csv")).set_index("trace")
+        tun = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw{a.rates}_f{fr}.csv")).set_index("trace")
         mg = pd.read_csv(os.path.join(a.out, f"margin_switcher_raw_f{fr}.csv")).set_index("trace")
         for t, r in tun.iterrows():
             g = lambda p: np.array([r[f"{p}_w{w}"] for w in WIN], float)  # noqa: E731
@@ -66,10 +68,10 @@ def main():
             (rm, rl, rh), (zm, zl, zh) = stats[(fr, th, "room")], stats[(fr, th, "realized")]
             L.append(f"  cache {fr:.0%}, {th:<18} room {rm:+.2f} [{rl:+.2f}, {rh:+.2f}]   "
                      f"margin rule {zm:+.2f} [{zl:+.2f}, {zh:+.2f}]")
-    d.to_csv(os.path.join(a.out, "onehit_by_size.csv"), index=False)
+    d.to_csv(os.path.join(a.out, f"onehit_by_size{a.rates}.csv"), index=False)
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, "onehit_by_size_summary.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"onehit_by_size_summary{a.rates}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
     import matplotlib
@@ -94,7 +96,7 @@ def main():
         ax.grid(axis="y", color="#e5e4e0", lw=0.6)
         ax.set_axisbelow(True)
     axes[0].set_ylabel("% fewer misses than\ndefault S3-FIFO (ARC-relative)")
-    axes[1].legend(title="traces by one-hit share", frameon=False, fontsize=8, title_fontsize=8, loc="upper left")
+    axes[1].legend(title="traces by one-hit share", frameon=False, fontsize=8, title_fontsize=8, loc="upper right")
     fig.tight_layout()
     os.makedirs(os.path.dirname(a.fig), exist_ok=True)
     fig.savefig(a.fig, dpi=200)

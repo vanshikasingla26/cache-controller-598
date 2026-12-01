@@ -1,0 +1,8 @@
+RANDOMIZED POLICIES AVERAGED OVER 5 RUNS, cache 10%, 38 traces, windows 2-6
+  Cacheus  run-to-run std per window: mean 1.001 pts, max 21.294 pts; single run minus mean: max abs 111.383 pts
+  LHD      run-to-run std per window: mean 0.126 pts, max 2.858 pts; single run minus mean: max abs 3.469 pts
+  LeCaR    run-to-run std per window: mean 0.062 pts, max 0.711 pts; single run minus mean: max abs 4.292 pts
+  ceiling minus default S3-FIFO (%): single run +4.21 [+2.47, +7.08], averaged +3.07 [+2.25, +4.03]
+  windows won by a randomized policy: single run 15% [8%, 22%], averaged 9% [3%, 16%]
+  same winner in consecutive windows: single run 38% [29%, 47%], averaged 42% [32%, 52%]
+  reactive plans (17 candidates, margin 0) that change with averaged rates: 10/38 traces, 11/190 windows

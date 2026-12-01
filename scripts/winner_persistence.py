@@ -46,10 +46,12 @@ def per_trace(row, cands):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
+    ap.add_argument("--rates", default="_avg", help="'_avg': randomized policies averaged over 5 continuous runs "
+                    "(fix_random_rates.py); '': original prefix-differenced rates")
     a = ap.parse_args()
     L, rows = [], []
     for fr in ("0.01", "0.05", "0.1"):
-        d = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw_f{fr}.csv"))
+        d = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw{a.rates}_f{fr}.csv"))
         L.append(f"WINNER PERSISTENCE, cache {float(fr):.0%}, {len(d)} traces, 5 window pairs each; "
                  "mean [95% CI over traces]")
         for name, cands in SETS.items():
@@ -64,10 +66,10 @@ def main():
                 for src, g in t.groupby("source"):
                     L.append(f"      {src:<5} ({len(g):>2}) same {g.same.mean():.0%}, within 1 pt "
                              f"{g.within1.mean():.0%}, regret {g.regret.mean():.2f} pts")
-    pd.concat(rows).to_csv(os.path.join(a.out, "winner_persistence_raw.csv"), index=False)
+    pd.concat(rows).to_csv(os.path.join(a.out, f"winner_persistence_raw{a.rates}.csv"), index=False)
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, "winner_persistence_summary.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"winner_persistence_summary{a.rates}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 
