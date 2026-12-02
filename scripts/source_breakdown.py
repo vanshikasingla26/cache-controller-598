@@ -30,14 +30,15 @@ def sfx(fr):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
+    ap.add_argument("--rates", default="_avg", help="'_avg': switchers rerun on rates corrected by fix_random_rates.py")
     a = ap.parse_args()
     o = a.out
     L, rows = [], []
     for fr in ("0.01", "0.05", "0.1"):
         tun = pd.read_csv(os.path.join(o, f"s3fifo_tuning_raw_f{fr}.csv")).set_index("trace")
-        sw = pd.read_csv(os.path.join(o, f"switcher_v2_raw{sfx(fr)}.csv"))
-        mg = pd.read_csv(os.path.join(o, f"margin_switcher_raw_f{fr}.csv")).set_index("trace")
-        txt = open(os.path.join(o, f"switcher_v2_summary{sfx(fr)}.txt")).read()
+        sw = pd.read_csv(os.path.join(o, f"switcher_v2_raw{sfx(fr)}{a.rates}.csv"))
+        mg = pd.read_csv(os.path.join(o, f"margin_switcher_raw{a.rates}_f{fr}.csv")).set_index("trace")
+        txt = open(os.path.join(o, f"switcher_v2_summary{sfx(fr)}{a.rates}.txt")).read()
         cv = {m.group(1): float(m.group(2)) for m in re.finditer(r"held-out (\w+) exact/h1: model \w+ \(CV ([-+\d.]+)\)", txt)}
         cols = lambda p: [f"{p}_w{w + 1}" for w in range(1, NWIN)]  # noqa: E731
         for t, r in tun.iterrows():
@@ -66,10 +67,10 @@ def main():
         m, lo, hi = boot((s.margin_rel - s.learned_rel).values)
         L.append(f"  margin rule minus learned switcher, all traces: {m:+.2f}% [{lo:+.2f}, {hi:+.2f}], "
                  f"margin better on {int((s.margin_rel > s.learned_rel).sum())}/{len(s)}")
-    pd.DataFrame(rows).to_csv(os.path.join(o, "source_breakdown_raw.csv"), index=False)
+    pd.DataFrame(rows).to_csv(os.path.join(o, f"source_breakdown_raw{a.rates}.csv"), index=False)
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(o, "source_breakdown_summary.txt"), "w") as fh:
+    with open(os.path.join(o, f"source_breakdown_summary{a.rates}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 
