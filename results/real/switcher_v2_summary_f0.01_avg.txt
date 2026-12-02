@@ -1,0 +1,29 @@
+SWITCHER v2, leave-one-source-out, cache 1%, windows 2-6; relative miss-ratio reduction vs ARC (%), mean [95% CI over 38 traces]
+  S3FIFO_default +0.06% [-0.55, +0.63]
+  exact_h1     +0.09% [-0.77, +0.80]   minus default +0.03% [-0.86, +0.77]   better on 13/38, worse on 9/38, switches 0.84
+  exact_h2     +0.69% [-0.03, +1.65]   minus default +0.64% [+0.02, +1.50]   better on 12/38, worse on 7/38, switches 0.84
+  mini1_h1     +0.36% [-0.24, +0.92]   minus default +0.30% [-0.34, +0.89]   better on 14/38, worse on 10/38, switches 0.97
+  mini1_h2     -0.36% [-1.35, +0.47]   minus default -0.42% [-1.21, +0.23]   better on 11/38, worse on 15/38, switches 1.26
+  mini5_h1     +0.14% [-0.74, +0.87]   minus default +0.08% [-0.82, +0.83]   better on 14/38, worse on 7/38, switches 0.84
+  estimate fidelity mini1: same winner among 6 experts 65% of windows, Spearman 0.71, mean abs error 11.78 hit-rate points
+  estimate fidelity mini5: same winner among 6 experts 80% of windows, Spearman 0.85, mean abs error 3.98 hit-rate points
+held-out ali exact/h1: model ridge (CV +1.40), cost 0.46 pts (measured +0.46)
+held-out ali exact/h2: model ridge (CV +1.34), cost 0.46 pts (measured +0.46)
+held-out ali mini1/h1: model ridge (CV +0.63), cost 0.46 pts (measured +0.46)
+held-out ali mini1/h2: model ridge (CV +0.77), cost 0.46 pts (measured +0.46)
+held-out ali mini5/h1: model ridge (CV +0.93), cost 0.46 pts (measured +0.46)
+held-out cp exact/h1: model ridge (CV +1.88), cost 0.66 pts (measured +0.66)
+held-out cp exact/h2: model gbr (CV +1.93), cost 0.66 pts (measured +0.66)
+held-out cp mini1/h1: model ridge (CV +1.80), cost 0.66 pts (measured +0.66)
+held-out cp mini1/h2: model ridge (CV +1.76), cost 0.66 pts (measured +0.66)
+held-out cp mini5/h1: model ridge (CV +1.52), cost 0.66 pts (measured +0.66)
+held-out meta exact/h1: model gbr (CV +1.14), cost 0.53 pts (measured +0.53)
+held-out meta exact/h2: model gbr (CV +1.14), cost 0.53 pts (measured +0.53)
+held-out meta mini1/h1: model ridge (CV +0.32), cost 0.53 pts (measured +0.53)
+held-out meta mini1/h2: model ridge (CV +0.30), cost 0.53 pts (measured +0.53)
+held-out meta mini5/h1: model ridge (CV +0.35), cost 0.53 pts (measured +0.53)
+held-out msr exact/h1: model ridge (CV +0.72), cost 0.33 pts (measured +0.33)
+held-out msr exact/h2: model gbr (CV +0.76), cost 0.33 pts (measured +0.33)
+held-out msr mini1/h1: model gbr (CV +0.70), cost 0.33 pts (measured +0.33)
+held-out msr mini1/h2: model gbr (CV +0.67), cost 0.33 pts (measured +0.33)
+held-out msr mini5/h1: model gbr (CV +0.68), cost 0.33 pts (measured +0.33)
