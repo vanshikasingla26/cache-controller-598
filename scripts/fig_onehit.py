@@ -41,7 +41,7 @@ def main():
     rows = []
     for fr in ("0.01", "0.05", "0.1"):
         tun = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw{a.rates}_f{fr}.csv")).set_index("trace")
-        mg = pd.read_csv(os.path.join(a.out, f"margin_switcher_raw_f{fr}.csv")).set_index("trace")
+        mg = pd.read_csv(os.path.join(a.out, f"margin_switcher_raw{a.rates}_f{fr}.csv")).set_index("trace")
         for t, r in tun.iterrows():
             g = lambda p: np.array([r[f"{p}_w{w}"] for w in WIN], float)  # noqa: E731
             base, arc = g(f"cont_{DEFAULT}"), g("cont_ARC")
