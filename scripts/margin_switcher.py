@@ -43,12 +43,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fraction", type=float, default=0.10)
     ap.add_argument("--out", default="results/real")
+    ap.add_argument("--rates", default="", help="'_avg': read rates corrected by fix_random_rates.py and write _avg outputs")
     a = ap.parse_args()
     import libcachesim as lcs
     fr = f"{a.fraction:g}"
     T0 = time.time()
-    tune = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw_f{fr}.csv")).set_index("trace")
-    sw = pd.read_csv(os.path.join(a.out, f"switching_raw_f{fr}.csv")).set_index("trace")
+    tune = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw{a.rates}_f{fr}.csv")).set_index("trace")
+    sw = pd.read_csv(os.path.join(a.out, f"switching_raw{a.rates}_f{fr}.csv")).set_index("trace")
     traces = list(tune.index)
     cont = {t: {c: np.array([tune.loc[t, f"cont_{c}_w{w + 1}"] for w in range(NWIN)]) for c in CANDS} for t in traces}
     src = {t: t.split(":")[0] for t in traces}
@@ -65,7 +66,7 @@ def main():
     def est_score(t, plan, cost):
         return np.mean([cont[t][plan[w]][w] - cost * (plan[w] != plan[w - 1]) for w in range(1, NWIN)])
 
-    rawp = os.path.join(a.out, f"margin_switcher_raw_f{fr}.csv")
+    rawp = os.path.join(a.out, f"margin_switcher_raw{a.rates}_f{fr}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {r["trace"] for r in rows}
     info = []
@@ -105,7 +106,7 @@ def main():
                     "margin": red(np.mean([1 - df.loc[t, f"margin_w{w}"] for w in ws])),
                     "switches": df.loc[t, "switches"]})
     s = pd.DataFrame(out)
-    s.to_csv(os.path.join(a.out, f"margin_switcher_summary_f{fr}.csv"), index=False)
+    s.to_csv(os.path.join(a.out, f"margin_switcher_summary{a.rates}_f{fr}.csv"), index=False)
     L = [f"MARGIN SWITCHER, leave-one-source-out, cache {a.fraction:.0%}, windows 2-6; relative miss-ratio reduction "
          f"vs ARC (%), mean [95% CI over {len(s)} traces]"]
     for c in ("S3FIFO_default", "hybrid_m0", "margin"):
@@ -120,7 +121,7 @@ def main():
     L += info
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, f"margin_switcher_summary_f{fr}.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"margin_switcher_summary{a.rates}_f{fr}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 

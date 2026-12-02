@@ -70,6 +70,7 @@ def native_seconds(lcs, fn, cand, cap):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
+    ap.add_argument("--rates", default="", help="'_avg': read rates corrected by fix_random_rates.py and write _avg outputs")
     ap.add_argument("--tmp", default="/tmp/switcher_v2")
     ap.add_argument("--fraction", type=float, default=0.10, help="cache size as a fraction of unique objects")
     a = ap.parse_args()
@@ -78,8 +79,8 @@ def main():
     T0 = time.time()
     fr = f"{a.fraction:g}"
     sfx = "" if fr == "0.1" else f"_f{fr}"   # 10% keeps the original file names
-    tune = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw_f{fr}.csv")).set_index("trace")
-    sw = pd.read_csv(os.path.join(a.out, f"switching_raw_f{fr}.csv")).set_index("trace")
+    tune = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw{a.rates}_f{fr}.csv")).set_index("trace")
+    sw = pd.read_csv(os.path.join(a.out, f"switching_raw{a.rates}_f{fr}.csv")).set_index("trace")
     feats = pd.read_csv(os.path.join(a.out, "selector_features.csv"))
     fcols = [c for c in feats.columns if c not in ("trace", "split", "window", "feat_s")]
     F = {(r.trace, int(r.window)): r[fcols].values.astype(float) for _, r in feats.iterrows()}
@@ -186,13 +187,13 @@ def main():
                 rows.append({"trace": t, "source": held, "variant": f"{est_name}_h{hist}", "plan": key[1],
                              "switches": sum(plan[w] != plan[w - 1] for w in range(1, NWIN)),
                              **{f"w{w + 1}": hr[w] for w in range(NWIN)}})
-            pd.DataFrame(rows).to_csv(os.path.join(a.out, f"switcher_v2_raw{sfx}.csv"), index=False)
+            pd.DataFrame(rows).to_csv(os.path.join(a.out, f"switcher_v2_raw{sfx}{a.rates}.csv"), index=False)
             print(f"  fold {held} variant {est_name}/h{hist} done ({(time.time() - T0) / 60:.1f} min)", flush=True)
-    pd.DataFrame(fid).to_csv(os.path.join(a.out, f"shadow_fidelity{sfx}.csv"), index=False)
+    pd.DataFrame(fid).to_csv(os.path.join(a.out, f"shadow_fidelity{sfx}{a.rates}.csv"), index=False)
 
     # ---- 3. overhead, native libCacheSim time on 6 traces (one per source plus two); 10% run only
     ov = []
-    sample_traces = [] if sfx else [t for t in traces if t.startswith(("msr:", "cp:"))][:2] + \
+    sample_traces = [] if sfx or a.rates else [t for t in traces if t.startswith(("msr:", "cp:"))][:2] + \
                     [t for t in traces if t.startswith("ali:")][:2] + [t for t in traces if t.startswith("meta:")][:2]
     for t in sample_traces:
         rec = read_records(P[t], W * NWIN)
@@ -229,7 +230,7 @@ def main():
             o[f"sw_{v}"] = r.switches
         out.append(o)
     s = pd.DataFrame(out)
-    s.to_csv(os.path.join(a.out, f"switcher_v2_summary{sfx}.csv"), index=False)
+    s.to_csv(os.path.join(a.out, f"switcher_v2_summary{sfx}{a.rates}.csv"), index=False)
     vnames = [f"{e}_h{h}" for e, h in VARIANTS]
     L = [f"SWITCHER v2, leave-one-source-out, cache {a.fraction:.0%}, windows 2-6; relative miss-ratio reduction vs ARC (%), "
          f"mean [95% CI over {len(s)} traces]"]
@@ -254,7 +255,7 @@ def main():
     L += info
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, f"switcher_v2_summary{sfx}.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"switcher_v2_summary{sfx}{a.rates}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 
