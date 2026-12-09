@@ -43,7 +43,7 @@ class AdaptiveConfig:
     warmup: int = 20          # windows ignored at the start of the trace
     base_windows: int = 40    # rolling baseline length (non-transition windows)
     min_base: int = 15        # windows needed before any flag can fire
-    min_scale: float = 0.01   # floor on the robust scale
+    min_scale: float = 0.01   # floor on the MAD-based scale
     min_hold: int = 20
     max_hold: int = 150
 

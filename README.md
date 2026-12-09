@@ -553,7 +553,7 @@ reuse-heavy third (+4.0%, +3.5% and +4.6% at 1%, 5% and 10%), but the margin rul
    16.9% of accesses instead of 29.9%.
 2. **The CloudPhysics sample cannot validate a shift detector.** It has 48,974 unique objects in
    113,872 requests, so most of it is cold start (share of first-ever accesses falls from 66% to 21%
-   with no shift). Its overlap statistic has robust scale 0.17 (synthetic: about 0.01), the lowest
+   with no shift). Its overlap statistic has a MAD-based scale of 0.17 (synthetic: about 0.01), the lowest
    overlap anywhere is only 2.9 scale units below the median, and a namespace splice changes the
    overlap series by about 1 scale unit. The adaptive detector tuned on synthetic data picked
    z_start = 8, whose threshold is negative on this trace, so it never fires there. That is not
