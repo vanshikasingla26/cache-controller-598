@@ -1,8 +1,8 @@
 MARGIN SWITCHER, leave-one-source-out, cache 10%, windows 2-6; relative miss-ratio reduction vs ARC (%), mean [95% CI over 38 traces]
   S3FIFO_default  +1.91% [+0.80, +3.01]
-  hybrid_m0       +1.40% [+0.10, +3.07]
+  hybrid_m0       +1.57% [+0.21, +3.27]
   margin          +1.34% [-0.05, +2.91]
-  hybrid_m0 minus S3FIFO_default: -0.51% [-1.83, +0.95]   better on 17/38, worse on 21/38
+  hybrid_m0 minus S3FIFO_default: -0.34% [-1.64, +1.09]   better on 19/38, worse on 19/38
   margin minus S3FIFO_default: -0.57% [-1.46, +0.40]   better on 4/38, worse on 8/38
   switches per trace (margin rule): 0.71
 held-out ali: cost 0.81 pts, margin 8 pts; estimated train score m=0: 50.82, m=0.5: 51.05, m=1: 51.00, m=2: 51.07, m=4: 51.09, m=8: 51.13

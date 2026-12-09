@@ -3,7 +3,7 @@ cache 5%: 38 traces, windows 2-6; relative miss-ratio reduction vs ARC (%), mean
   S3FIFO_tuned_once  +1.92% [+1.14, +2.78]   28/38
   S3FIFO_retuned     +1.49% [+0.75, +2.29]   26/38
   policy_switching   +1.31% [+0.51, +2.10]   27/38
-  hybrid             +1.44% [+0.56, +2.33]   27/38
+  hybrid             +1.44% [+0.56, +2.33]   28/38
   ideal_settings     +2.84% [+2.11, +3.62]   34/38
   ideal_all          +3.78% [+2.93, +4.70]   38/38
   S3FIFO_tuned_once minus S3FIFO_default: +0.42% [-0.38, +1.19]
