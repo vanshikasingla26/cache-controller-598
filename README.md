@@ -87,11 +87,27 @@ python -u scripts/loso_eval.py --out results/real                               
 for f in 0.01 0.05 0.10; do
   python -u scripts/switching.py --fraction $f --out results/real                         # ~40 min each
   python -u scripts/s3fifo_tuning.py --fraction $f --out results/real                     # ~60 min each
-  python -u scripts/switcher_v2.py --fraction $f --out results/real                       # ~40 min each
 done
-python -u scripts/cost_aware_switcher.py --out results/real                               # ~10 min
+python -u scripts/cost_aware_switcher.py --out results/real    # first switcher; superseded by switcher_v2.py
 python -u scripts/shadow_overhead.py --out results/real                                   # ~5 min
 python scripts/workload_analysis.py --out results/real                                    # seconds
+# randomized policies (CACHEUS, LHD, LeCaR): 5 continuous runs each, then corrected rate files (*_avg_*)
+for f in 0.01 0.05 0.1; do python -u scripts/seed_average.py --fraction $f --out results/real --tmp /tmp/seeds; done  # ~1 h each
+python scripts/fix_random_rates.py --out results/real --tmp /tmp/seeds
+for f in 0.01 0.05 0.1; do                     # everything below reads the corrected rates
+  python -u scripts/rerun_reactive.py --fraction $f --out results/real                    # ~10 min each
+  python -u scripts/switcher_v2.py --fraction $f --rates _avg --out results/real          # ~40 min each
+  python -u scripts/margin_switcher.py --fraction $f --rates _avg --out results/real      # ~30 min each
+done
+for f in 0.01 0.1; do python -u scripts/window_sensitivity.py --fraction $f --out results/real --tmp /tmp/ws; done  # ~1 h each
+python -u scripts/gate_switcher.py --out results/real                                     # ~40 min
+for f in 0.01 0.05 0.1; do python -u scripts/size_aware.py --fraction $f --out results/real; done  # ~1 h each
+python scripts/winner_persistence.py --out results/real && python scripts/source_breakdown.py --out results/real
+python scripts/fig_onehit.py --out results/real
+# learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
+for f in 0.01 0.05 0.1; do python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction $f --out results/real; done  # ~2 h each
+for f in 0.01 0.05 0.1; do python -u scripts/learning_curve.py --fraction $f --out results/real; done  # ~30 min each
+python scripts/fig_learning_curve.py --out results/real
 python scripts/make_figures.py --out results/figures
 python -u scripts/experiment.py && python -u scripts/lru_gate_control.py                  # synthetic
 ```
@@ -546,6 +562,10 @@ reuse-heavy third (+4.0%, +3.5% and +4.6% at 1%, 5% and 10%), but the margin rul
    Clairvoyant MIN reaches 0.2073 / 0.2968 / 0.3710. See `results/baselines/`.
 
 ## Known issues
+* Per-window rates in `s3fifo_tuning_raw_f*.csv` and `switching_raw_f*.csv` come from differencing prefix runs.
+  That is exact for deterministic policies but not for CACHEUS, LHD and LeCaR, which libCacheSim randomizes with
+  no seed; use the `*_avg_*` files (randomized policies averaged over 5 continuous runs) and the `_avg` outputs.
+  `window_sensitivity.py` and `size_aware.py` run every candidate continuously and were not affected.
 * The oracle re-ranker (`shiftcache/policies/oracle.py`) is a greedy per-decision oracle, not a ceiling:
   `gbt[det]` beats `Oracle-X[det]` on all 8 synthetic held-out servers (docstring corrected).
 * The detector-gated GBT gain (+2.50 points in transition windows, `results/full/experiment_ci.txt`)
