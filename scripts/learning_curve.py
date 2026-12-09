@@ -59,8 +59,10 @@ def main():
     F = {(r.trace, int(r.window)): r[fcols].values.astype(float) for _, r in feats.iterrows()}
     cont = {t: {c: np.array([rates.loc[t, f"cont_{c}_w{w + 1}"] for w in range(NWIN)], float) for c in CANDS}
             for t in rates.index}
-    test = sorted(t for t in base.trace if t.startswith("cp:"))
-    other = sorted(t for t in base.trace if not t.startswith("cp:"))
+    # same trace order as switcher_v2, so k = 0 reproduces its held-out CloudPhysics result exactly (gradient
+    # boosting subsamples rows, so its fit depends on row order)
+    test = [t for t in base.trace if t.startswith("cp:")]
+    other = [t for t in base.trace if not t.startswith("cp:")]
     pool = sorted(extra.trace)
     P = paths()
 

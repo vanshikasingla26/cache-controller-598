@@ -58,6 +58,7 @@ and place them as:
 data/msr/msr_<volume>_oracleGeneral.zst      hm_0 prn_0 prn_1 proj_0 proj_1 proj_2 proj_4 prxy_0
                                              src1_0 src1_1 usr_1 usr_2 web_2
 data/cp/w<id>.oracleGeneral.bin.zst          w18 w19 w32 w33 w36 w37 w40 w41 w42 w43 w100-w106
+data/cp_extra/w<id>.oracleGeneral.bin.zst    w60-w99 (training only, learning curve)
 data/ali/alibabaBlock_<id>.oracleGeneral.zst 0 11 14 15 100 150 165 166
 data/meta/block_traces_<i>.oracleGeneral.bin.zst  1-4
 ```
@@ -525,6 +526,8 @@ order in an object-count cache without time-based expiry) and object-size change
 **One-hit share and cache size (`scripts/fig_onehit.py`, `results/real/figures/fig8_onehit_by_size.png`).** Traces are split into thirds by one-hit share. The room over default S3-FIFO is largest on the reuse-heavy third (+4.0%, +3.5% and +4.6% at 1%, 5% and 10%), but the margin rule only realizes gains at 1% (+3.3% on the reuse-heavy third, +1.5% on the middle third); at 5% and 10% it is near zero or negative.
 
 reuse-heavy third (+4.0%, +3.5% and +4.6% at 1%, 5% and 10%), but the margin rule only realizes gains at 1% (+2.2% on the reuse-heavy third, +1.4% on the middle third).
+
+**Learning curve with more CloudPhysics traces (`scripts/cp_extra_rates.py`, `scripts/learning_curve.py`, `results/real/figures/fig9_learning_curve.png`).** We added 40 CloudPhysics traces (w60 to w99, `data/cp_extra/`) that are only ever used for training. The test set stays the 17 CloudPhysics traces used everywhere else; the learned switcher (exact shadows, one window of history, unchanged otherwise) is trained on the 21 Alibaba, Meta and MSR traces plus k of the new traces, k = 0, 10, 20, 30, 40, with 5 random draws for k = 10 to 30. The switching cost is measured on the 21 non-CloudPhysics traces, so only the training data changes with k, and k = 0 reproduces the held-out CloudPhysics result of the switcher above exactly. Gains over default S3-FIFO at k = 0 and k = 40: -0.80% to +0.35% [0.02, 0.80] at 1%, -0.41% to -0.10% at 5%, -0.81% to -0.23% at 10%; none of the k = 40 minus k = 0 differences excludes zero (+1.15% [-0.13, 2.81], +0.31%, +0.58%). More same-source data removes most of the switcher's losses, but it does not make it beat default S3-FIFO at 5% or 10%, and at 1% it stays below the margin rule (+0.53% on the same traces) that uses no extra data. The switcher's cross-validated score on its own training set falls as CloudPhysics traces are added (+1.88 to +0.86 points at 1%), so the larger training set mostly makes the model's estimate of itself more honest.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches

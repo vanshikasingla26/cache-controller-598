@@ -1,0 +1,8 @@
+LEARNING CURVE, cache 1%: learned switcher (exact/h1) tested on the 17 CloudPhysics traces, trained on 21 Alibaba/Meta/MSR traces plus k extra CloudPhysics traces (5 random draws for 0<k<40); switching cost 0.66 pts. Relative miss-ratio reduction vs ARC minus default S3-FIFO, windows 2-6, mean [95% CI over the 17 test traces, draws averaged per trace]
+  k= 0: -0.80% [-2.56, +0.57]  hit-rate pts +0.04  CV on train +1.88  switches 0.76  better/worse than default 5/3
+  k=10: -0.07% [-0.91, +0.66]  hit-rate pts +0.23  CV on train +1.34  switches 0.62  better/worse than default 7/4
+  k=20: +0.24% [-0.18, +0.74]  hit-rate pts +0.27  CV on train +1.05  switches 0.56  better/worse than default 6/7
+  k=30: +0.36% [+0.01, +0.87]  hit-rate pts +0.30  CV on train +1.02  switches 0.46  better/worse than default 7/2
+  k=40: +0.35% [+0.02, +0.80]  hit-rate pts +0.28  CV on train +0.86  switches 0.59  better/worse than default 5/1
+  k=40 minus k=0: +1.15% [-0.13, +2.81]
+  reference, margin rule on the same 17 traces (no extra data): +0.53% [+0.04, +1.31]
