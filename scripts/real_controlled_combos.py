@@ -1,7 +1,7 @@
 """Controlled shifts on real MSR volumes, part 2 (proposal feedback):
   * COMBINATIONS of dimensions: popularity+scan, popularity+tenant, scan+tenant
   * CACHEUS and S3-FIFO (libCacheSim, per-request) measured inside every shift scenario, so the
-    state-of-the-art adaptive policies are compared in the transition window, not only overall.
+    two recent adaptive policies are compared inside the transition window as well as over the whole run.
 Same volumes, slice (first 1M requests), shift point (500k), gate and metrics as
 real_controlled_shifts.py. Each dimension uses its own id namespace, so combined changes cannot collide.
 
