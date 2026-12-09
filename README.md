@@ -13,6 +13,24 @@ python -m pytest -q               # 38 tests
 ```
 
 ## Results at a glance
+**Main result (final report).** On 38 real traces with six 500k-request windows, evaluated leave-one-source-out,
+adapting per window helps at small caches and not at larger ones. Gains over default S3-FIFO in relative
+miss-ratio reduction vs ARC, windows 2 to 6, mean [95% CI over traces]:
+
+| strategy | 1% cache | 5% cache | 10% cache |
+|---|---|---|---|
+| margin rule (switch only past a margin chosen on the training sources) | **+1.67 [+0.50, +3.49]** | -0.34 [-0.82, +0.10] | -0.57 [-1.46, +0.40] |
+| switch-or-stay classifier, same cache size | +1.66 [+0.50, +3.47] | +0.02 | +0.26 |
+| learned switcher (exact shadows) | +0.03 | -0.42 | -0.95 |
+| re-tune S3-FIFO per window | +0.67 [+0.23, +1.19] | -0.00 | -0.29 |
+| best candidate per window, no switching cost | +2.30 | +2.28 | +3.07 |
+
+The room grows with cache size but is only captured at 1%, mostly on reuse-heavy traces (fig8). Adding 40
+more CloudPhysics traces to the learned switcher's training set removes most of its losses but does not make
+it beat the margin rule or default S3-FIFO (fig9). Details are in the sections further down.
+
+Earlier results:
+
 1. **Policy selection, 42 real traces from 4 sources** (MSR-Cambridge 13, CloudPhysics 17, Alibaba 8, Meta 4;
    38 after excluding pure scans). Two folds, every trace is a test trace exactly once; hit rate on the
    second half of each trace (fig5):
