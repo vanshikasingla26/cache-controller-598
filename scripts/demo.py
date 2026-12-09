@@ -2,7 +2,7 @@
 
 Scene 1, small cache (1% of the unique blocks), meta:block_traces_1: the controller switches away from S3-FIFO.
 Scene 2, large cache (10%), cp:w32: following last window's winner loses, the controller stays on S3-FIFO.
-A last card gives the averages over all 38 traces, so the two scenes are read as examples, not as typical.
+The presenter explains it out loud; on screen there are only the curves, the shadow hit rates and the decision.
 
 For each scene three caches replay the first 3M requests (six 500k windows), per request, with the same carry
 mechanics as run_plan: always default S3-FIFO; "follow the winner" (switch to last window's best candidate,
@@ -109,159 +109,111 @@ def main():
         print("   misses vs default S3-FIFO, windows 2-6: ours %+.2f%%, follow-the-winner %+.2f%%" % (
             ((1 - s["hits"]["ours"][W:].mean()) / b - 1) * 100, ((1 - s["hits"]["naive"][W:].mean()) / b - 1) * 100))
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "axes.edgecolor": GRID,
-                         "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED,
-                         "axes.spines.top": False, "axes.spines.right": False})
-    fig = plt.figure(figsize=(16, 9), dpi=120, facecolor=BG)
-
-    def card(lines, sub=None):
-        fig.clf()
-        y = 0.62
-        for i, (txt, size, col) in enumerate(lines):
-            fig.text(0.5, y, txt, ha="center", va="center", fontsize=size, color=col, weight="bold" if i == 0 else "normal")
-            y -= 0.075 if i == 0 else 0.06
-        if sub:
-            fig.text(0.5, 0.12, sub, ha="center", fontsize=13, color=MUTED)
-
+    plt.rcParams.update({"font.size": 14})
+    fig = plt.figure(figsize=(16, 9), dpi=120)
     STEP = 12_500
-    PAUSE = int(2.2 * a.fps)
+    PAUSE = int(3 * a.fps)
+    LINES = [("ours", "ours (margin rule)", "tab:blue", 2.5, "-"), ("naive", "follow last winner", "tab:orange", 2, "-"),
+             ("base", "S3-FIFO (default)", "tab:gray", 1.8, "--")]
 
-    def scene_frames(k):
-        """yield (request position, show_decision_for_window or None)"""
+    def short(c):
+        if c == DEFAULT:
+            return "S3-FIFO"
+        m = re.match(r"S3FIFO\(s=([\d.]+),t=(\d)\)", c)
+        return f"S3-FIFO s={float(m.group(1)):.0%},t={m.group(2)}" if m else nice(c)
+
+    def scene_frames():
         for pos in range(STEP, NWIN * W + 1, STEP):
-            yield pos, None
+            yield pos
             if pos % W == 0 and pos < NWIN * W:
                 for _ in range(PAUSE):
-                    yield pos, pos // W
+                    yield pos
 
-    def draw_scene(k, pos, decide):
-        trace, fr, title, sub = SCENES[k]
+    def draw_scene(k, pos):
+        trace, fr, _, _ = SCENES[k]
         s = data[k]
         fig.clf()
-        fig.text(0.04, 0.94, title, fontsize=24, weight="bold", color=INK)
-        fig.text(0.04, 0.895, f"{sub}   ·   replaying the first 3M real requests in six 500k-request windows",
-                 fontsize=14, color=MUTED)
-        ax = fig.add_axes([0.06, 0.22, 0.56, 0.6])
-        x = np.arange(1, NWIN * W + 1)
-        series = [("naive", "Follow last window's winner", C_NAIVE, 2.2), ("ours", "Our controller (margin rule)", C_OURS, 3.2),
-                  ("base", "Always S3-FIFO (default)", C_BASE, 1.8)]
-        ymin, ymax = 1.0, 0.0
-        for key, lab, col, lw in series:
+        ax = fig.add_axes([0.06, 0.1, 0.58, 0.78])
+        for key, lab, col, lw, ls in LINES:
             h = s["hits"][key].astype(float)
             cs = np.concatenate([[0], np.cumsum(1 - h)])
             idx = np.arange(ROLL, NWIN * W + 1, 2500)
-            mr = (cs[idx] - cs[idx - ROLL]) / ROLL
-            ymin, ymax = min(ymin, mr.min()), max(ymax, mr.max())
+            mr = (cs[idx] - cs[idx - ROLL]) / ROLL * 100
             keep = idx <= pos
-            ax.plot(idx[keep] / 1e6, mr[keep] * 100, color=col, lw=lw, label=lab, solid_capstyle="round",
-                    ls=(0, (4, 3)) if key == "base" else "-")
-        pad = (ymax - ymin) * 0.15 + 0.005
-        ax.set_ylim((ymin - pad) * 100, (ymax + pad) * 100)
+            ax.plot(idx[keep] / 1e6, mr[keep], color=col, lw=lw, ls=ls, label=lab)
+            if key == "base":
+                lo, hi = mr.min(), mr.max()
+        for key, lab, col, lw, ls in LINES:
+            h = s["hits"][key].astype(float)
+            cs = np.concatenate([[0], np.cumsum(1 - h)])
+            mr = (cs[idx] - cs[idx - ROLL]) / ROLL * 100
+            lo, hi = min(lo, mr.min()), max(hi, mr.max())
+        ax.set_ylim(lo - (hi - lo) * 0.1, hi + (hi - lo) * 0.1)
         ax.set_xlim(0, NWIN * W / 1e6)
         for w in range(1, NWIN):
-            ax.axvline(w * W / 1e6, color=GRID, lw=1.2, zorder=0)
-        ax.grid(axis="y", color=GRID, lw=0.8)
-        ax.set_axisbelow(True)
-        ax.set_xlabel("requests replayed (millions)")
-        ax.set_ylabel("miss ratio, last 100k requests (%)")
-        ax.axvline(pos / 1e6, color=MUTED, lw=1, ls=":")
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, frameon=False, fontsize=13)
-        # policy strip for our controller
-        strip = fig.add_axes([0.06, 0.835, 0.56, 0.035])
-        strip.set_xlim(0, NWIN)
-        strip.axis("off")
+            ax.axvline(w * W / 1e6, color="0.85", lw=1, zorder=0)
         cur_w = min(NWIN - 1, (pos - 1) // W)
+        ytop = ax.get_ylim()[1]
         for w in range(cur_w + 1):
             p = s["plans"]["ours"][w]
-            changed = w > 0 and p != s["plans"]["ours"][w - 1]
-            strip.add_patch(plt.Rectangle((w + 0.02, 0), 0.96, 1, color=C_OURS if p != DEFAULT else "#c9d9ef", lw=0))
-            strip.text(w + 0.5, 0.5, ("switch → " if changed else "") + nice(p).replace(" (default)", ""),
-                       ha="center", va="center", fontsize=10.5, color="white" if p != DEFAULT else INK)
-        # right panel: what the shadows saw in the last finished window
-        rp = fig.add_axes([0.68, 0.22, 0.29, 0.6])
-        rp.axis("off")
-        done_w = pos // W  # windows fully replayed
-        rp.text(0, 1.0, "Shadow caches, last window", fontsize=17, weight="bold", color=INK, va="top")
-        if done_w == 0:
-            rp.text(0, 0.9, "Window 1 runs on default S3-FIFO\nwhile the shadows collect\nhit rates for 17 candidates.",
-                    fontsize=14, color=MUTED, va="top", linespacing=1.5)
+            lab = short(p)
+            ax.text((w + 0.5) * W / 1e6, ytop, lab, ha="center", va="bottom", fontsize=11,
+                    color="tab:blue" if p != DEFAULT else "0.4")
+        ax.set_xlabel("requests (millions)")
+        ax.set_ylabel("miss ratio over last 100k requests (%)")
+        ax.set_title(f"{trace}, cache = {float(fr):.0%} of unique blocks", loc="left", pad=28)
+        ax.legend(loc="lower left", fontsize=12)
+
+        rp = fig.add_axes([0.765, 0.42, 0.21, 0.42])
+        done = pos // W
+        if done == 0:
+            rp.axis("off")
         else:
-            w = min(done_w, NWIN) - 1
+            w = min(done, NWIN) - 1
             cur = s["plans"]["ours"][w]
             rates = {c: s["cont"][c][w] * 100 for c in CANDS}
-            top = sorted([c for c in CANDS if c != "S3FIFO"], key=lambda c: -rates[c])[:5]  # S3FIFO = default config
+            top = sorted([c for c in CANDS if c != "S3FIFO"], key=lambda c: -rates[c])[:5]
             if cur not in top:
                 top = top[:4] + [cur]
-            lo = min(rates[c] for c in top) - 1.0
-            for i, c in enumerate(top):
-                y = 0.86 - i * 0.098
-                frac = (rates[c] - lo) / (max(rates.values()) - lo)
-                rp.add_patch(plt.Rectangle((0, y - 0.045), 0.62 * frac, 0.035, color=C_OURS if c == cur else "#86b6ef", lw=0))
-                rp.text(0.64, y - 0.028, f"{rates[c]:.1f}%", fontsize=13, color=INK, va="center")
-                rp.text(0.0, y - 0.002, nice(c) + ("   (current)" if c == cur else ""), fontsize=11.5, color=MUTED, va="bottom")
-            rp.text(0, 0.86 - 5 * 0.098 + 0.03, "hit rate in window %d" % (w + 1), fontsize=11, color=MUTED, va="top")
+            names = [short(c) for c in top][::-1]
+            vals = [rates[c] for c in top][::-1]
+            rp.barh(names, vals, color=["tab:blue" if c == cur else "lightsteelblue" for c in top][::-1])
+            lo2 = min(vals) - 1.5
+            rp.set_xlim(lo2, max(vals) + 0.8)
+            for i, v in enumerate(vals):
+                rp.text(v + 0.05, i, f"{v:.1f}", va="center", fontsize=11)
+            rp.set_title(f"shadow hit rates, window {w + 1} (%)", fontsize=13, loc="left")
+            rp.tick_params(labelsize=11)
+            for sp in ("top", "right"):
+                rp.spines[sp].set_visible(False)
             if w + 1 < NWIN:
                 best = max(CANDS, key=lambda c: rates[c])
                 lead = rates[best] - rates[cur]
                 nxt = s["plans"]["ours"][w + 1]
-                y0 = 0.33
-                rp.text(0, y0, f"Best lead over current: {lead:.2f} points\nMargin for this source: {s['margin']:g} points"
-                        f"\n(switching cost measured: {s['cost']:.2f} points)", fontsize=13.5, color=INK, va="top",
-                        linespacing=1.55)
-                short = lambda c: "default S3-FIFO" if c == DEFAULT else nice(c)  # noqa: E731
-                verdict = (f"SWITCH to {short(nxt)}" if nxt != cur else f"STAY on {short(cur)}")
-                rp.add_patch(plt.Rectangle((0, -0.02), 1.0, 0.1, color=C_OURS if decide else "#eef3fa", lw=0))
-                rp.text(0.03, 0.03, ("Window %d: " % (w + 2)) + verdict, fontsize=13.5, weight="bold",
-                        color="white" if decide else C_OURS, va="center")
-        # counters
-        b = s["hits"]["base"][:pos]
+                op = ">" if lead > s["margin"] else "<"
+                fig.text(0.71, 0.33, f"lead {lead:.2f} {op} margin {s['margin']:g}", fontsize=14)
+                fig.text(0.71, 0.285, ("window %d: " % (w + 2)) + (f"switch to {short(nxt)}" if nxt != cur else "stay"),
+                         fontsize=14, color="tab:blue", weight="bold")
         if pos > W:
-            mb = (1 - b[W:]).sum()
-            t1 = [((1 - s["hits"][k][W:pos]).sum() / mb - 1) * 100 for k in ("ours", "naive")]
-            kw = min(NWIN, (pos - 1) // W + 1)
-            fig.text(0.68, 0.115, "Misses vs always S3-FIFO (" + ("window 2" if kw == 2 else f"windows 2 to {kw}") + "):",
-                     fontsize=13, color=MUTED)
-            fig.text(0.68, 0.065, f"ours {t1[0]:+.1f}%", fontsize=18, weight="bold", color=C_OURS)
-            fig.text(0.68, 0.025, f"follow-the-winner {t1[1]:+.1f}%", fontsize=15, weight="bold", color=C_NAIVE)
-
-    cards = {
-        "intro": ([("A Shift-Aware Cache Controller: demo", 34, INK),
-                   ("A cache controller that watches 17 candidate policies in shadow caches", 19, MUTED),
-                   ("and switches the live cache only when the gain beats a margin and the switching cost.", 19, MUTED)],
-                  "Simulation replay of real block-storage traces with libCacheSim. Window = 500k requests."),
-        "mid": ([("Same controller, larger cache", 30, INK),
-                 ("At 10% of the trace's blocks the winner changes from window to window,", 19, MUTED),
-                 ("and chasing it costs more than it gains.", 19, MUTED)], None),
-        "end": ([("Over all 38 traces (held-out source, windows 2 to 6)", 28, INK),
-                 ("1% cache: beats default S3-FIFO by 1.67 points of miss reduction relative to ARC [95% CI 0.50 to 3.49]", 18, INK),
-                 ("5% and 10% cache: indistinguishable from default S3-FIFO (-0.34 and -0.57, intervals include zero)", 18, INK),
-                 ("The two scenes are examples, chosen to show each behavior.", 17, MUTED)], None)}
-
-    def hold(name, secs, writer):
-        card(*cards[name])
-        for _ in range(int(secs * a.fps)):
-            writer.grab_frame(facecolor=BG)
+            b = (1 - s["hits"]["base"][W:pos]).sum()
+            d = [((1 - s["hits"][k][W:pos]).sum() / b - 1) * 100 for k in ("ours", "naive")]
+            fig.text(0.71, 0.18, "misses vs S3-FIFO (from window 2)", fontsize=12, color="0.35")
+            fig.text(0.71, 0.135, f"ours {d[0]:+.1f}%", fontsize=14, color="tab:blue")
+            fig.text(0.71, 0.095, f"follow last winner {d[1]:+.1f}%", fontsize=14, color="tab:orange")
 
     if a.frames_only:
-        for k, pos, dec in ((0, 250_000, None), (0, 500_000, 1), (0, 2_000_000, None), (1, 1_500_000, 3), (1, 3_000_000, None)):
-            draw_scene(k, pos, dec)
-            fig.savefig(os.path.join(os.path.dirname(a.video), f"frame_{k}_{pos}.png"), facecolor=BG)
-        for n in cards:
-            card(*cards[n])
-            fig.savefig(os.path.join(os.path.dirname(a.video), f"card_{n}.png"), facecolor=BG)
+        for k, pos in ((0, 500_000), (0, 2_000_000), (1, 1_500_000), (1, 3_000_000)):
+            draw_scene(k, pos)
+            fig.savefig(os.path.join(os.path.dirname(a.video), f"frame_{k}_{pos}.png"))
         return
     writer = FFMpegWriter(fps=a.fps, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20"])
     with writer.saving(fig, a.video, dpi=120):
-        hold("intro", 6, writer)
         for k in range(len(SCENES)):
-            if k == 1:
-                hold("mid", 5, writer)
-            for pos, dec in scene_frames(k):
-                draw_scene(k, pos, dec)
-                writer.grab_frame(facecolor=BG)
+            for pos in scene_frames():
+                draw_scene(k, pos)
+                writer.grab_frame()
             for _ in range(int(3 * a.fps)):
-                writer.grab_frame(facecolor=BG)
-        hold("end", 9, writer)
+                writer.grab_frame()
     print("wrote", a.video)
 
 
