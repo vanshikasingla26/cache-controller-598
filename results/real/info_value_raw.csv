@@ -1,0 +1,457 @@
+fraction,trace,source,variant,switches,gain_rel
+0.01,ali:alibabaBlock_0,ali,current,0,0.0
+0.01,ali:alibabaBlock_100,ali,current,0,0.0
+0.01,ali:alibabaBlock_11,ali,current,0,0.0
+0.01,ali:alibabaBlock_14,ali,current,0,0.0
+0.01,ali:alibabaBlock_15,ali,current,0,0.0
+0.01,ali:alibabaBlock_150,ali,current,1,0.022067551394130247
+0.01,ali:alibabaBlock_165,ali,current,3,-0.7304248220022771
+0.01,ali:alibabaBlock_166,ali,current,0,0.0
+0.01,ali:alibabaBlock_0,ali,+future wl,1,0.2900028317729194
+0.01,ali:alibabaBlock_100,ali,+future wl,0,0.0
+0.01,ali:alibabaBlock_11,ali,+future wl,0,0.0
+0.01,ali:alibabaBlock_14,ali,+future wl,0,0.0
+0.01,ali:alibabaBlock_15,ali,+future wl,0,0.0
+0.01,ali:alibabaBlock_150,ali,+future wl,1,0.022067551394130247
+0.01,ali:alibabaBlock_165,ali,+future wl,3,-0.7304248220022771
+0.01,ali:alibabaBlock_166,ali,+future wl,0,0.0
+0.01,ali:alibabaBlock_0,ali,future wl only,1,-0.14667337485215337
+0.01,ali:alibabaBlock_100,ali,future wl only,1,-0.6792521414171273
+0.01,ali:alibabaBlock_11,ali,future wl only,1,-1.0223940758033
+0.01,ali:alibabaBlock_14,ali,future wl only,0,0.0
+0.01,ali:alibabaBlock_15,ali,future wl only,1,-1.2597500050436259
+0.01,ali:alibabaBlock_150,ali,future wl only,1,-1.4038812660668845
+0.01,ali:alibabaBlock_165,ali,future wl only,2,-1.3162840577471324
+0.01,ali:alibabaBlock_166,ali,future wl only,1,-0.7990205179136121
+0.01,ali:alibabaBlock_0,ali,oracle,0,0.0
+0.01,ali:alibabaBlock_100,ali,oracle,0,0.0
+0.01,ali:alibabaBlock_11,ali,oracle,1,3.2723769668974696
+0.01,ali:alibabaBlock_14,ali,oracle,0,0.0
+0.01,ali:alibabaBlock_15,ali,oracle,1,3.253770150124398
+0.01,ali:alibabaBlock_150,ali,oracle,2,0.20431036918127113
+0.01,ali:alibabaBlock_165,ali,oracle,4,-0.09885738502798734
+0.01,ali:alibabaBlock_166,ali,oracle,0,0.0
+0.01,cp:w100,cp,current,0,0.0
+0.01,cp:w101,cp,current,0,0.0
+0.01,cp:w102,cp,current,0,0.0
+0.01,cp:w103,cp,current,1,0.06828616967649635
+0.01,cp:w104,cp,current,1,0.9737792108961258
+0.01,cp:w105,cp,current,2,-0.05399727293870267
+0.01,cp:w106,cp,current,0,0.0
+0.01,cp:w18,cp,current,0,0.0
+0.01,cp:w19,cp,current,3,-2.477748003858359
+0.01,cp:w32,cp,current,1,0.6381027167055987
+0.01,cp:w33,cp,current,0,0.0
+0.01,cp:w36,cp,current,0,0.0
+0.01,cp:w37,cp,current,3,3.9594305611713647
+0.01,cp:w40,cp,current,1,-11.482841502267702
+0.01,cp:w41,cp,current,1,-8.779578449827335
+0.01,cp:w42,cp,current,0,0.0
+0.01,cp:w43,cp,current,0,0.0
+0.01,cp:w100,cp,+future wl,0,0.0
+0.01,cp:w101,cp,+future wl,0,0.0
+0.01,cp:w102,cp,+future wl,1,-1.2254325678737146
+0.01,cp:w103,cp,+future wl,1,0.06828616967649635
+0.01,cp:w104,cp,+future wl,0,0.0
+0.01,cp:w105,cp,+future wl,2,-0.5642221761116274
+0.01,cp:w106,cp,+future wl,0,0.0
+0.01,cp:w18,cp,+future wl,0,0.0
+0.01,cp:w19,cp,+future wl,1,-0.3804745340240127
+0.01,cp:w32,cp,+future wl,1,0.995268395131981
+0.01,cp:w33,cp,+future wl,1,-1.5447927748695818
+0.01,cp:w36,cp,+future wl,1,-1.867322674544122
+0.01,cp:w37,cp,+future wl,1,4.4349087567831225
+0.01,cp:w40,cp,+future wl,1,-11.482841502267702
+0.01,cp:w41,cp,+future wl,1,-8.779578449827335
+0.01,cp:w42,cp,+future wl,2,-0.41703050287978893
+0.01,cp:w43,cp,+future wl,0,0.0
+0.01,cp:w100,cp,future wl only,0,0.0
+0.01,cp:w101,cp,future wl only,0,0.0
+0.01,cp:w102,cp,future wl only,0,0.0
+0.01,cp:w103,cp,future wl only,0,0.0
+0.01,cp:w104,cp,future wl only,0,0.0
+0.01,cp:w105,cp,future wl only,0,0.0
+0.01,cp:w106,cp,future wl only,0,0.0
+0.01,cp:w18,cp,future wl only,0,0.0
+0.01,cp:w19,cp,future wl only,0,0.0
+0.01,cp:w32,cp,future wl only,1,0.995268395131981
+0.01,cp:w33,cp,future wl only,2,-2.0982313589566126
+0.01,cp:w36,cp,future wl only,2,-2.2402278087763903
+0.01,cp:w37,cp,future wl only,1,1.916796278615671
+0.01,cp:w40,cp,future wl only,4,-10.326341563638632
+0.01,cp:w41,cp,future wl only,1,-8.779578449827335
+0.01,cp:w42,cp,future wl only,0,0.0
+0.01,cp:w43,cp,future wl only,0,0.0
+0.01,cp:w100,cp,oracle,0,0.0
+0.01,cp:w101,cp,oracle,0,0.0
+0.01,cp:w102,cp,oracle,0,0.0
+0.01,cp:w103,cp,oracle,0,0.0
+0.01,cp:w104,cp,oracle,1,1.5273512551943997
+0.01,cp:w105,cp,oracle,1,0.6021831963758816
+0.01,cp:w106,cp,oracle,0,0.0
+0.01,cp:w18,cp,oracle,1,0.11805101123010442
+0.01,cp:w19,cp,oracle,1,1.8587859472130732
+0.01,cp:w32,cp,oracle,3,1.6479129465524593
+0.01,cp:w33,cp,oracle,0,0.0
+0.01,cp:w36,cp,oracle,0,0.0
+0.01,cp:w37,cp,oracle,1,4.4349087567831225
+0.01,cp:w40,cp,oracle,0,0.0
+0.01,cp:w41,cp,oracle,0,0.0
+0.01,cp:w42,cp,oracle,1,0.03935131855389387
+0.01,cp:w43,cp,oracle,0,0.0
+0.01,meta:block_traces_1,meta,current,1,3.482382179734472
+0.01,meta:block_traces_2,meta,current,1,2.141573819755778
+0.01,meta:block_traces_3,meta,current,2,1.5051602745452048
+0.01,meta:block_traces_4,meta,current,1,3.065553784989088
+0.01,meta:block_traces_1,meta,+future wl,1,3.482382179734472
+0.01,meta:block_traces_2,meta,+future wl,1,2.141573819755778
+0.01,meta:block_traces_3,meta,+future wl,1,1.8632484620975633
+0.01,meta:block_traces_4,meta,+future wl,1,3.065553784989088
+0.01,meta:block_traces_1,meta,future wl only,1,3.482382179734472
+0.01,meta:block_traces_2,meta,future wl only,1,2.141573819755778
+0.01,meta:block_traces_3,meta,future wl only,1,1.8632484620975633
+0.01,meta:block_traces_4,meta,future wl only,1,3.065553784989088
+0.01,meta:block_traces_1,meta,oracle,1,3.482382179734472
+0.01,meta:block_traces_2,meta,oracle,1,2.141573819755778
+0.01,meta:block_traces_3,meta,oracle,1,1.8632484620975633
+0.01,meta:block_traces_4,meta,oracle,1,3.065553784989088
+0.01,msr:hm_0,msr,current,0,0.0
+0.01,msr:prn_0,msr,current,1,0.25787188634217434
+0.01,msr:prn_1,msr,current,2,3.5516247151618447
+0.01,msr:proj_0,msr,current,1,-0.3556937972692524
+0.01,msr:proj_4,msr,current,1,-0.0993401798152921
+0.01,msr:prxy_0,msr,current,2,10.620967481903937
+0.01,msr:src1_0,msr,current,1,0.08576829945440327
+0.01,msr:usr_2,msr,current,1,-0.012228406217577818
+0.01,msr:web_2,msr,current,1,-0.14477596105527493
+0.01,msr:hm_0,msr,+future wl,0,0.0
+0.01,msr:prn_0,msr,+future wl,1,0.1454423259951796
+0.01,msr:prn_1,msr,+future wl,2,3.5516247151618447
+0.01,msr:proj_0,msr,+future wl,0,0.0
+0.01,msr:proj_4,msr,+future wl,1,0.3981403906860249
+0.01,msr:prxy_0,msr,+future wl,2,23.707529635305082
+0.01,msr:src1_0,msr,+future wl,2,0.2255270246394117
+0.01,msr:usr_2,msr,+future wl,4,-0.27309956851227535
+0.01,msr:web_2,msr,+future wl,1,-0.1124513870398153
+0.01,msr:hm_0,msr,future wl only,1,-0.3585101733477319
+0.01,msr:prn_0,msr,future wl only,1,-0.08462059895364031
+0.01,msr:prn_1,msr,future wl only,1,3.2135624769039195
+0.01,msr:proj_0,msr,future wl only,2,-2.2625989014370083
+0.01,msr:proj_4,msr,future wl only,2,-0.2534600243619471
+0.01,msr:prxy_0,msr,future wl only,1,-0.46484261005496463
+0.01,msr:src1_0,msr,future wl only,2,0.2255270246394117
+0.01,msr:usr_2,msr,future wl only,2,-0.1486554901067534
+0.01,msr:web_2,msr,future wl only,1,-1.0118445593358147
+0.01,msr:hm_0,msr,oracle,0,0.0
+0.01,msr:prn_0,msr,oracle,3,1.2759197118314427
+0.01,msr:prn_1,msr,oracle,2,3.811621721496567
+0.01,msr:proj_0,msr,oracle,2,-0.12667816460139444
+0.01,msr:proj_4,msr,oracle,3,0.34585604637669376
+0.01,msr:prxy_0,msr,oracle,1,30.162140622147405
+0.01,msr:src1_0,msr,oracle,2,0.5475773337880446
+0.01,msr:usr_2,msr,oracle,2,0.39061391169544435
+0.01,msr:web_2,msr,oracle,0,0.0
+0.05,ali:alibabaBlock_0,ali,current,0,0.0
+0.05,ali:alibabaBlock_100,ali,current,0,0.0
+0.05,ali:alibabaBlock_11,ali,current,0,0.0
+0.05,ali:alibabaBlock_14,ali,current,0,0.0
+0.05,ali:alibabaBlock_15,ali,current,0,0.0
+0.05,ali:alibabaBlock_150,ali,current,0,0.0
+0.05,ali:alibabaBlock_165,ali,current,0,0.0
+0.05,ali:alibabaBlock_166,ali,current,0,0.0
+0.05,ali:alibabaBlock_0,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_100,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_11,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_14,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_15,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_150,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_165,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_166,ali,+future wl,0,0.0
+0.05,ali:alibabaBlock_0,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_100,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_11,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_14,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_15,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_150,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_165,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_166,ali,future wl only,0,0.0
+0.05,ali:alibabaBlock_0,ali,oracle,0,0.0
+0.05,ali:alibabaBlock_100,ali,oracle,0,0.0
+0.05,ali:alibabaBlock_11,ali,oracle,0,0.0
+0.05,ali:alibabaBlock_14,ali,oracle,1,0.5595028314575703
+0.05,ali:alibabaBlock_15,ali,oracle,0,0.0
+0.05,ali:alibabaBlock_150,ali,oracle,1,1.5402412241743846
+0.05,ali:alibabaBlock_165,ali,oracle,1,5.0295891895520795
+0.05,ali:alibabaBlock_166,ali,oracle,0,0.0
+0.05,cp:w100,cp,current,0,0.0
+0.05,cp:w101,cp,current,0,0.0
+0.05,cp:w102,cp,current,3,-2.6147435607597744
+0.05,cp:w103,cp,current,0,0.0
+0.05,cp:w104,cp,current,0,0.0
+0.05,cp:w105,cp,current,0,0.0
+0.05,cp:w106,cp,current,0,0.0
+0.05,cp:w18,cp,current,2,-1.3072528535601902
+0.05,cp:w19,cp,current,0,0.0
+0.05,cp:w32,cp,current,3,-2.317146402678887
+0.05,cp:w33,cp,current,0,0.0
+0.05,cp:w36,cp,current,0,0.0
+0.05,cp:w37,cp,current,0,0.0
+0.05,cp:w40,cp,current,0,0.0
+0.05,cp:w41,cp,current,0,0.0
+0.05,cp:w42,cp,current,0,0.0
+0.05,cp:w43,cp,current,1,-0.45181167630760277
+0.05,cp:w100,cp,+future wl,0,0.0
+0.05,cp:w101,cp,+future wl,0,0.0
+0.05,cp:w102,cp,+future wl,0,0.0
+0.05,cp:w103,cp,+future wl,3,-1.974988683831139
+0.05,cp:w104,cp,+future wl,0,0.0
+0.05,cp:w105,cp,+future wl,3,-3.648156403893721
+0.05,cp:w106,cp,+future wl,3,-4.417489481324621
+0.05,cp:w18,cp,+future wl,2,-1.2688745064432
+0.05,cp:w19,cp,+future wl,2,1.1804090797944704
+0.05,cp:w32,cp,+future wl,4,-4.603860886045365
+0.05,cp:w33,cp,+future wl,0,0.0
+0.05,cp:w36,cp,+future wl,1,3.33468406340914
+0.05,cp:w37,cp,+future wl,0,0.0
+0.05,cp:w40,cp,+future wl,1,2.1541290586564625
+0.05,cp:w41,cp,+future wl,1,4.9752675892605716
+0.05,cp:w42,cp,+future wl,0,0.0
+0.05,cp:w43,cp,+future wl,0,0.0
+0.05,cp:w100,cp,future wl only,0,0.0
+0.05,cp:w101,cp,future wl only,0,0.0
+0.05,cp:w102,cp,future wl only,0,0.0
+0.05,cp:w103,cp,future wl only,3,-1.8895047366539865
+0.05,cp:w104,cp,future wl only,0,0.0
+0.05,cp:w105,cp,future wl only,2,-1.4291156510432996
+0.05,cp:w106,cp,future wl only,0,0.0
+0.05,cp:w18,cp,future wl only,1,-0.694537883607354
+0.05,cp:w19,cp,future wl only,2,1.1804090797944704
+0.05,cp:w32,cp,future wl only,1,-0.9113335030113473
+0.05,cp:w33,cp,future wl only,1,2.1591080461562417
+0.05,cp:w36,cp,future wl only,1,3.33468406340914
+0.05,cp:w37,cp,future wl only,0,0.0
+0.05,cp:w40,cp,future wl only,1,2.1541290586564625
+0.05,cp:w41,cp,future wl only,1,4.9752675892605716
+0.05,cp:w42,cp,future wl only,0,0.0
+0.05,cp:w43,cp,future wl only,0,0.0
+0.05,cp:w100,cp,oracle,0,0.0
+0.05,cp:w101,cp,oracle,0,0.0
+0.05,cp:w102,cp,oracle,0,0.0
+0.05,cp:w103,cp,oracle,2,-0.33942121351822424
+0.05,cp:w104,cp,oracle,2,1.1433166118686215
+0.05,cp:w105,cp,oracle,1,0.6412147967632782
+0.05,cp:w106,cp,oracle,0,0.0
+0.05,cp:w18,cp,oracle,2,0.3525701757614286
+0.05,cp:w19,cp,oracle,3,4.472366954312693
+0.05,cp:w32,cp,oracle,0,0.0
+0.05,cp:w33,cp,oracle,1,0.37874555908624
+0.05,cp:w36,cp,oracle,1,1.5208229292006874
+0.05,cp:w37,cp,oracle,0,0.0
+0.05,cp:w40,cp,oracle,1,0.1160035622307457
+0.05,cp:w41,cp,oracle,1,3.380933467697441
+0.05,cp:w42,cp,oracle,4,-0.15071828461874978
+0.05,cp:w43,cp,oracle,0,0.0
+0.05,meta:block_traces_1,meta,current,0,0.0
+0.05,meta:block_traces_2,meta,current,0,0.0
+0.05,meta:block_traces_3,meta,current,0,0.0
+0.05,meta:block_traces_4,meta,current,0,0.0
+0.05,meta:block_traces_1,meta,+future wl,0,0.0
+0.05,meta:block_traces_2,meta,+future wl,0,0.0
+0.05,meta:block_traces_3,meta,+future wl,0,0.0
+0.05,meta:block_traces_4,meta,+future wl,0,0.0
+0.05,meta:block_traces_1,meta,future wl only,0,0.0
+0.05,meta:block_traces_2,meta,future wl only,0,0.0
+0.05,meta:block_traces_3,meta,future wl only,0,0.0
+0.05,meta:block_traces_4,meta,future wl only,0,0.0
+0.05,meta:block_traces_1,meta,oracle,1,6.11759792296139
+0.05,meta:block_traces_2,meta,oracle,1,2.8606019831701084
+0.05,meta:block_traces_3,meta,oracle,1,1.5016471139808965
+0.05,meta:block_traces_4,meta,oracle,1,5.094684103616819
+0.05,msr:hm_0,msr,current,2,-3.722234852425009
+0.05,msr:prn_0,msr,current,1,2.3223257631110514
+0.05,msr:prn_1,msr,current,0,0.0
+0.05,msr:proj_0,msr,current,2,-4.028432211857217
+0.05,msr:proj_4,msr,current,2,-1.5989914909681153
+0.05,msr:prxy_0,msr,current,1,-0.24719997395330176
+0.05,msr:src1_0,msr,current,1,0.5388805311216062
+0.05,msr:usr_2,msr,current,1,-0.10029268257148793
+0.05,msr:web_2,msr,current,1,-2.4826343823081944
+0.05,msr:hm_0,msr,+future wl,0,0.0
+0.05,msr:prn_0,msr,+future wl,0,0.0
+0.05,msr:prn_1,msr,+future wl,0,0.0
+0.05,msr:proj_0,msr,+future wl,2,-2.128788274458855
+0.05,msr:proj_4,msr,+future wl,0,0.0
+0.05,msr:prxy_0,msr,+future wl,2,-22.112021760878754
+0.05,msr:src1_0,msr,+future wl,0,0.0
+0.05,msr:usr_2,msr,+future wl,0,0.0
+0.05,msr:web_2,msr,+future wl,0,0.0
+0.05,msr:hm_0,msr,future wl only,0,0.0
+0.05,msr:prn_0,msr,future wl only,1,2.3223257631110514
+0.05,msr:prn_1,msr,future wl only,0,0.0
+0.05,msr:proj_0,msr,future wl only,2,-0.4514563823313047
+0.05,msr:proj_4,msr,future wl only,0,0.0
+0.05,msr:prxy_0,msr,future wl only,1,-13.39844281849567
+0.05,msr:src1_0,msr,future wl only,0,0.0
+0.05,msr:usr_2,msr,future wl only,0,0.0
+0.05,msr:web_2,msr,future wl only,0,0.0
+0.05,msr:hm_0,msr,oracle,0,0.0
+0.05,msr:prn_0,msr,oracle,1,2.3223257631110514
+0.05,msr:prn_1,msr,oracle,2,0.22216848235013636
+0.05,msr:proj_0,msr,oracle,0,0.0
+0.05,msr:proj_4,msr,oracle,2,1.2167962103703491
+0.05,msr:prxy_0,msr,oracle,0,0.0
+0.05,msr:src1_0,msr,oracle,2,1.6593919218633741
+0.05,msr:usr_2,msr,oracle,3,0.9278702752685932
+0.05,msr:web_2,msr,oracle,1,0.3741393670684465
+0.1,ali:alibabaBlock_0,ali,current,0,0.0
+0.1,ali:alibabaBlock_100,ali,current,1,0.22521903858452116
+0.1,ali:alibabaBlock_11,ali,current,0,0.0
+0.1,ali:alibabaBlock_14,ali,current,0,0.0
+0.1,ali:alibabaBlock_15,ali,current,0,0.0
+0.1,ali:alibabaBlock_150,ali,current,0,0.0
+0.1,ali:alibabaBlock_165,ali,current,0,0.0
+0.1,ali:alibabaBlock_166,ali,current,0,0.0
+0.1,ali:alibabaBlock_0,ali,+future wl,0,0.0
+0.1,ali:alibabaBlock_100,ali,+future wl,0,0.0
+0.1,ali:alibabaBlock_11,ali,+future wl,0,0.0
+0.1,ali:alibabaBlock_14,ali,+future wl,1,-0.7979807333299664
+0.1,ali:alibabaBlock_15,ali,+future wl,0,0.0
+0.1,ali:alibabaBlock_150,ali,+future wl,2,-1.5150597978413691
+0.1,ali:alibabaBlock_165,ali,+future wl,4,-7.426314241276638
+0.1,ali:alibabaBlock_166,ali,+future wl,0,0.0
+0.1,ali:alibabaBlock_0,ali,future wl only,0,0.0
+0.1,ali:alibabaBlock_100,ali,future wl only,0,0.0
+0.1,ali:alibabaBlock_11,ali,future wl only,0,0.0
+0.1,ali:alibabaBlock_14,ali,future wl only,1,-0.7979807333299664
+0.1,ali:alibabaBlock_15,ali,future wl only,0,0.0
+0.1,ali:alibabaBlock_150,ali,future wl only,1,0.10579274935829794
+0.1,ali:alibabaBlock_165,ali,future wl only,1,-6.041527516167763
+0.1,ali:alibabaBlock_166,ali,future wl only,0,0.0
+0.1,ali:alibabaBlock_0,ali,oracle,0,0.0
+0.1,ali:alibabaBlock_100,ali,oracle,1,2.072073783044311
+0.1,ali:alibabaBlock_11,ali,oracle,0,0.0
+0.1,ali:alibabaBlock_14,ali,oracle,1,1.0044326353622635
+0.1,ali:alibabaBlock_15,ali,oracle,0,0.0
+0.1,ali:alibabaBlock_150,ali,oracle,0,0.0
+0.1,ali:alibabaBlock_165,ali,oracle,1,1.0098516997281168
+0.1,ali:alibabaBlock_166,ali,oracle,0,0.0
+0.1,cp:w100,cp,current,1,0.15163375136246787
+0.1,cp:w101,cp,current,2,0.41327276684241904
+0.1,cp:w102,cp,current,1,-0.6173307896891495
+0.1,cp:w103,cp,current,2,-0.19105713316456646
+0.1,cp:w104,cp,current,2,0.6365245578797795
+0.1,cp:w105,cp,current,3,-0.8595497513036623
+0.1,cp:w106,cp,current,2,1.794597691750149
+0.1,cp:w18,cp,current,4,-0.5382172682228981
+0.1,cp:w19,cp,current,1,9.358679782381387
+0.1,cp:w32,cp,current,5,-8.238172817931183
+0.1,cp:w33,cp,current,1,-0.11413312604791558
+0.1,cp:w36,cp,current,0,0.0
+0.1,cp:w37,cp,current,3,-2.8502358064637656
+0.1,cp:w40,cp,current,0,0.0
+0.1,cp:w41,cp,current,0,0.0
+0.1,cp:w42,cp,current,4,-0.8119826834268451
+0.1,cp:w43,cp,current,2,-1.1586118282240103
+0.1,cp:w100,cp,+future wl,0,0.0
+0.1,cp:w101,cp,+future wl,0,0.0
+0.1,cp:w102,cp,+future wl,0,0.0
+0.1,cp:w103,cp,+future wl,3,0.15508599578341098
+0.1,cp:w104,cp,+future wl,4,3.5947839396925274
+0.1,cp:w105,cp,+future wl,5,-3.71103119451965
+0.1,cp:w106,cp,+future wl,3,-3.2404743574117107
+0.1,cp:w18,cp,+future wl,5,1.3544112496041385
+0.1,cp:w19,cp,+future wl,2,4.828901597358957
+0.1,cp:w32,cp,+future wl,2,-5.453955966813281
+0.1,cp:w33,cp,+future wl,0,0.0
+0.1,cp:w36,cp,+future wl,1,-0.04023816971475354
+0.1,cp:w37,cp,+future wl,4,-1.394596073125346
+0.1,cp:w40,cp,+future wl,1,-0.002358511798731557
+0.1,cp:w41,cp,+future wl,3,1.1516188039199189
+0.1,cp:w42,cp,+future wl,3,0.5295416907009655
+0.1,cp:w43,cp,+future wl,2,-0.36768192129930477
+0.1,cp:w100,cp,future wl only,0,0.0
+0.1,cp:w101,cp,future wl only,0,0.0
+0.1,cp:w102,cp,future wl only,0,0.0
+0.1,cp:w103,cp,future wl only,1,0.38420330454567053
+0.1,cp:w104,cp,future wl only,2,-0.7718537684539816
+0.1,cp:w105,cp,future wl only,3,-0.8164530951864905
+0.1,cp:w106,cp,future wl only,2,-1.1587305114787843
+0.1,cp:w18,cp,future wl only,1,-0.276094362192819
+0.1,cp:w19,cp,future wl only,4,5.027005146136143
+0.1,cp:w32,cp,future wl only,3,-3.6456940553118
+0.1,cp:w33,cp,future wl only,1,-0.45349448895956646
+0.1,cp:w36,cp,future wl only,1,-0.17344510349385853
+0.1,cp:w37,cp,future wl only,2,-0.6922657671349802
+0.1,cp:w40,cp,future wl only,1,3.136740981200799
+0.1,cp:w41,cp,future wl only,1,5.932492312706692
+0.1,cp:w42,cp,future wl only,1,0.6425640848980033
+0.1,cp:w43,cp,future wl only,0,0.0
+0.1,cp:w100,cp,oracle,1,0.39280296104198936
+0.1,cp:w101,cp,oracle,2,0.6193105269098523
+0.1,cp:w102,cp,oracle,3,3.145373703800889
+0.1,cp:w103,cp,oracle,2,1.892846017436525
+0.1,cp:w104,cp,oracle,2,5.750225413579742
+0.1,cp:w105,cp,oracle,3,0.4320842448069075
+0.1,cp:w106,cp,oracle,1,4.178966526409019
+0.1,cp:w18,cp,oracle,2,3.1608859529845406
+0.1,cp:w19,cp,oracle,1,15.820495379372304
+0.1,cp:w32,cp,oracle,4,0.7923892559502405
+0.1,cp:w33,cp,oracle,1,4.597068076521354
+0.1,cp:w36,cp,oracle,1,5.732305994988077
+0.1,cp:w37,cp,oracle,5,3.8015295258262602
+0.1,cp:w40,cp,oracle,1,3.136740981200799
+0.1,cp:w41,cp,oracle,1,5.932492312706692
+0.1,cp:w42,cp,oracle,1,0.6425640848980033
+0.1,cp:w43,cp,oracle,2,0.7117486411271934
+0.1,meta:block_traces_1,meta,current,0,0.0
+0.1,meta:block_traces_2,meta,current,0,0.0
+0.1,meta:block_traces_3,meta,current,0,0.0
+0.1,meta:block_traces_4,meta,current,0,0.0
+0.1,meta:block_traces_1,meta,+future wl,0,0.0
+0.1,meta:block_traces_2,meta,+future wl,0,0.0
+0.1,meta:block_traces_3,meta,+future wl,0,0.0
+0.1,meta:block_traces_4,meta,+future wl,0,0.0
+0.1,meta:block_traces_1,meta,future wl only,0,0.0
+0.1,meta:block_traces_2,meta,future wl only,0,0.0
+0.1,meta:block_traces_3,meta,future wl only,0,0.0
+0.1,meta:block_traces_4,meta,future wl only,0,0.0
+0.1,meta:block_traces_1,meta,oracle,1,3.33989254277709
+0.1,meta:block_traces_2,meta,oracle,1,2.1573340633087685
+0.1,meta:block_traces_3,meta,oracle,1,1.5136061266637661
+0.1,meta:block_traces_4,meta,oracle,1,2.636672641960716
+0.1,msr:hm_0,msr,current,2,-2.736791185122116
+0.1,msr:prn_0,msr,current,1,-0.8374666669840056
+0.1,msr:prn_1,msr,current,0,0.0
+0.1,msr:proj_0,msr,current,2,-4.774305029529876
+0.1,msr:proj_4,msr,current,2,-0.5647756778702675
+0.1,msr:prxy_0,msr,current,1,-9.683326262681085
+0.1,msr:src1_0,msr,current,0,0.0
+0.1,msr:usr_2,msr,current,1,-0.23110758286897073
+0.1,msr:web_2,msr,current,4,-7.238550712920036
+0.1,msr:hm_0,msr,+future wl,0,0.0
+0.1,msr:prn_0,msr,+future wl,0,0.0
+0.1,msr:prn_1,msr,+future wl,0,0.0
+0.1,msr:proj_0,msr,+future wl,0,0.0
+0.1,msr:proj_4,msr,+future wl,1,0.4757409880760561
+0.1,msr:prxy_0,msr,+future wl,0,0.0
+0.1,msr:src1_0,msr,+future wl,0,0.0
+0.1,msr:usr_2,msr,+future wl,1,-0.23110758286897073
+0.1,msr:web_2,msr,+future wl,2,-2.053716339049311
+0.1,msr:hm_0,msr,future wl only,0,0.0
+0.1,msr:prn_0,msr,future wl only,1,-0.7991257945079568
+0.1,msr:prn_1,msr,future wl only,0,0.0
+0.1,msr:proj_0,msr,future wl only,1,-0.6469794186573382
+0.1,msr:proj_4,msr,future wl only,0,0.0
+0.1,msr:prxy_0,msr,future wl only,1,-6.206799743051482
+0.1,msr:src1_0,msr,future wl only,0,0.0
+0.1,msr:usr_2,msr,future wl only,0,0.0
+0.1,msr:web_2,msr,future wl only,0,0.0
+0.1,msr:hm_0,msr,oracle,0,0.0
+0.1,msr:prn_0,msr,oracle,2,1.6409991418569767
+0.1,msr:prn_1,msr,oracle,4,0.03260509692821236
+0.1,msr:proj_0,msr,oracle,1,0.13581762031474734
+0.1,msr:proj_4,msr,oracle,2,1.5629002370209064
+0.1,msr:prxy_0,msr,oracle,0,0.0
+0.1,msr:src1_0,msr,oracle,1,3.5266380526609233
+0.1,msr:usr_2,msr,oracle,1,0.6594217712648536
+0.1,msr:web_2,msr,oracle,4,1.2116391837333313

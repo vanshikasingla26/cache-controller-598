@@ -1,0 +1,18 @@
+VALUE OF INFORMATION, cache 1%, leave-one-source-out, plans scored with corrected rates minus switching cost; relative miss-ratio reduction vs ARC minus default S3-FIFO, windows 2-6
+  current         +0.16% [-0.88, +1.15]  better/worse 13/9  switches 0.84
+  +future wl      +0.45% [-0.89, +2.08]  better/worse 14/11  switches 0.92
+  future wl only  -0.47% [-1.32, +0.28]  better/worse 8/18  switches 0.95
+  oracle          +1.68% [+0.60, +3.43]  better/worse 20/2  switches 0.95
+  +future wl minus current: +0.28% [-0.21, +1.07]
+VALUE OF INFORMATION, cache 5%, leave-one-source-out, plans scored with corrected rates minus switching cost; relative miss-ratio reduction vs ARC minus default S3-FIFO, windows 2-6
+  current         -0.42% [-0.81, -0.07]  better/worse 2/10  switches 0.53
+  +future wl      -0.75% [-2.16, +0.22]  better/worse 4/7  switches 0.63
+  future wl only  -0.07% [-0.97, +0.60]  better/worse 6/6  switches 0.45
+  oracle          +1.08% [+0.59, +1.64]  better/worse 21/2  switches 0.95
+  +future wl minus current: -0.33% [-1.75, +0.68]
+VALUE OF INFORMATION, cache 10%, leave-one-source-out, plans scored with corrected rates minus switching cost; relative miss-ratio reduction vs ARC minus default S3-FIFO, windows 2-6
+  current         -0.76% [-1.69, +0.18]  better/worse 6/16  switches 1.24
+  +future wl      -0.37% [-1.04, +0.24]  better/worse 7/12  switches 1.29
+  future wl only  -0.19% [-0.85, +0.47]  better/worse 6/13  switches 0.76
+  oracle          +2.19% [+1.41, +3.22]  better/worse 31/0  switches 1.45
+  +future wl minus current: +0.39% [-0.48, +1.26]
