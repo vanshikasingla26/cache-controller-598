@@ -1,0 +1,22 @@
+WINDOW-LENGTH SENSITIVITY, cache 1%, first 3M requests, windows 2..N; difference in relative miss-ratio reduction vs ARC from default S3-FIFO (%), mean [95% CI over traces]
+  W=250k (12 windows, 38 traces): default S3-FIFO vs ARC +0.04% [-0.57, +0.62]
+    retune     +0.64% [+0.19, +1.17]  better on 24/38, switches 5.03
+    polswitch  +1.06% [+0.05, +2.54]  better on 17/38, switches 4.55
+    hybrid     +1.44% [+0.43, +2.93]  better on 22/38, switches 5.74
+    margin     +1.52% [+0.51, +3.01]  better on 16/38, switches 1.71
+    ceiling    +2.47% [+1.27, +4.35]  better on 38/38
+    margins chosen: {'ali': np.float64(0.5), 'cp': np.float64(1.0), 'meta': np.float64(0.5), 'msr': np.float64(0.5)}
+  W=500k (6 windows, 38 traces): default S3-FIFO vs ARC +0.06% [-0.55, +0.63]
+    retune     +0.67% [+0.23, +1.19]  better on 23/38, switches 2.39
+    polswitch  +0.78% [+0.19, +1.47]  better on 18/38, switches 2.08
+    hybrid     +1.01% [+0.48, +1.61]  better on 24/38, switches 2.76
+    margin     +1.00% [+0.46, +1.63]  better on 17/38, switches 0.97
+    ceiling    +2.36% [+1.17, +4.21]  better on 37/38
+    margins chosen: {'ali': np.float64(0.5), 'cp': np.float64(1.0), 'meta': np.float64(0.5), 'msr': np.float64(0.5)}
+  W=1000k (3 windows, 38 traces): default S3-FIFO vs ARC +0.10% [-0.47, +0.64]
+    retune     +0.61% [+0.17, +1.12]  better on 21/38, switches 1.39
+    polswitch  +0.80% [-0.02, +1.88]  better on 13/38, switches 1.21
+    hybrid     +0.91% [+0.29, +1.61]  better on 21/38, switches 1.53
+    margin     +1.03% [+0.45, +1.72]  better on 12/38, switches 0.39
+    ceiling    +2.30% [+1.11, +4.15]  better on 36/38
+    margins chosen: {'ali': np.float64(1.0), 'cp': np.float64(1.0), 'meta': np.float64(1.0), 'msr': np.float64(1.0)}
