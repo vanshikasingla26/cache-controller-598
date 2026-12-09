@@ -36,6 +36,7 @@ N, W, NWIN = 3_000_000, 500_000, 6
 # (it tries to allocate up to 2^31 counters), and the Python binding exposes no sketch-size parameter.
 CANDS = [c for c in CANDS if c != "WTinyLFU"]
 POL = [p for p in POL if p != "WTinyLFU"]
+RAND = ("Cacheus", "LHD", "LeCaR")
 STRATS = ("retune", "polswitch", "hybrid", "margin")
 
 
@@ -83,6 +84,7 @@ def main():
     ap.add_argument("--fraction", type=float, default=0.10)
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/size")
+    ap.add_argument("--runs", type=int, default=5)
     a = ap.parse_args()
     import libcachesim as lcs
     fr = f"{a.fraction:g}"
@@ -117,19 +119,23 @@ def main():
         byt[t] = {c: z[f"b_{c}"] for c in CANDS}
 
     # 2. executed plans
-    rawp = os.path.join(a.out, f"size_aware_raw_f{fr}.csv")
+    rawp = os.path.join(a.out, f"size_aware_raw_avg_f{fr}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], r["strategy"]) for r in rows}
     cache_ids = {}
 
     def execute(t, plan):
-        if all(p == plan[0] for p in plan):
+        rand = any(p in RAND for p in plan)
+        if all(p == plan[0] for p in plan) and not rand:
             return obj[t][plan[0]], byt[t][plan[0]]
         if t not in cache_ids:
             cache_ids.clear()
             cache_ids[t] = load_trace(t)
         ids, sizes, cap = cache_ids[t]
-        return window_rates(run_plan_sized(lcs, ids.tolist(), sizes.tolist(), cap, plan), sizes)
+        # a plan with a randomized policy is one random draw per execution: average a.runs executions
+        runs = [window_rates(run_plan_sized(lcs, ids.tolist(), sizes.tolist(), cap, plan), sizes)
+                for _ in range(a.runs if rand else 1)]
+        return np.mean([o for o, _ in runs], axis=0), np.mean([b for _, b in runs], axis=0)
 
     def record(t, k, plan):
         if (t, k) in done:
@@ -189,7 +195,7 @@ def main():
                 o[f"switches_{k}"] = r.switches
         out.append(o)
     s = pd.DataFrame(out)
-    s.to_csv(os.path.join(a.out, f"size_aware_summary_f{fr}.csv"), index=False)
+    s.to_csv(os.path.join(a.out, f"size_aware_summary_avg_f{fr}.csv"), index=False)
     L = [f"REAL OBJECT SIZES, cache {a.fraction:.0%} of unique bytes, LOSO for the margin, windows 2-6, "
          f"{len(s)} traces; mean [95% CI over traces]"]
     for kind, name in (("obj", "object miss ratio"), ("byte", "byte miss ratio")):
@@ -205,7 +211,7 @@ def main():
     L += info
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, f"size_aware_summary_f{fr}.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"size_aware_summary_avg_f{fr}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 

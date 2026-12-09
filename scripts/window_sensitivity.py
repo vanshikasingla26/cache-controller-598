@@ -25,6 +25,8 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from shiftcache.realdata import read_records  # noqa: E402
 from scripts.policy_selection_headroom import POL, boot  # noqa: E402
+
+RAND = ("Cacheus", "LHD", "LeCaR")
 from scripts.s3fifo_tuning import SETTINGS, make  # noqa: E402
 from scripts.cost_aware_switcher import CANDS, DEFAULT, paths  # noqa: E402
 from scripts.margin_switcher import MARGINS  # noqa: E402
@@ -81,6 +83,7 @@ def main():
     ap.add_argument("--fraction", type=float, default=0.10)
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/ws")
+    ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--rates", default="_avg", help="'_avg': switching cost from switching_raw_avg (fix_random_rates.py)")
     a = ap.parse_args()
     import libcachesim as lcs
@@ -163,12 +166,16 @@ def main():
             for k, p in plans.items():
                 key = ">".join(p)
                 if key not in memo:
-                    if all(x == p[0] for x in p):
+                    rand = any(x in RAND for x in p)
+                    if all(x == p[0] for x in p) and not rand:
                         memo[key] = cont[p[0]]
                     else:
                         if ids is None:
                             ids = read_records(P[t], N)["id"].tolist()
-                        memo[key] = run_plan_w(lcs, ids, cap, p, W)
+                        # a plan that serves a window with a randomized policy is one random draw per execution:
+                        # average a.runs executions (CACHEUS alone moves 10+ points between runs on some traces)
+                        memo[key] = np.mean([run_plan_w(lcs, ids, cap, p, W) for _ in range(a.runs if rand else 1)],
+                                            axis=0)
                 r[k] = red(memo[key])
                 r[f"{k}_switches"] = sum(p[w] != p[w - 1] for w in range(1, nwin))
             rows.append(r)
