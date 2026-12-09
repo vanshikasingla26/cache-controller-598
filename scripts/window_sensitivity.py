@@ -81,12 +81,13 @@ def main():
     ap.add_argument("--fraction", type=float, default=0.10)
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/ws")
+    ap.add_argument("--rates", default="_avg", help="'_avg': switching cost from switching_raw_avg (fix_random_rates.py)")
     a = ap.parse_args()
     import libcachesim as lcs
     fr = f"{a.fraction:g}"
     os.makedirs(a.tmp, exist_ok=True)
     tune = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw_f{fr}.csv")).set_index("trace")
-    sw = pd.read_csv(os.path.join(a.out, f"switching_raw_f{fr}.csv")).set_index("trace")
+    sw = pd.read_csv(os.path.join(a.out, f"switching_raw{a.rates}_f{fr}.csv")).set_index("trace")
     traces = list(tune.index)
     src = {t: t.split(":")[0] for t in traces}
     P = paths()
@@ -123,7 +124,7 @@ def main():
         return max(0.0, float(np.mean(cs)))
 
     # 2. strategies per window length
-    rawp = os.path.join(a.out, f"window_sens_raw_f{fr}.csv")
+    rawp = os.path.join(a.out, f"window_sens_raw{a.rates}_f{fr}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], r["W"]) for r in rows}
     sets = list(SETTINGS)
@@ -192,7 +193,7 @@ def main():
         L.append(f"    margins chosen: {dict(g.groupby('source').margin_used.first())}")
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, f"window_sens_summary_f{fr}.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"window_sens_summary{a.rates}_f{fr}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 

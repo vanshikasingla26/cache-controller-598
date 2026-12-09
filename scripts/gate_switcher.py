@@ -42,6 +42,7 @@ SIZES = (0.01, 0.05, 0.10)
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
+    ap.add_argument("--rates", default="_avg", help="'_avg': rates corrected by fix_random_rates.py; '': original")
     a = ap.parse_args()
     import libcachesim as lcs
     T0 = time.time()
@@ -51,8 +52,8 @@ def main():
     D = {}
     for f in SIZES:
         fr = f"{f:g}"
-        tune = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw_f{fr}.csv")).set_index("trace")
-        sw = pd.read_csv(os.path.join(a.out, f"switching_raw_f{fr}.csv")).set_index("trace")
+        tune = pd.read_csv(os.path.join(a.out, f"s3fifo_tuning_raw{a.rates}_f{fr}.csv")).set_index("trace")
+        sw = pd.read_csv(os.path.join(a.out, f"switching_raw{a.rates}_f{fr}.csv")).set_index("trace")
         cont = {t: {c: np.array([tune.loc[t, f"cont_{c}_w{w + 1}"] for w in range(NWIN)]) for c in CANDS}
                 for t in tune.index}
         D[f] = {"tune": tune, "sw": sw, "cont": cont}
@@ -101,7 +102,7 @@ def main():
                 plan.append(cur)
         return plan
 
-    rawp = os.path.join(a.out, "gate_switcher_raw.csv")
+    rawp = os.path.join(a.out, f"gate_switcher_raw{a.rates}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], r["size"]) for r in rows}
     info = []
@@ -171,11 +172,11 @@ def main():
             m, lo, hi = boot(s[k].values)
             L.append(f"    {k:<14} {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]   better on {int((s[k] > 0).sum())}, worse on "
                      f"{int((s[k] < 0).sum())}, switches {s[f'{k}_switches'].mean():.2f}")
-    pd.DataFrame(out).to_csv(os.path.join(a.out, "gate_switcher_summary.csv"), index=False)
+    pd.DataFrame(out).to_csv(os.path.join(a.out, f"gate_switcher_summary{a.rates}.csv"), index=False)
     L += info
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, "gate_switcher_summary.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"gate_switcher_summary{a.rates}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 

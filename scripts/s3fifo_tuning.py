@@ -123,7 +123,7 @@ def main():
     summarize(pd.DataFrame(rows), a)
 
 
-def summarize(df, a):
+def summarize(df, a, sfx=""):
     ws = range(2, NWIN + 1)
     sets, every = list(SETTINGS), list(SETTINGS) + POL
     out = []
@@ -142,7 +142,7 @@ def summarize(df, a):
             "ideal_settings": red(np.mean([1 - max(r[f"cont_{c}_w{w}"] for c in sets) for w in ws])),
             "ideal_all": red(np.mean([1 - max(r[f"cont_{c}_w{w}"] for c in every) for w in ws]))})
     s = pd.DataFrame(out)
-    s.to_csv(os.path.join(a.out, f"s3fifo_tuning_summary_f{a.fraction:g}.csv"), index=False)
+    s.to_csv(os.path.join(a.out, f"s3fifo_tuning_summary{sfx}_f{a.fraction:g}.csv"), index=False)
     L = [f"cache {a.fraction:.0%}: {len(s)} traces, windows 2-6; relative miss-ratio reduction vs ARC (%), "
          "mean [95% CI over traces], positive/n"]
     for c in ("S3FIFO_default", "S3FIFO_tuned_once", "S3FIFO_retuned", "policy_switching", "hybrid",
@@ -154,7 +154,7 @@ def summarize(df, a):
         L.append(f"  {c} minus S3FIFO_default: {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]")
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, f"s3fifo_tuning_summary_f{a.fraction:g}.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"s3fifo_tuning_summary{sfx}_f{a.fraction:g}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 
