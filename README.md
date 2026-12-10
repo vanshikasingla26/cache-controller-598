@@ -28,12 +28,19 @@ miss-ratio reduction vs ARC, windows 2 to 6, mean [95% CI over traces]:
 | margin rule | +0.97 [-0.07, +2.35] | -0.17 | -0.91 [-2.03, -0.06] |
 | re-tune S3-FIFO per window | **+0.63 [+0.17, +1.18]** | -0.08 | -0.56 |
 | learned switcher | +0.30 | -0.84 | -0.24 |
+| *decisions from 5%-sampled shadows* | | | |
+| margin rule | **+1.36 [+0.48, +2.57]** | -0.42 [-0.89, -0.03] | -0.82 |
+| follow the winner | +1.34 [+0.48, +2.54] | +0.23 | -0.49 |
+| re-tune S3-FIFO per window | +0.71 [+0.25, +1.24] | +0.04 | -0.30 |
 | best candidate per window, no switching cost | +2.30 | +2.28 | +3.07 |
 
 Half of the margin rule's 1% mean comes from one trace, msr:prxy_0, where W-TinyLFU beats S3-FIFO by 25
 hit-rate points (without it: +0.90 [+0.37, +1.51] with exact rates, +0.43 [-0.23, +1.11] with sampled shadows;
-median 0). The result that holds with sampled shadows and without that trace is re-tuning S3-FIFO's settings
-(+0.56 [+0.10, +1.09] without msr:prxy_0). At 5% and 10% nothing beats default S3-FIFO. The room grows with
+median 0). With 5%-sampled shadows (1.48x ARC's per-request work for six candidates, vs 0.25x at 1%) the margin rule keeps
+most of the exact-rate gain (+0.89 [+0.35, +1.51] without msr:prxy_0). `scripts/stats_tests.py` runs paired
+permutation and Wilcoxon tests with Holm's correction over all 36 rule x size comparisons: the exact-rate margin
+rule (p=0.026) and classifier (p=0.010) pass every test; the 5%-shadow margin rule passes the permutation test
+(p=0.045) and is borderline on the others (p=0.086). At 5% and 10% nothing beats default S3-FIFO. The room grows with
 cache size but is only captured at 1%, mostly on reuse-heavy traces (fig8). Adding 40 more CloudPhysics traces
 to the learned switcher's training set removes most of its losses but does not make it beat the margin rule or
 default S3-FIFO (fig9). Details are in the sections further down.
@@ -132,7 +139,8 @@ for f in 0.01 0.05 0.1; do python -u scripts/size_aware.py --fraction $f --out r
 python scripts/winner_persistence.py --out results/real && python scripts/source_breakdown.py --out results/real
 python scripts/fig_onehit.py --out results/real
 python -u scripts/info_value.py --out results/real                                       # ~10 min
-for f in 0.01 0.05 0.1; do python -u scripts/sampled_rules.py --fraction $f --out results/real; done  # ~1 h
+for f in 0.01 0.05 0.1; do for r in 0.01 0.05; do python -u scripts/sampled_rules.py --fraction $f --rate $r --out results/real; done; done  # ~2 h
+python scripts/stats_tests.py --out results/real
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
 # learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
 for f in 0.01 0.05 0.1; do python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction $f --out results/real; done  # ~2 h each
