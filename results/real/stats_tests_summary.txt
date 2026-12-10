@@ -1,0 +1,37 @@
+PAIRED TESTS vs default S3-FIFO, 38 traces, 36 comparisons, Holm-adjusted p-values (permutation test of the mean | Wilcoxon signed-rank | permutation without msr:prxy_0)
+  1%  exact: re-tune S3-FIFO             mean +0.67% median +0.14  23/14  p 0.0066 -> 0.206 | wilcoxon 0.0323 -> 0.968 | w/o prxy_0 0.0117 -> 0.374
+  1%  exact: follow the winner           mean +1.49% median +0.23  24/14  p 0.0076 -> 0.229 | wilcoxon 0.0253 -> 0.810 | w/o prxy_0 0.0162 -> 0.485
+  1%  exact: margin rule                 mean +1.67% median +0.00  17/6  p 0.0007 -> 0.026 | wilcoxon 0.0011 -> 0.039 | w/o prxy_0 0.0014 -> 0.048 *
+  1%  exact: switch-or-stay classifier   mean +1.66% median +0.09  20/4  p 0.0003 -> 0.010 | wilcoxon 0.0001 -> 0.005 | w/o prxy_0 0.0004 -> 0.015 *
+  1%  exact: learned switcher            mean +0.03% median +0.00  13/9  p 0.9399 -> 1.000 | wilcoxon 0.2221 -> 1.000 | w/o prxy_0 0.9729 -> 1.000
+  1%  1% shadows: re-tune S3-FIFO        mean +0.63% median +0.03  20/17  p 0.0158 -> 0.459 | wilcoxon 0.3460 -> 1.000 | w/o prxy_0 0.0316 -> 0.885
+  1%  1% shadows: follow the winner      mean +1.02% median +0.04  21/16  p 0.0706 -> 1.000 | wilcoxon 0.2549 -> 1.000 | w/o prxy_0 0.1417 -> 1.000
+  1%  1% shadows: margin rule            mean +0.97% median +0.00  13/9  p 0.1125 -> 1.000 | wilcoxon 0.1870 -> 1.000 | w/o prxy_0 0.2244 -> 1.000
+  1%  1% shadows: learned switcher       mean +0.30% median +0.00  14/10  p 0.3602 -> 1.000 | wilcoxon 0.1875 -> 1.000 | w/o prxy_0 0.4837 -> 1.000
+  1%  5% shadows: re-tune S3-FIFO        mean +0.71% median +0.14  22/16  p 0.0061 -> 0.196 | wilcoxon 0.0818 -> 1.000 | w/o prxy_0 0.0123 -> 0.380
+  1%  5% shadows: follow the winner      mean +1.34% median +0.23  23/15  p 0.0010 -> 0.035 | wilcoxon 0.0069 -> 0.228 | w/o prxy_0 0.0021 -> 0.071 *
+  1%  5% shadows: margin rule            mean +1.36% median +0.00  17/7  p 0.0013 -> 0.045 | wilcoxon 0.0025 -> 0.086 | w/o prxy_0 0.0026 -> 0.086 *
+  5%  exact: re-tune S3-FIFO             mean -0.00% median -0.21  12/24  p 0.9943 -> 1.000 | wilcoxon 0.3877 -> 1.000 | w/o prxy_0 0.9643 -> 1.000
+  5%  exact: follow the winner           mean -0.06% median -0.34  17/21  p 0.8983 -> 1.000 | wilcoxon 0.6055 -> 1.000 | w/o prxy_0 0.8551 -> 1.000
+  5%  exact: margin rule                 mean -0.34% median +0.00  9/13  p 0.1643 -> 1.000 | wilcoxon 0.2221 -> 1.000 | w/o prxy_0 0.1662 -> 1.000
+  5%  exact: switch-or-stay classifier   mean +0.02% median +0.00  4/6  p 0.8279 -> 1.000 | wilcoxon 0.7695 -> 1.000 | w/o prxy_0 0.9880 -> 1.000
+  5%  exact: learned switcher            mean -0.42% median +0.00  3/9  p 0.0428 -> 1.000 | wilcoxon 0.0771 -> 1.000 | w/o prxy_0 0.0210 -> 0.608
+  5%  1% shadows: re-tune S3-FIFO        mean -0.08% median -0.34  12/25  p 0.8545 -> 1.000 | wilcoxon 0.2947 -> 1.000 | w/o prxy_0 0.8665 -> 1.000
+  5%  1% shadows: follow the winner      mean -0.71% median -0.41  12/25  p 0.2798 -> 1.000 | wilcoxon 0.0943 -> 1.000 | w/o prxy_0 0.5654 -> 1.000
+  5%  1% shadows: margin rule            mean -0.17% median +0.00  2/5  p 0.1992 -> 1.000 | wilcoxon 0.2188 -> 1.000 | w/o prxy_0 0.2004 -> 1.000
+  5%  1% shadows: learned switcher       mean -0.84% median +0.00  3/10  p 0.0265 -> 0.741 | wilcoxon 0.0327 -> 0.968 | w/o prxy_0 0.0549 -> 1.000
+  5%  5% shadows: re-tune S3-FIFO        mean +0.04% median -0.23  14/23  p 0.9233 -> 1.000 | wilcoxon 0.4026 -> 1.000 | w/o prxy_0 0.9276 -> 1.000
+  5%  5% shadows: follow the winner      mean +0.23% median +0.10  20/18  p 0.6283 -> 1.000 | wilcoxon 0.6360 -> 1.000 | w/o prxy_0 0.6097 -> 1.000
+  5%  5% shadows: margin rule            mean -0.42% median +0.00  5/8  p 0.0598 -> 1.000 | wilcoxon 0.0942 -> 1.000 | w/o prxy_0 0.0614 -> 1.000
+  10%  exact: re-tune S3-FIFO             mean -0.29% median -0.42  15/23  p 0.6037 -> 1.000 | wilcoxon 0.4465 -> 1.000 | w/o prxy_0 0.6506 -> 1.000
+  10%  exact: follow the winner           mean -0.34% median -0.03  19/19  p 0.6476 -> 1.000 | wilcoxon 0.6880 -> 1.000 | w/o prxy_0 0.7059 -> 1.000
+  10%  exact: margin rule                 mean -0.57% median +0.00  4/8  p 0.2731 -> 1.000 | wilcoxon 0.1294 -> 1.000 | w/o prxy_0 0.2683 -> 1.000
+  10%  exact: switch-or-stay classifier   mean +0.26% median +0.00  8/8  p 0.6880 -> 1.000 | wilcoxon 0.9799 -> 1.000 | w/o prxy_0 0.6863 -> 1.000
+  10%  exact: learned switcher            mean -0.95% median +0.00  7/15  p 0.0860 -> 1.000 | wilcoxon 0.0301 -> 0.934 | w/o prxy_0 0.1400 -> 1.000
+  10%  1% shadows: re-tune S3-FIFO        mean -0.56% median -0.91  13/25  p 0.2960 -> 1.000 | wilcoxon 0.1843 -> 1.000 | w/o prxy_0 0.3225 -> 1.000
+  10%  1% shadows: follow the winner      mean -0.92% median -0.40  15/23  p 0.1367 -> 1.000 | wilcoxon 0.1569 -> 1.000 | w/o prxy_0 0.1506 -> 1.000
+  10%  1% shadows: margin rule            mean -0.91% median +0.00  4/6  p 0.0914 -> 1.000 | wilcoxon 0.2324 -> 1.000 | w/o prxy_0 0.0914 -> 1.000
+  10%  1% shadows: learned switcher       mean -0.24% median +0.00  10/13  p 0.5514 -> 1.000 | wilcoxon 0.5202 -> 1.000 | w/o prxy_0 0.5499 -> 1.000
+  10%  5% shadows: re-tune S3-FIFO        mean -0.30% median -0.62  15/23  p 0.5768 -> 1.000 | wilcoxon 0.4998 -> 1.000 | w/o prxy_0 0.6702 -> 1.000
+  10%  5% shadows: follow the winner      mean -0.49% median -0.04  18/20  p 0.5088 -> 1.000 | wilcoxon 0.4817 -> 1.000 | w/o prxy_0 0.6216 -> 1.000
+  10%  5% shadows: margin rule            mean -0.82% median +0.00  5/14  p 0.1702 -> 1.000 | wilcoxon 0.0401 -> 1.000 | w/o prxy_0 0.2076 -> 1.000
