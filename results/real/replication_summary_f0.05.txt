@@ -1,0 +1,7 @@
+REPLICATION on 40 fresh CloudPhysics traces (w60-w99), cache 5%; trained on the 21 Alibaba/Meta/MSR traces only. cost 0.75 pts, margins: exact 0.5, 5% 2, 5%/6 cands 0.5; 6 candidates ['S3FIFO(s=0.1,t=2)', 'S3FIFO(s=0.02,t=2)', 'WTinyLFU', 'LRU', 'LHD', 'LeCaR']. Gain over default S3-FIFO in % of ARC's misses, windows 2-6
+  margin_exact  -0.63% [-1.62, +0.30] median +0.00 better/worse 15/15  p 0.2133
+  classifier    -0.09% [-0.48, +0.21] median +0.00 better/worse 3/2  p 0.7509
+  margin_5      -0.06% [-0.75, +0.62] median +0.00 better/worse 7/7  p 0.8729
+  margin_5_k6   -0.18% [-0.93, +0.54] median +0.00 better/worse 12/13  p 0.6375
+  retune_5      -0.12% [-0.71, +0.53] median -0.26 better/worse 15/25  p 0.7298
+  follow_5      -0.51% [-1.24, +0.24] median -0.68 better/worse 12/28  p 0.1887

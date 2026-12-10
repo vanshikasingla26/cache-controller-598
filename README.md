@@ -145,6 +145,7 @@ for f in 0.01 0.05 0.1; do for r in 0.01 0.05; do python -u scripts/sampled_rule
 python -u scripts/sampled_rules.py --fraction 0.01 --rate 0.05 --k 6 --out results/real   # and 0.05, 0.1
 python scripts/shadow_overhead17.py --out results/real
 python scripts/stats_tests.py --out results/real
+for f in 0.01 0.05 0.1; do python -u scripts/replication.py --fraction $f --data data/cp_extra --out results/real; done  # ~1.5 h
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
 # learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
 for f in 0.01 0.05 0.1; do python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction $f --out results/real; done  # ~2 h each
@@ -590,6 +591,14 @@ reuse-heavy third (+4.0%, +3.5% and +4.6% at 1%, 5% and 10%), but the margin rul
 **Remaining results re-run on corrected rates (`scripts/rerun_reactive.py`, `scripts/average_plans.py`, `gate_switcher.py`, `window_sensitivity.py`, `size_aware.py`).** Policy switching and the hybrid in the tuning table were re-planned from the corrected rates (plans changed on 10 to 16 of 38 traces per cache size). Every simulated plan that serves a window with CACHEUS, LHD or LeCaR is now the mean of 5 executions, because one execution is one random draw (at a 1% cache CACHEUS moves by 10 to 14 hit-rate points per window between runs on msr:prxy_0). Over default S3-FIFO, the hybrid is now +1.49% [0.32, 3.33] at 1%, -0.06% at 5% and -0.34% at 10% (previously +1.00%, -0.27%, -0.51%); policy switching +1.32% [0.18, 3.15], -0.19%, -0.51%; the margin rule +1.67% [0.50, 3.49], -0.34%, -0.57%. The per-window ceiling over default is +2.30%, +2.28% and +3.07%. The switch-or-stay classifier, re-run on corrected rates, is no longer negative at 1%: trained on the test cache size it gains +1.66% [0.50, 3.47] (better on 20 traces, worse on 4), pooled over sizes +1.13% [0.09, 2.86]; at 5% and 10% it stays within noise (+0.02%, +0.26%). With 250k, 500k and 1M windows the margin rule gains +1.52%, +1.00% and +1.03% at 1% and -1.21%, -0.66% and +0.08% at 10%, so the size effect does not depend on window length. The real-object-size results change by at most 0.5%.
 
 **What information would a switcher need? (`scripts/info_value.py`).** The learned switcher (same experts, regressors, model selection and cost rule, leave-one-source-out) is given more information about the next window, and plans are scored with the corrected rates minus the switching cost. Adding a perfect forecast of the next window's workload features (one-hit share, reuse-gap histogram and the rest) to what it already sees changes its gain by +0.28% [-0.21, +1.07] at 1%, -0.33% at 5% and +0.39% at 10%, all within noise; the next window's workload features alone do no better. Knowing the next window's actual expert gains is worth +1.68%, +1.08% and +2.19% over default S3-FIFO. The workload statistics we compute do not carry the information the switcher is missing even with perfect foresight; what it lacks is direct evidence of how the policies will perform next.
+
+**Replication on 40 fresh CloudPhysics traces (`scripts/replication.py`, protocol committed before running).** The
+controller, trained only on the 21 Alibaba/Meta/MSR traces, was tested unchanged on w60-w99 (never test traces
+before). Primary claims at 1% did not replicate with significance: margin rule (exact) +0.26% [-0.03, +0.65],
+classifier +0.19% [-0.09, +0.58], margin rule with 5% shadows +0.33% [-0.19, +1.12] (Holm p = 0.45, 0.67, 0.67);
+at 5% and 10% no rule differs from S3-FIFO. This matches the original 17 CloudPhysics traces (+0.53% [0.04, 1.31]):
+by source, the 1% margin-rule gain is +4.55% on Meta (4/4 better), +3.69% on MSR, +0.35% on Alibaba and +0.53% on
+CloudPhysics, so the pooled gain comes mostly from Meta and MSR.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
