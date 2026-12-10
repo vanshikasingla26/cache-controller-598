@@ -1,0 +1,11 @@
+REACTIVE RULES WITH 1%-SAMPLED SHADOWS vs EXACT SHADOWS, cache 10%, 38 traces, leave-one-source-out, windows 2-6. Relative miss-ratio reduction vs ARC minus default S3-FIFO (%): mean [95% CI] | median | mean without msr:prxy_0 [95% CI] | hit-rate points (mean) | better/worse | switches
+  retune  exact   -0.29% [-1.32, +0.78] | median -0.42 | w/o outlier -0.26% [-1.32, +0.87] | -0.24 pts | 15/23
+  retune  sampled -0.56% [-1.55, +0.45] | median -0.91 | w/o outlier -0.54% [-1.55, +0.53] | -0.31 pts | 13/25 | switches 3.03
+  follow  exact   -0.34% [-1.69, +1.05] | median -0.03 | w/o outlier -0.28% [-1.63, +1.19] | -0.43 pts | 19/19
+  follow  sampled -0.92% [-2.08, +0.22] | median -0.40 | w/o outlier -0.91% [-2.10, +0.30] | -0.57 pts | 15/23 | switches 3.42
+  margin  exact   -0.57% [-1.52, +0.37] | median +0.00 | w/o outlier -0.58% [-1.55, +0.44] | -0.48 pts | 4/8
+  margin  sampled -0.91% [-2.03, -0.06] | median +0.00 | w/o outlier -0.93% [-2.07, -0.05] | -0.56 pts | 4/6 | switches 0.42
+held-out ali: cost 0.81 pts, margin 4 pts (sampled-shadow decisions)
+held-out cp: cost 0.31 pts, margin 2 pts (sampled-shadow decisions)
+held-out meta: cost 0.82 pts, margin 4 pts (sampled-shadow decisions)
+held-out msr: cost 0.87 pts, margin 8 pts (sampled-shadow decisions)
