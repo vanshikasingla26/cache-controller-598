@@ -4,7 +4,7 @@ For each rule and cache size the per-trace gain over default S3-FIFO (relative m
 windows 2-6, same metric as everywhere else) is tested two ways, both paired by trace:
   sign-flip permutation test of the mean (100k random sign flips, two-sided)
   Wilcoxon signed-rank test (two-sided; traces with no difference dropped), which is not driven by one trace
-Holm's step-down correction is applied across all rules x cache sizes (12 x 3 = 36) in the table (the family of claims the
+Holm's step-down correction is applied across all rules x cache sizes (13 x 3 = 39) in the table (the family of claims the
 report makes). A claim is called significant when its Holm-adjusted permutation p-value is below 0.05.
 
   python scripts/stats_tests.py --out results/real
@@ -63,6 +63,7 @@ def main():
         v2 = pd.read_csv(os.path.join(o, f"switcher_v2_raw{sfx}_avg.csv"))
         sr = pd.read_csv(os.path.join(o, f"sampled_rules_raw_f{fr}.csv")).set_index("trace")
         sr5 = pd.read_csv(os.path.join(o, f"sampled_rules_raw_r0.05_f{fr}.csv")).set_index("trace")
+        sr56 = pd.read_csv(os.path.join(o, f"sampled_rules_raw_r0.05_k6_f{fr}.csv")).set_index("trace")
         g = gate[np.isclose(gate["size"], float(fr))].set_index("trace")
         W = lambda df, t, p: [df.loc[t, f"{p}_w{w}"] for w in range(1, NWIN + 1)]  # noqa: E731
         lv = lambda var: (lambda t: v2[(v2.trace == t) & (v2.variant == var)][[f"w{w}" for w in range(1, NWIN + 1)]].values[0])  # noqa: E731
@@ -79,6 +80,7 @@ def main():
             "5% shadows: re-tune S3-FIFO": lambda t: W(sr5, t, "retune"),
             "5% shadows: follow the winner": lambda t: W(sr5, t, "follow"),
             "5% shadows: margin rule": lambda t: W(sr5, t, "margin"),
+            "5% shadows, 6 cands: margin rule": lambda t: W(sr56, t, "margin"),
         }
         for name, get in rules.items():
             x = gains(tune, get)

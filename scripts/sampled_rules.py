@@ -49,12 +49,14 @@ def main():
     ap.add_argument("--fraction", type=float, required=True)
     ap.add_argument("--rate", type=float, default=0.01, help="shadow sampling rate")
     ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--k", type=int, default=0, help="if > 0: shadow only default S3-FIFO plus the k-1 most "
+                    "frequent per-window winners on the training sources (cheaper controller)")
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     import libcachesim as lcs
     fr = f"{a.fraction:g}"
     o = a.out
-    rs = "" if np.isclose(a.rate, 0.01) else f"_r{a.rate:g}"
+    rs = ("" if np.isclose(a.rate, 0.01) else f"_r{a.rate:g}") + (f"_k{a.k}" if a.k else "")
     sfx = "" if fr == "0.1" else f"_f{fr}"
     tune = pd.read_csv(os.path.join(o, f"s3fifo_tuning_raw_avg_f{fr}.csv")).set_index("trace")
     sw = pd.read_csv(os.path.join(o, f"switching_raw_avg_f{fr}.csv")).set_index("trace")
@@ -102,15 +104,23 @@ def main():
         train = [t for t in traces if src[t] != held]
         cost = switch_cost(train)
 
+        if a.k:
+            wins = pd.Series([max(CANDS, key=lambda c: cont[t][c][w]) for t in train for w in range(NWIN)])
+            pool = [DEFAULT] + [c for c in wins.value_counts().index if c != DEFAULT][:a.k - 1]
+        else:
+            pool = CANDS
+        settings = [c for c in pool if c in SETTINGS] or [DEFAULT]
+
         def score(m):
             return np.mean([np.mean([cont[t][p[w]][w] - cost * (p[w] != p[w - 1]) for w in range(1, NWIN)])
-                            for t in train for p in [reactive(mini[t], CANDS, m)]])
+                            for t in train for p in [reactive(mini[t], pool, m)]])
         sc = {m: score(m) for m in MARGINS}
         m_star = max(MARGINS, key=lambda m: (sc[m], m))
-        info.append(f"held-out {held}: cost {cost * 100:.2f} pts, margin {m_star:g} pts (sampled-shadow decisions)")
+        info.append(f"held-out {held}: cost {cost * 100:.2f} pts, margin {m_star:g} pts (sampled-shadow decisions)"
+                    + (f"; candidates {pool}" if a.k else ""))
         for t in [t for t in traces if src[t] == held and t not in done]:
-            plans = {"retune": reactive(mini[t], list(SETTINGS)), "follow": reactive(mini[t], CANDS),
-                     "margin": reactive(mini[t], CANDS, m_star)}
+            plans = {"retune": reactive(mini[t], settings), "follow": reactive(mini[t], pool),
+                     "margin": reactive(mini[t], pool, m_star)}
             r = {"trace": t, "source": held, "margin_m": m_star}
             for k, p in plans.items():
                 hr = execute(t, p)
