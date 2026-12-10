@@ -1,0 +1,11 @@
+REACTIVE RULES WITH 5%-SAMPLED SHADOWS vs EXACT SHADOWS, cache 10%, 38 traces, leave-one-source-out, windows 2-6. Relative miss-ratio reduction vs ARC minus default S3-FIFO (%): mean [95% CI] | median | mean without msr:prxy_0 [95% CI] | hit-rate points (mean) | better/worse | switches
+  retune  exact   -0.29% [-1.32, +0.78] | median -0.42 | w/o outlier -0.26% [-1.32, +0.87] | -0.24 pts | 15/23
+  retune  sampled -0.29% [-1.19, +0.61] | median -0.03 | w/o outlier -0.26% [-1.19, +0.67] | -0.28 pts | 15/21 | switches 1.92
+  follow  exact   -0.34% [-1.69, +1.05] | median -0.03 | w/o outlier -0.28% [-1.63, +1.19] | -0.43 pts | 19/19
+  follow  sampled +0.01% [-1.26, +1.31] | median +0.06 | w/o outlier +0.10% [-1.19, +1.48] | -0.21 pts | 19/18 | switches 2.50
+  margin  exact   -0.57% [-1.52, +0.37] | median +0.00 | w/o outlier -0.58% [-1.55, +0.44] | -0.48 pts | 4/8
+  margin  sampled -0.06% [-1.09, +1.00] | median +0.00 | w/o outlier -0.06% [-1.12, +1.07] | -0.19 pts | 16/13 | switches 1.45
+held-out ali: cost 0.81 pts, margin 0.5 pts (sampled-shadow decisions); candidates ['S3FIFO(s=0.1,t=2)', 'WTinyLFU', 'S3FIFO(s=0.02,t=2)', 'ARC', 'S3FIFO(s=0.1,t=1)', 'LHD']
+held-out cp: cost 0.31 pts, margin 0.5 pts (sampled-shadow decisions); candidates ['S3FIFO(s=0.1,t=2)', 'S3FIFO(s=0.02,t=2)', 'WTinyLFU', 'LHD', 'ARC', 'S3FIFO(s=0.5,t=1)']
+held-out meta: cost 0.82 pts, margin 4 pts (sampled-shadow decisions); candidates ['S3FIFO(s=0.1,t=2)', 'WTinyLFU', 'S3FIFO(s=0.02,t=2)', 'ARC', 'S3FIFO(s=0.1,t=1)', 'S3FIFO(s=0.02,t=1)']
+held-out msr: cost 0.87 pts, margin 0.5 pts (sampled-shadow decisions); candidates ['S3FIFO(s=0.1,t=2)', 'WTinyLFU', 'S3FIFO(s=0.02,t=2)', 'ARC', 'LHD', 'S3FIFO(s=0.5,t=1)']

@@ -1,0 +1,3 @@
+MEASURED SHADOW COST, ALL 17 CANDIDATES, relative to ARC's own per-request work (setup subtracted, 3 traces, minimum of 3 runs)
+  cache 1%: ARC 132 ns/request; 17 shadows at 1% 1.15x, at 5% 4.54x
+  cache 10%: ARC 123 ns/request; 17 shadows at 1% 1.15x, at 5% 5.12x
