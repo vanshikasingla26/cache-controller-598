@@ -54,6 +54,7 @@ def main():
     import libcachesim as lcs
     fr = f"{a.fraction:g}"
     o = a.out
+    rs = "" if np.isclose(a.rate, 0.01) else f"_r{a.rate:g}"
     sfx = "" if fr == "0.1" else f"_f{fr}"
     tune = pd.read_csv(os.path.join(o, f"s3fifo_tuning_raw_avg_f{fr}.csv")).set_index("trace")
     sw = pd.read_csv(os.path.join(o, f"switching_raw_avg_f{fr}.csv")).set_index("trace")
@@ -93,7 +94,7 @@ def main():
                    for w in range(1, NWIN) if plan[w] != plan[w - 1]]
         return max(0.0, float(np.mean(cs)))
 
-    rawp = os.path.join(o, f"sampled_rules_raw_f{fr}.csv")
+    rawp = os.path.join(o, f"sampled_rules_raw{rs}_f{fr}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {r["trace"] for r in rows}
     info, T0 = [], time.time()
@@ -149,7 +150,7 @@ def main():
     L += info
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(o, f"sampled_rules_summary_f{fr}.txt"), "w") as fh:
+    with open(os.path.join(o, f"sampled_rules_summary{rs}_f{fr}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 

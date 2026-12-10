@@ -31,8 +31,8 @@ def gate(path, fr):
     return tuple(float(x) for x in m.groups())
 
 
-def sampled(o, fr, rule):
-    txt = open(os.path.join(o, f"sampled_rules_summary_f{fr}.txt")).read()
+def sampled(o, fr, rule, rs=""):
+    txt = open(os.path.join(o, f"sampled_rules_summary{rs}_f{fr}.txt")).read()
     m = re.search(rule + r"\s+sampled\s+([-+]\d+\.\d+)%\s*\[([-+]\d+\.\d+),\s*([-+]\d+\.\d+)\]", txt)
     return tuple(float(x) for x in m.groups())
 
@@ -53,6 +53,9 @@ def collect(o):
             "follow the winner ": sampled(o, fr, "follow"),
             "margin rule ": sampled(o, fr, "margin"),
             "learned switcher ": grab(v2, r"mini1_h1 .*?minus default"),
+            "re-tune S3-FIFO  ": sampled(o, fr, "retune", "_r0.05"),
+            "follow the winner  ": sampled(o, fr, "follow", "_r0.05"),
+            "margin rule  ": sampled(o, fr, "margin", "_r0.05"),
             "best per window, no cost": grab(os.path.join(o, f"seed_avg_summary_f{fr}.txt"), r"averaged"),
         }
     return rows
@@ -71,28 +74,30 @@ def main():
 
     rows = collect(a.out)
     names = list(rows["0.01"])
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 3.4), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 4.0), sharey=True)
     for ax, fr in zip(axes, SIZES):
         y = np.arange(len(names))[::-1]
         for yi, n in zip(y, names):
             m, lo, hi = rows[fr][n]
             ceil = n.startswith("best per window")
-            col = "#bdbcb8" if ceil else ("#184f95" if n.endswith(" ") else "#86b6ef")
+            col = "#bdbcb8" if ceil else ("#0b2f5e" if n.endswith("  ") else "#3f7fd0" if n.endswith(" ") else "#a9cbf2")
             ax.barh(yi, m, color=col, hatch="///" if ceil else None, edgecolor="white", height=0.7)
             ax.errorbar(m, yi, xerr=[[m - lo], [hi - m]], fmt="none", ecolor="#52514e", elinewidth=0.9, capsize=1.8)
         ax.axvline(0, color="#52514e", lw=0.8)
         ax.axhline(len(names) - 5.5, color="#bdbcb8", lw=0.6, ls=":")
         ax.axhline(len(names) - 9.5, color="#bdbcb8", lw=0.6, ls=":")
+        ax.axhline(len(names) - 12.5, color="#bdbcb8", lw=0.6, ls=":")
         ax.set_title(f"{float(fr):.0%} cache", fontsize=9, loc="left")
         ax.grid(axis="x", color="#e5e4e0", lw=0.6)
         ax.set_axisbelow(True)
         ax.set_xlabel("vs default S3-FIFO (%)")
     axes[0].set_yticks(np.arange(len(names))[::-1], [n.strip() for n in names])
     from matplotlib.patches import Patch
-    fig.legend(handles=[Patch(color="#86b6ef", label="decisions from exact shadows"),
-                        Patch(color="#184f95", label="decisions from 1% sampled shadows"),
+    fig.legend(handles=[Patch(color="#a9cbf2", label="exact hit rates"),
+                        Patch(color="#3f7fd0", label="1% sampled shadows"),
+                        Patch(color="#0b2f5e", label="5% sampled shadows"),
                         Patch(facecolor="#bdbcb8", hatch="///", edgecolor="white", label="hindsight ceiling")],
-               loc="lower center", ncol=3, frameon=False, fontsize=7.5, bbox_to_anchor=(0.55, 0.0))
+               loc="lower center", ncol=4, frameon=False, fontsize=7.5, bbox_to_anchor=(0.55, 0.0))
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(os.path.join(figdir, "fig10_strategies.png"), dpi=220)
     plt.close(fig)
