@@ -94,14 +94,22 @@ and place them as:
 data/msr/msr_<volume>_oracleGeneral.zst      hm_0 prn_0 prn_1 proj_0 proj_1 proj_2 proj_4 prxy_0
                                              src1_0 src1_1 usr_1 usr_2 web_2
 data/cp/w<id>.oracleGeneral.bin.zst          w18 w19 w32 w33 w36 w37 w40 w41 w42 w43 w100-w106
-data/cp_extra/w<id>.oracleGeneral.bin.zst    w60-w99 (training only, learning curve)
+data/cp_extra/w<id>.oracleGeneral.bin.zst    w60-w99 (learning-curve training, replication test)
 data/ali/alibabaBlock_<id>.oracleGeneral.zst 0 11 14 15 100 150 165 166
 data/meta/block_traces_<i>.oracleGeneral.bin.zst  1-4
 ```
 `python scripts/make_slice.py <file> <out.bin> --n 3000000` cuts a large trace down if needed.
 
+**Quick check (no traces needed, about 15 minutes):** `./quick_check.sh` copies the committed `results/real` to
+a scratch folder, re-runs every analysis step that works from the saved raw results (winner persistence, per-source
+breakdown, value of information, sampled-shadow rules, learning-curve and replication summaries, significance
+tests, figures) and diffs each regenerated summary against the committed one. On a fresh clone with
+`requirements.txt` all 20 regenerated summaries are identical, and `python -m pytest tests` passes (38 tests).
+
 **Reproduce everything:** `JOBS=2 ./reproduce.sh` runs every step below in order into `results/repro` and lists
-any summary that differs from `results/real` (about 20 hours on one core).
+any summary that differs from `results/real` (about 40 hours on one core; phase 5, the final report, is about
+half, and `./reproduce.sh 5` starts there). The learning curve and the replication run only if `data/cp_extra`
+is present. CACHEUS, LHD and LeCaR are randomized in libCacheSim, so results that use them can move slightly.
 
 **Run** (single core; approximate times):
 ```bash

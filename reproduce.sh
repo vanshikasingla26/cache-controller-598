@@ -3,15 +3,15 @@
 # resume from raw files already present, so never point OUT at a folder with old results), then compares every
 # summary .txt with the committed one in results/real.
 # Needs the traces under data/ (see README, "Data") and the pinned versions in requirements.txt.
-# Single core takes roughly 20 hours; independent stages of a phase run in parallel with JOBS>1.
+# Single core takes roughly 40 hours (phase 5, the final report, is about half); independent stages of a phase run in parallel with JOBS>1.
 #   ./reproduce.sh            all phases
-#   ./reproduce.sh 4          start at phase 4 (earlier outputs already in $OUT)
+#   ./reproduce.sh 5          start at phase 5 (earlier outputs already in $OUT)
 #   OUT=results/repro2 JOBS=2 ./reproduce.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT=${OUT:-results/repro}
 LOG=$OUT/logs
-mkdir -p "$LOG"
+mkdir -p "$LOG" "$OUT/figures"
 START=${1:-1}
 JOBS=${JOBS:-1}
 
@@ -68,18 +68,67 @@ if (( START <= 4 )); then  # 4. Progress Report 2: sampled shadows, overhead, ru
   par "margin_1|python -u scripts/margin_switcher.py --fraction 0.01 --out $OUT" \
       "margin_5|python -u scripts/margin_switcher.py --fraction 0.05 --out $OUT" \
       "margin_10|python -u scripts/margin_switcher.py --fraction 0.10 --out $OUT"
-  run gate python -u scripts/gate_switcher.py --out $OUT
+  run gate_pr2 python -u scripts/gate_switcher.py --rates '' --out $OUT
   run workload python scripts/workload_analysis.py --out $OUT
+fi
+if (( START <= 5 )); then  # 5. Final report: randomized policies averaged, every rule re-run on corrected rates
+  par "seeds_1|python -u scripts/seed_average.py --fraction 0.01 --out $OUT --tmp /tmp/seeds" \
+      "seeds_5|python -u scripts/seed_average.py --fraction 0.05 --out $OUT --tmp /tmp/seeds" \
+      "seeds_10|python -u scripts/seed_average.py --fraction 0.1 --out $OUT --tmp /tmp/seeds"
+  run fix_rates python scripts/fix_random_rates.py --out $OUT --tmp /tmp/seeds
+  par "reactive_1|python -u scripts/rerun_reactive.py --fraction 0.01 --out $OUT" \
+      "reactive_5|python -u scripts/rerun_reactive.py --fraction 0.05 --out $OUT" \
+      "reactive_10|python -u scripts/rerun_reactive.py --fraction 0.1 --out $OUT"
+  par "v2avg_1|python -u scripts/switcher_v2.py --fraction 0.01 --rates _avg --out $OUT --tmp /tmp/sw2_1" \
+      "v2avg_5|python -u scripts/switcher_v2.py --fraction 0.05 --rates _avg --out $OUT --tmp /tmp/sw2_5" \
+      "v2avg_10|python -u scripts/switcher_v2.py --fraction 0.10 --rates _avg --out $OUT --tmp /tmp/sw2_10"
+  par "marginavg_1|python -u scripts/margin_switcher.py --fraction 0.01 --rates _avg --out $OUT" \
+      "marginavg_5|python -u scripts/margin_switcher.py --fraction 0.05 --rates _avg --out $OUT" \
+      "marginavg_10|python -u scripts/margin_switcher.py --fraction 0.1 --rates _avg --out $OUT"
+  par "avgplans_1|python -u scripts/average_plans.py --fraction 0.01 --out $OUT" \
+      "avgplans_5|python -u scripts/average_plans.py --fraction 0.05 --out $OUT" \
+      "avgplans_10|python -u scripts/average_plans.py --fraction 0.1 --out $OUT"
+  run gate python -u scripts/gate_switcher.py --out $OUT
   par "window_1|python -u scripts/window_sensitivity.py --fraction 0.01 --out $OUT --tmp /tmp/ws" \
       "window_10|python -u scripts/window_sensitivity.py --fraction 0.10 --out $OUT --tmp /tmp/ws" \
       "size_1|python -u scripts/size_aware.py --fraction 0.01 --out $OUT --tmp /tmp/size" \
       "size_10|python -u scripts/size_aware.py --fraction 0.10 --out $OUT --tmp /tmp/size"
+  run persistence python scripts/winner_persistence.py --out $OUT
+  run source_breakdown python scripts/source_breakdown.py --out $OUT
+  run onehit python scripts/fig_onehit.py --out $OUT --fig $OUT/figures/fig8_onehit_by_size.png
+  run info_value python -u scripts/info_value.py --out $OUT
+  for r in 0.01 0.05; do
+    par "sampled_${r}_1|python -u scripts/sampled_rules.py --fraction 0.01 --rate $r --out $OUT" \
+        "sampled_${r}_5|python -u scripts/sampled_rules.py --fraction 0.05 --rate $r --out $OUT" \
+        "sampled_${r}_10|python -u scripts/sampled_rules.py --fraction 0.1 --rate $r --out $OUT"
+  done
+  par "sampledk6_1|python -u scripts/sampled_rules.py --fraction 0.01 --rate 0.05 --k 6 --out $OUT" \
+      "sampledk6_5|python -u scripts/sampled_rules.py --fraction 0.05 --rate 0.05 --k 6 --out $OUT" \
+      "sampledk6_10|python -u scripts/sampled_rules.py --fraction 0.1 --rate 0.05 --k 6 --out $OUT"
+  run overhead17 python scripts/shadow_overhead17.py --out $OUT
+  run stats python scripts/stats_tests.py --out $OUT
+  if [[ -d data/cp_extra ]]; then  # learning curve and replication need the 40 extra CloudPhysics traces
+    par "cpx_1|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.01 --out $OUT" \
+        "cpx_5|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.05 --out $OUT" \
+        "cpx_10|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.1 --out $OUT"
+    par "lc_1|python -u scripts/learning_curve.py --fraction 0.01 --out $OUT" \
+        "lc_5|python -u scripts/learning_curve.py --fraction 0.05 --out $OUT" \
+        "lc_10|python -u scripts/learning_curve.py --fraction 0.1 --out $OUT"
+    run lc_figure python scripts/fig_learning_curve.py --out $OUT --fig $OUT/figures/fig9_learning_curve.png
+    par "repl_1|python -u scripts/replication.py --fraction 0.01 --data data/cp_extra --out $OUT" \
+        "repl_5|python -u scripts/replication.py --fraction 0.05 --data data/cp_extra --out $OUT" \
+        "repl_10|python -u scripts/replication.py --fraction 0.1 --data data/cp_extra --out $OUT"
+  else
+    echo "data/cp_extra missing: skipping the learning curve and the replication"
+  fi
+  run demo python -u scripts/demo.py --out $OUT --video $OUT/demo/demo.mp4 --tmp /tmp/demo
+  run final_figures python scripts/fig_final.py --out $OUT --demo-tmp /tmp/demo
 fi
 run figures python scripts/make_figures.py --out $OUT/figures
 
 echo
 echo "Summaries that differ from results/real (CACHEUS, LHD and LeCaR are randomized in libCacheSim and can move"
-echo "results that use them; everything else should match exactly):"
+echo "results that use them, and the shadow_overhead timings depend on the machine; everything else should match):"
 for f in results/real/*.txt; do
   g=$OUT/$(basename "$f")
   if [[ ! -f $g ]]; then echo "  missing  $(basename "$f")"; elif ! cmp -s "$f" "$g"; then echo "  differs  $(basename "$f")"; fi
