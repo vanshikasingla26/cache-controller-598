@@ -83,6 +83,26 @@ Earlier results:
 6. **Synthetic servers** (one generator family, 8 held-out servers): the detector-gated learned re-ranker
    gains +2.50 points in transition windows; a model-free control gets +1.52 of that.
 
+## Learned components: training, evaluation and checkpoints
+
+We do not ship model checkpoints, because every model is small and is retrained inside the script that
+evaluates it, in a few seconds to minutes. Training is deterministic: gradient-boosted trees use
+`random_state=0`, ridge and logistic regression have no randomness, and the library versions are pinned in
+`requirements.txt`. Rerunning a script therefore rebuilds the same models and the same numbers
+(`./quick_check.sh` checks this against the committed summaries).
+
+| Model | Trains and evaluates in | Training data |
+|---|---|---|
+| learned switcher (ridge or GBR per expert, Darwin-style) | `scripts/switcher_v2.py` | 3 training sources per fold (leave-one-source-out) |
+| switch-or-stay classifier (logistic regression) | `scripts/gate_switcher.py` | same |
+| margin rule (margin picked from {0, 0.5, 1, 2, 4, 8}) | `scripts/margin_switcher.py`, `scripts/sampled_rules.py` | same |
+| learning curve (switcher + k extra CloudPhysics traces) | `scripts/learning_curve.py` | 21 non-CP traces + k of w60-w99 |
+| value-of-information variants | `scripts/info_value.py` | same as the learned switcher |
+| pre-registered replication | `scripts/replication.py` | 21 Alibaba, Meta and MSR traces; tested on w60-w99 |
+
+Model definitions are in `scripts/learned_selector.py` (`make_models`). Switching costs used by the rules are
+measured on the training traces of each fold by `scripts/switching.py` and `scripts/fix_random_rates.py`.
+
 ## Reproducing
 ```bash
 pip install -r requirements.txt
