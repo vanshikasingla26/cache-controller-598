@@ -32,15 +32,17 @@ miss-ratio reduction vs ARC, windows 2 to 6, mean [95% CI over traces]:
 | margin rule | **+1.36 [+0.48, +2.57]** | -0.42 [-0.89, -0.03] | -0.82 |
 | follow the winner | +1.34 [+0.48, +2.54] | +0.23 | -0.49 |
 | re-tune S3-FIFO per window | +0.71 [+0.25, +1.24] | +0.04 | -0.30 |
+| margin rule, 6 candidates only (`--k 6`) | +0.79 [+0.30, +1.40] | -0.48 | -0.06 |
 | best candidate per window, no switching cost | +2.30 | +2.28 | +3.07 |
 
 Half of the margin rule's 1% mean comes from one trace, msr:prxy_0, where W-TinyLFU beats S3-FIFO by 25
 hit-rate points (without it: +0.90 [+0.37, +1.51] with exact rates, +0.43 [-0.23, +1.11] with sampled shadows;
-median 0). With 5%-sampled shadows (1.48x ARC's per-request work for six candidates, vs 0.25x at 1%) the margin rule keeps
+median 0). With 5%-sampled shadows (measured, `scripts/shadow_overhead17.py`: 4.5x ARC's per-request work for all 17
+candidates, 1.5x for six; 1% shadows cost 1.2x for 17) the margin rule keeps
 most of the exact-rate gain (+0.89 [+0.35, +1.51] without msr:prxy_0). `scripts/stats_tests.py` runs paired
-permutation and Wilcoxon tests with Holm's correction over all 36 rule x size comparisons: the exact-rate margin
-rule (p=0.026) and classifier (p=0.010) pass every test; the 5%-shadow margin rule passes the permutation test
-(p=0.045) and is borderline on the others (p=0.086). At 5% and 10% nothing beats default S3-FIFO. The room grows with
+permutation and Wilcoxon tests with Holm's correction over all 36 rule x size comparisons (39): the classifier with exact rates passes every test (p=0.011); the exact-rate margin
+rule passes the permutation and rank tests (p=0.028, 0.043) and is borderline without msr:prxy_0 (p=0.052); the
+5%-shadow margin rule passes the permutation test (p=0.049) and is borderline on the others (p=0.09). At 5% and 10% nothing beats default S3-FIFO. The room grows with
 cache size but is only captured at 1%, mostly on reuse-heavy traces (fig8). Adding 40 more CloudPhysics traces
 to the learned switcher's training set removes most of its losses but does not make it beat the margin rule or
 default S3-FIFO (fig9). Details are in the sections further down.
@@ -140,6 +142,8 @@ python scripts/winner_persistence.py --out results/real && python scripts/source
 python scripts/fig_onehit.py --out results/real
 python -u scripts/info_value.py --out results/real                                       # ~10 min
 for f in 0.01 0.05 0.1; do for r in 0.01 0.05; do python -u scripts/sampled_rules.py --fraction $f --rate $r --out results/real; done; done  # ~2 h
+python -u scripts/sampled_rules.py --fraction 0.01 --rate 0.05 --k 6 --out results/real   # and 0.05, 0.1
+python scripts/shadow_overhead17.py --out results/real
 python scripts/stats_tests.py --out results/real
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
 # learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
