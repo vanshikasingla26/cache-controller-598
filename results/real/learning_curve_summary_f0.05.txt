@@ -5,4 +5,4 @@ LEARNING CURVE, cache 5%: learned switcher (exact/h1) tested on the 17 CloudPhys
   k=30: -0.06% [-0.56, +0.47]  hit-rate pts -0.03  CV on train +0.25  switches 0.56  better/worse than default 2/6
   k=40: -0.10% [-0.69, +0.41]  hit-rate pts -0.06  CV on train +0.26  switches 0.76  better/worse than default 3/3
   k=40 minus k=0: +0.31% [-0.33, +0.90]
-  reference, margin rule on the same 17 traces (no extra data): -0.37% [-1.14, +0.33]
+  reference, margin rule on the same 17 traces (no extra data): -0.38% [-1.15, +0.33]
