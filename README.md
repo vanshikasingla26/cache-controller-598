@@ -664,10 +664,12 @@ byte-miss-ratio room is small (0.95% and 2.74% with perfect hindsight).
 
 **Longer traces (`scripts/trace_lengths.py`, `scripts/longer_traces.py`).** The 21 traces with at least 12M
 requests replayed for 12M requests (24 windows; windows run natively, carry executed natively and checked equal to
-`run_plan`). Margin rule only (plans of follow-the-winner and re-tuning switch up to 23 times and were too slow to
-execute). Ceiling 3.51%, 4.15%, 4.78% at 1/5/10%; margin rule with exact rates +2.30% [0.63, 4.50], +0.32%,
--1.81%; with 5% shadows +1.26% [0.20, 2.48] (+1.33% without msr:prxy_0), +0.19%, -2.20% [-4.10, -0.49]. The main
-study gave +2.63%, -0.20% and -0.08% on the same 21 traces.
+`run_plan`). Ceiling 3.51%, 4.15%, 4.78% at 1/5/10%. Margin rule with exact rates +2.30% [0.63, 4.50], +0.32%,
+-1.81%; with 5% shadows +1.26% [0.20, 2.48], +0.19%, -2.20% [-4.10, -0.49]. The main study gave +2.63%, -0.20% and
+-0.08% on the same 21 traces. Follow-the-winner, re-tuning and the history rule were added in the final week (see
+below); with 24 windows the history rule is the best rule at 1% and 5%: exact +2.37% [0.72, 4.56] and +1.66%
+[0.46, 2.95], 5% shadows +1.52% [0.48, 2.66] and +1.53% [0.40, 2.80], with 1 to 2.4 switches per trace against 10
+to 13 for follow-the-winner. At 10% every rule still loses (history -0.95% exact, -1.42% shadows).
 
 ## Final week: history in the decision, where the margin rule loses, online prototype, randomized-policy spread
 
@@ -677,7 +679,8 @@ margin are chosen per held-out source. The plain rule's plans come out identical
 At 1% the mean does not move (exact +1.67% to +1.69%, 5% shadows +1.42% to +1.39%) but switches drop by about
 half and losing traces go from 6 to 2 (exact) and 7 to 3 (shadows). At 5% and 10% it cuts the loss but does not
 turn it into a gain: exact -0.34% to -0.29% and -0.57% to -0.40%; 5% shadows -0.42% to -0.31% and -0.82% to -0.35%
-(history minus plain +0.47 [-0.05, +1.07] at 10%).
+(history minus plain +0.47 [-0.05, +1.07] at 10%). Over 3M requests there are only 5 decisions, so there
+is little history to use; on the 12M-request traces it matters more (above).
 
 **Failure analysis (`scripts/failure_analysis.py`).** The executed result splits exactly into choice (was the chosen
 policy better than default in that window) and switching (what the switch itself cost). At 1% the gain comes from
