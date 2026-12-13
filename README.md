@@ -176,7 +176,11 @@ python scripts/stats_tests.py --out results/real
 python -u scripts/gate_switcher.py --shadow 0.05 --out results/real && python scripts/stats_extra.py --out results/real  # ~1 h
 python -u scripts/hidden_costs.py --out results/real                                     # ~5 min
 for f in 0.01 0.1; do python -u scripts/size_aware.py --fraction $f --target bytes --out results/real; done  # ~1.5 h each
-python scripts/trace_lengths.py --out results/real && python -u scripts/longer_traces.py --out results/real  # ~6 h
+python scripts/trace_lengths.py --out results/real && python -u scripts/longer_traces.py --out results/real  # ~10 h with all four rules
+for f in 0.01 0.05 0.1; do for r in 0 0.05; do python -u scripts/history_rules.py --fraction $f --rate $r --out results/real; done; done  # ~25 min
+python scripts/failure_analysis.py --out results/real
+for f in 0.01 0.05 0.1; do python -u scripts/online_controller.py --fraction $f --out results/real; done  # ~25 min each, ~4.5 GB RAM at 10%
+python -u scripts/random_spread.py --runs 20 --out results/real                          # ~2 h
 for f in 0.01 0.05 0.1; do python -u scripts/replication.py --fraction $f --data data/cp_extra --out results/real; done  # ~1.5 h
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
 # learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
@@ -664,6 +668,36 @@ requests replayed for 12M requests (24 windows; windows run natively, carry exec
 execute). Ceiling 3.51%, 4.15%, 4.78% at 1/5/10%; margin rule with exact rates +2.30% [0.63, 4.50], +0.32%,
 -1.81%; with 5% shadows +1.26% [0.20, 2.48] (+1.33% without msr:prxy_0), +0.19%, -2.20% [-4.10, -0.49]. The main
 study gave +2.63%, -0.20% and -0.08% on the same 21 traces.
+
+## Final week: history in the decision, where the margin rule loses, online prototype, randomized-policy spread
+
+**Margin rule with history (`scripts/history_rules.py`).** Instead of the last window's lead, the rule ranks
+candidates by a smoothed hit rate (mean of the last 2 or 3 windows, or an EWMA with weight 0.5 or 0.3); smoother and
+margin are chosen per held-out source. The plain rule's plans come out identical to `margin_switcher.py` (38/38).
+At 1% the mean does not move (exact +1.67% to +1.69%, 5% shadows +1.42% to +1.39%) but switches drop by about
+half and losing traces go from 6 to 2 (exact) and 7 to 3 (shadows). At 5% and 10% it cuts the loss but does not
+turn it into a gain: exact -0.34% to -0.29% and -0.57% to -0.40%; 5% shadows -0.42% to -0.31% and -0.82% to -0.35%
+(history minus plain +0.47 [-0.05, +1.07] at 10%).
+
+**Failure analysis (`scripts/failure_analysis.py`).** The executed result splits exactly into choice (was the chosen
+policy better than default in that window) and switching (what the switch itself cost). At 1% the gain comes from
+staying on a better policy (+1.00 of +1.23 points). At 5% and 10% the losses sit in a few traces (cp:w42, cp:w37,
+msr:proj_4, msr:usr_2, msr:web_2) and are about half bad picks in the first window after a switch and half switching
+cost far above the average cost the rule plans with. With 5% shadows, 17 of 43 switches at 1% would not have been
+made from exact rates.
+
+**Online prototype (`scripts/online_controller.py`).** One loop runs the live cache, the 17 shadows on the 5% sample
+and the margin rule request by request, switching with carry at window ends. The online plans equal the offline
+ones on 34/38, 37/38 and 34/38 traces at 1/5/10%; every difference involves CACHEUS, LHD or LeCaR, whose shadows are
+random too, and deterministic plans give the same hit rates to the last digit. In Python the controller adds about
+4 us per request (2.8 to 7 us per request). With a device model (1 us DRAM hit, 100 us SSD read) mean latency is
+63.4 vs 62.8 us at 1% (controller faster on 16 traces, slower on 8) and 50.7 vs 51.1 us at 10% (5 faster, 13 slower),
+before the Python time.
+
+**Randomized policies (`scripts/random_spread.py`).** The 26 margin-rule plans that use CACHEUS, LHD or LeCaR, run 20
+times each: median sd 0.01 points, and only one plan is unstable: msr:prxy_0 at 1% with 5% shadows (CACHEUS), from
+-3.5 to +24.0 points over default, 20-run mean +8.3 against +15.6 from the 5 runs used in the study. This is one more
+reason the summaries report means without msr:prxy_0.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches

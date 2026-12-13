@@ -115,6 +115,14 @@ if (( START <= 5 )); then  # 5. Final report: randomized policies averaged, ever
       "bytes_10|python -u scripts/size_aware.py --fraction 0.1 --target bytes --out $OUT --tmp /tmp/size"
   run trace_lengths python scripts/trace_lengths.py --out $OUT
   run longer python -u scripts/longer_traces.py --out $OUT --tmp /tmp/longer
+  for r in 0 0.05; do
+    par "history_${r}_1|python -u scripts/history_rules.py --fraction 0.01 --rate $r --out $OUT" \
+        "history_${r}_5|python -u scripts/history_rules.py --fraction 0.05 --rate $r --out $OUT" \
+        "history_${r}_10|python -u scripts/history_rules.py --fraction 0.1 --rate $r --out $OUT"
+  done
+  run failure python scripts/failure_analysis.py --out $OUT
+  for f in 0.01 0.05 0.1; do run online_$f python -u scripts/online_controller.py --fraction $f --out $OUT; done
+  run spread python -u scripts/random_spread.py --runs 20 --out $OUT
   if [[ -d data/cp_extra ]]; then  # learning curve and replication need the 40 extra CloudPhysics traces
     par "cpx_1|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.01 --out $OUT" \
         "cpx_5|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.05 --out $OUT" \
