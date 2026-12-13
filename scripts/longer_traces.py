@@ -9,8 +9,9 @@ are replayed for 12M requests, 24 windows of 500k, with the same protocol:
     LHD, LeCaR) are the mean of 5 runs;
   - 5%-sampled shadow estimates computed the same way on the hash sample (miniature cache scaled by the rate,
     at least 50 blocks), as in the main study;
-  - rules: re-tune S3-FIFO, follow the winner and the margin rule, each deciding from exact rates or from the 5%
-    shadows; the margin is chosen per held-out source on the other three sources (scored with exact rates minus
+  - rule: the margin rule (our main rule), deciding from exact rates or from the 5% shadows (follow-the-winner and
+    re-tuning switch at up to 23 boundaries, and executing their plans on 12M requests was too slow for the
+    time we had); the margin is chosen per held-out source on the other three sources (scored with exact rates minus
     the switching cost), the switching cost is the one measured on the training sources in the main study;
   - plans are executed with carry mechanics, natively (exec_plan, checked equal to s3fifo_tuning.run_plan); a plan
     that uses a randomized policy is the mean of 5 executions.
@@ -31,7 +32,7 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from shiftcache.realdata import read_records  # noqa: E402
 from scripts.policy_selection_headroom import boot  # noqa: E402
-from scripts.s3fifo_tuning import SETTINGS, W, make  # noqa: E402
+from scripts.s3fifo_tuning import W, make  # noqa: E402
 from scripts.cost_aware_switcher import CANDS, DEFAULT, paths  # noqa: E402
 from scripts.hybrid_selector import sample_mask  # noqa: E402
 from scripts.margin_switcher import MARGINS  # noqa: E402
@@ -220,8 +221,7 @@ def main():
                     rr = R.loc[t]
                     dec = {c: get(rr, kind, c) for c in CANDS}
                     xr = {c: get(rr, "x", c) for c in CANDS}
-                    plans = {"retune": reactive(dec, list(SETTINGS)), "follow": reactive(dec, CANDS),
-                             "margin": reactive(dec, CANDS, mbest)}
+                    plans = {"margin": reactive(dec, CANDS, mbest)}
                     m_arc = np.mean([1 - xr["ARC"][w] for w in range(1, NW)])
                     red = lambda hr: (m_arc - np.mean([1 - h for h in hr[1:]])) / m_arc * 100  # noqa: E731
                     base = red(xr[DEFAULT])
@@ -268,7 +268,7 @@ def main():
                  f"{g.persist.mean():.0%}")
         for est in ("exact", "shadow5"):
             g = df[(df["size"] == f) & (df.est == est)]
-            for k in ("retune", "follow", "margin"):
+            for k in ("margin",):
                 m, lo, hi = boot(g[k].values)
                 mo = g[g.trace != OUTLIER][k].mean()
                 L.append(f"    {est:<7} {k:<7} {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]  w/o {OUTLIER} {mo:+.2f}%  better "
