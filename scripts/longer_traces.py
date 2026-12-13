@@ -9,10 +9,11 @@ are replayed for 12M requests, 24 windows of 500k, with the same protocol:
     LHD, LeCaR) are the mean of 5 runs;
   - 5%-sampled shadow estimates computed the same way on the hash sample (miniature cache scaled by the rate,
     at least 50 blocks), as in the main study;
-  - rule: the margin rule (our main rule), deciding from exact rates or from the 5% shadows (follow-the-winner and
-    re-tuning switch at up to 23 boundaries, and executing their plans on 12M requests was too slow for the
-    time we had); the margin is chosen per held-out source on the other three sources (scored with exact rates minus
-    the switching cost), the switching cost is the one measured on the training sources in the main study;
+  - rules: the margin rule (our main rule), follow-the-winner (margin 0), re-tuning among the 8 S3-FIFO settings,
+    and the margin rule with history (history_rules.py: smoothed hit rates over past windows), each deciding from
+    exact rates or from the 5% shadows; the margin (and for the history rule the smoother) is chosen per held-out
+    source on the other three sources, scored with exact rates minus the switching cost measured on the training
+    sources in the main study;
   - plans are executed with carry mechanics, natively (exec_plan, checked equal to s3fifo_tuning.run_plan); a plan
     that uses a randomized policy is the mean of 5 executions.
 Metric as in the main study: relative miss-ratio reduction vs ARC over windows 2-24, minus default S3-FIFO.
@@ -36,6 +37,8 @@ from scripts.s3fifo_tuning import W, make  # noqa: E402
 from scripts.cost_aware_switcher import CANDS, DEFAULT, paths  # noqa: E402
 from scripts.hybrid_selector import sample_mask  # noqa: E402
 from scripts.margin_switcher import MARGINS  # noqa: E402
+from scripts.s3fifo_tuning import SETTINGS  # noqa: E402
+from scripts.history_rules import SMOOTHERS, smooth  # noqa: E402
 
 N = 12_000_000
 NW = N // W
@@ -79,8 +82,14 @@ def exec_plan(lcs, files, wids, cap, plan):
     for w, fn in enumerate(files):
         if w > 0 and plan[w] != cur:
             new = make(lcs, plan[w], cap)
-            res = [i for i, o in enumerate(seen_ids.tolist())
-                   if cache.find(R(obj_size=1, obj_id=o), False) is not None]
+            # resident blocks: scan seen blocks from the most recent back and stop once all of the cache's
+            # objects are found (same set as a full scan, far fewer lookups)
+            n_obj, res = cache.get_n_obj(), []
+            for i in np.argsort(-seen_last, kind="stable").tolist():
+                if len(res) >= n_obj:
+                    break
+                if cache.find(R(obj_size=1, obj_id=int(seen_ids[i])), False) is not None:
+                    res.append(i)
             order = np.array(res, dtype=np.int64)[np.argsort(seen_last[res], kind="stable")] if res else []
             prev = wids[w - 1]
             u, cnt = np.unique(prev, return_counts=True)
@@ -116,12 +125,24 @@ def reactive(rates, cands, m=0.0, nw=NW):
     return plan
 
 
+def history(rates, cands, kind, p, m, nw=NW):
+    plan = [DEFAULT]
+    for w in range(1, nw):
+        sm = {c: smooth(rates[c], w, kind, p) for c in cands}
+        best = max(cands, key=lambda c: sm[c])
+        plan.append(best if (sm[best] - sm[plan[-1]]) * 100 > m else plan[-1])
+    return plan
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/longer")
+    ap.add_argument("--rules", default="margin,follow,retune,history",
+                    help="rules to execute (margin is always run); others: follow, retune, history")
     ap.add_argument("--check", action="store_true", help="only check exec_plan against run_plan and exit")
     a = ap.parse_args()
+    RULES = ["margin"] + [r for r in a.rules.split(",") if r and r != "margin"]
     import libcachesim as lcs
     P = paths()
     os.makedirs(a.tmp, exist_ok=True)
@@ -217,15 +238,29 @@ def main():
                                   for t in train for p in [reactive({c: get(R.loc[t], kind, c) for c in CANDS},
                                                                     CANDS, m)]]) for m in MARGINS}
                 mbest = max(MARGINS, key=lambda m: (sc[m], m))
+                if "history" in RULES:
+                    hs = {(k, q, m): np.mean([np.mean([get(R.loc[t], "x", p[w])[w] - cost / 100 * (p[w] != p[w - 1])
+                                                       for w in range(1, NW)])
+                                              for t in train for p in [history({c: get(R.loc[t], kind, c)
+                                                                                for c in CANDS}, CANDS, k, q, m)]])
+                          for k, q in SMOOTHERS for m in MARGINS}
+                    hbest = max(hs, key=lambda x: (hs[x], x[2], -SMOOTHERS.index((x[0], x[1]))))
                 for t in test:
                     rr = R.loc[t]
                     dec = {c: get(rr, kind, c) for c in CANDS}
                     xr = {c: get(rr, "x", c) for c in CANDS}
                     plans = {"margin": reactive(dec, CANDS, mbest)}
+                    if "follow" in RULES:
+                        plans["follow"] = reactive(dec, CANDS)
+                    if "retune" in RULES:
+                        plans["retune"] = reactive(dec, list(SETTINGS))
+                    if "history" in RULES:
+                        plans["history"] = history(dec, CANDS, *hbest)
                     m_arc = np.mean([1 - xr["ARC"][w] for w in range(1, NW)])
                     red = lambda hr: (m_arc - np.mean([1 - h for h in hr[1:]])) / m_arc * 100  # noqa: E731
                     base = red(xr[DEFAULT])
-                    o = {"trace": t, "size": f, "est": "exact" if kind == "x" else "shadow5", "margin": mbest,
+                    o = {"trace": t, "size": f, "est": "exact" if kind == "x" else "shadow5", "margin_m": mbest,
+                         **({"history_rule": f"{hbest[0]}{hbest[1]:g} m{hbest[2]:g}"} if "history" in RULES else {}),
                          "ideal": red(np.array([max(xr[c][w] for c in CANDS) for w in range(NW)])) - base,
                          "persist": np.mean([max(CANDS, key=lambda c: xr[c][w]) == max(CANDS, key=lambda c: xr[c][w + 1])
                                              for w in range(NW - 1)])}
@@ -268,7 +303,7 @@ def main():
                  f"{g.persist.mean():.0%}")
         for est in ("exact", "shadow5"):
             g = df[(df["size"] == f) & (df.est == est)]
-            for k in ("margin",):
+            for k in [r for r in RULES if r in g.columns]:
                 m, lo, hi = boot(g[k].values)
                 mo = g[g.trace != OUTLIER][k].mean()
                 L.append(f"    {est:<7} {k:<7} {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]  w/o {OUTLIER} {mo:+.2f}%  better "

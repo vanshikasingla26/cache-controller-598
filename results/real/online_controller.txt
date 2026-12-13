@@ -1,0 +1,7 @@
+ONLINE CONTROLLER, cache 1%, 5% shadows, margin rule (margin chosen on the other sources), 38 traces, windows 2-6
+  online plan equals offline plan: 34/38; deterministic plans with identical per-window hit rates: 31/34 (randomized: 4, max diff 0.2924)
+  Python loop time per request: plain 2.78 us, with controller 6.86 us (controller adds 4.08 us per request on average)
+  device model: hit 1 us, miss 100 us (SSD 4 KB read)
+  mean latency per request: default S3-FIFO 63.36 us, controller 66.88 us (without the Python controller time 62.79 us)
+  throughput at queue depth 1 (mean over traces): default 20.8k req/s, controller 19.1k req/s, controller without its Python time 21.0k req/s
+  traces where the controller (device time only) is faster/slower than default: 16/8; largest gain 4.82 us (cp:w37), largest loss -0.77 us (msr:prxy_0)
