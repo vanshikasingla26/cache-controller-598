@@ -1,0 +1,17 @@
+REAL OBJECT SIZES, decisions by byte hit rate, cache 10% of unique bytes, LOSO for the margin, windows 2-6, 38 traces; mean [95% CI over traces]
+  object miss ratio: default S3-FIFO vs ARC +6.78% [+4.38, +9.32] (38 traces); strategies minus default S3-FIFO:
+    retune     -0.90% [-2.07, +0.15]  better on 17/38, switches 3.00
+    polswitch  -1.45% [-2.62, -0.32]  better on 10/38, switches 2.71
+    hybrid     -0.85% [-1.79, +0.00]  better on 15/38, switches 3.29
+    margin     -0.85% [-1.78, +0.02]  better on 6/38, switches 1.13
+    ceiling    +6.27% [+4.75, +7.98]  better on 38/38
+  byte miss ratio: default S3-FIFO vs ARC +4.39% [+2.62, +6.31] (38 traces); strategies minus default S3-FIFO:
+    retune     -0.21% [-1.17, +0.74]  better on 18/38, switches 3.00
+    polswitch  -1.34% [-2.32, -0.40]  better on 11/38, switches 2.71
+    hybrid     -0.78% [-1.71, +0.07]  better on 15/38, switches 3.29
+    margin     -0.61% [-1.31, +0.05]  better on 6/38, switches 1.13
+    ceiling    +2.74% [+1.96, +3.74]  better on 38/38
+held-out ali: switching cost 0.73 pts, margin 1
+held-out cp: switching cost 1.17 pts, margin 1
+held-out meta: switching cost 1.29 pts, margin 8
+held-out msr: switching cost 1.28 pts, margin 2
