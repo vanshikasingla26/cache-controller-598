@@ -273,13 +273,11 @@ def main():
                 mo = g[g.trace != OUTLIER][k].mean()
                 L.append(f"    {est:<7} {k:<7} {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]  w/o {OUTLIER} {mo:+.2f}%  better "
                          f"{int((g[k] > 0).sum())}, worse {int((g[k] < 0).sum())}, switches {g[f'{k}_switches'].mean():.1f}")
-        ms = pd.read_csv(os.path.join(a.out, f"sampled_rules_summary_r0.05_f{f:g}.csv")) \
-            if os.path.exists(os.path.join(a.out, f"sampled_rules_summary_r0.05_f{f:g}.csv")) else None
-        if ms is not None and "trace" in ms.columns:
-            sub = ms[ms.trace.isin(traces)]
-            cols = [c for c in sub.columns if "margin" in c]
-            if cols:
-                L.append("    main study (3M) on the same traces: " + ", ".join(f"{c} {sub[c].mean():+.2f}%" for c in cols))
+        ms = pd.read_csv(os.path.join(a.out, f"margin_switcher_summary_avg_f{f:g}.csv"))
+        ms = ms[ms.trace.isin(traces)]
+        d3 = (ms.margin - ms.S3FIFO_default).values
+        m, lo, hi = boot(d3)
+        L.append(f"    main study (first 3M requests) on the same {len(ms)} traces: exact margin {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]")
     txt = "\n".join(L)
     print(txt)
     with open(os.path.join(a.out, "longer_traces_summary.txt"), "w") as fh:
