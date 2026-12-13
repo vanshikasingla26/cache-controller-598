@@ -1,14 +1,21 @@
 ONLINE CONTROLLER, cache 1%, 5% shadows, margin rule (margin chosen on the other sources), 38 traces, windows 2-6
-  online plan equals offline plan: 34/38; deterministic plans with identical per-window hit rates: 31/34 (randomized: 4, max diff 0.2924)
+  online plan equals offline plan: 34/38; deterministic plans with identical per-window hit rates: 31/34 (randomized: 4, max diff 0.2924); plans that differ and involve CACHEUS, LHD or LeCaR (whose shadows are random too): 4/4
   Python loop time per request: plain 2.78 us, with controller 6.86 us (controller adds 4.08 us per request on average)
   device model: hit 1 us, miss 100 us (SSD 4 KB read)
   mean latency per request: default S3-FIFO 63.36 us, controller 66.88 us (without the Python controller time 62.79 us)
   throughput at queue depth 1 (mean over traces): default 20.8k req/s, controller 19.1k req/s, controller without its Python time 21.0k req/s
   traces where the controller (device time only) is faster/slower than default: 16/8; largest gain 4.82 us (cp:w37), largest loss -0.77 us (msr:prxy_0)
 
+ONLINE CONTROLLER, cache 5%, 5% shadows, margin rule (margin chosen on the other sources), 38 traces, windows 2-6
+  online plan equals offline plan: 37/38; deterministic plans with identical per-window hit rates: 33/34 (randomized: 4, max diff 0.0057); plans that differ and involve CACHEUS, LHD or LeCaR (whose shadows are random too): 1/1
+  Python loop time per request: plain 3.11 us, with controller 7.28 us (controller adds 4.17 us per request on average)
+  device model: hit 1 us, miss 100 us (SSD 4 KB read)
+  mean latency per request: default S3-FIFO 54.60 us, controller 59.07 us (without the Python controller time 54.90 us)
+  throughput at queue depth 1 (mean over traces): default 26.7k req/s, controller 23.2k req/s, controller without its Python time 26.7k req/s
+  traces where the controller (device time only) is faster/slower than default: 5/8; largest gain 1.33 us (cp:w19), largest loss -4.01 us (msr:proj_4)
 
 ONLINE CONTROLLER, cache 10%, 5% shadows, margin rule (margin chosen on the other sources), 38 traces, windows 2-6
-  online plan equals offline plan: 34/38; deterministic plans with identical per-window hit rates: 33/35 (randomized: 3, max diff 0.0547)
+  online plan equals offline plan: 34/38; deterministic plans with identical per-window hit rates: 33/35 (randomized: 3, max diff 0.0547); plans that differ and involve CACHEUS, LHD or LeCaR (whose shadows are random too): 4/4
   Python loop time per request: plain 2.91 us, with controller 7.36 us (controller adds 4.45 us per request on average)
   device model: hit 1 us, miss 100 us (SSD 4 KB read)
   mean latency per request: default S3-FIFO 50.67 us, controller 55.58 us (without the Python controller time 51.12 us)

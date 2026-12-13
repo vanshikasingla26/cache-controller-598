@@ -140,11 +140,15 @@ def main():
     lat_d = HIT_US + miss_d * MISS_US
     lat_c = HIT_US + miss_c * MISS_US + ctrl_us
     det = ~df.randomized
+    off_plans = off.reindex(df.index)["margin_plan"]
+    mism = df.index[~df.plan_matches_offline]
+    mism_rand = sum(any(p in RAND for p in (df.loc[t, "plan"] + ">" + off_plans[t]).split(">")) for t in mism)
     L = [f"ONLINE CONTROLLER, cache {a.fraction:.0%}, 5% shadows, margin rule (margin chosen on the other sources), "
          f"{len(df)} traces, windows 2-6",
          f"  online plan equals offline plan: {int(df.plan_matches_offline.sum())}/{len(df)}; deterministic plans "
          f"with identical per-window hit rates: {int((df.max_abs_diff_vs_offline[det] < 1e-12).sum())}/{int(det.sum())}"
-         f" (randomized: {int((~det).sum())}, max diff {df.max_abs_diff_vs_offline[~det].max() if (~det).any() else 0:.4f})",
+         f" (randomized: {int((~det).sum())}, max diff {df.max_abs_diff_vs_offline[~det].max() if (~det).any() else 0:.4f}); "
+         f"plans that differ and involve CACHEUS, LHD or LeCaR (whose shadows are random too): {mism_rand}/{len(mism)}",
          f"  Python loop time per request: plain {df.seconds_plain.sum() / (len(df) * W * NWIN) * 1e6:.2f} us, "
          f"with controller {df.seconds_controller.sum() / (len(df) * W * NWIN) * 1e6:.2f} us "
          f"(controller adds {ctrl_us.mean():.2f} us per request on average)",
@@ -162,7 +166,7 @@ def main():
     print(txt)
     sp = os.path.join(o, "online_controller.txt")
     old = open(sp).read().split("\n\n") if os.path.exists(sp) else []
-    old = [b for b in old if b.strip() and f"cache {a.fraction:.0%}," not in b.split("\n")[0]]
+    old = [b.strip() for b in old if b.strip() and f"cache {a.fraction:.0%}," not in b.split("\n")[0]]
     with open(sp, "w") as fh:
         fh.write("\n\n".join(old + [txt]) + "\n")
 
