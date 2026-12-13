@@ -1,0 +1,17 @@
+SWITCH-OR-STAY GATE, leave-one-source-out, windows 2-6; difference in relative miss-ratio reduction vs ARC from default S3-FIFO (%), mean [95% CI over traces]
+  cache 1% (38 traces)
+    gate_pooled    +0.65% [+0.05, +1.64]   better on 8, worse on 3, switches 0.34
+    gate_same      +1.21% [+0.39, +2.31]   better on 12, worse on 4, switches 0.53
+    margin_pooled  +0.83% [+0.12, +1.87]   better on 13, worse on 7, switches 1.03
+  cache 5% (38 traces)
+    gate_pooled    -0.10% [-0.39, +0.12]   better on 2, worse on 4, switches 0.18
+    gate_same      -0.06% [-0.18, +0.07]   better on 2, worse on 4, switches 0.29
+    margin_pooled  -0.50% [-1.08, +0.01]   better on 11, worse on 14, switches 1.47
+  cache 10% (38 traces)
+    gate_pooled    -0.19% [-1.16, +0.91]   better on 5, worse on 6, switches 0.45
+    gate_same      +0.08% [-0.65, +1.10]   better on 5, worse on 7, switches 0.68
+    margin_pooled  -0.47% [-1.53, +0.69]   better on 16, worse on 15, switches 1.76
+held-out ali: pooled rows 300 (26% pay), margin_pooled 0.5 pts, costs 1% 0.46, 5% 0.86, 10% 0.81
+held-out cp: pooled rows 210 (29% pay), margin_pooled 0.5 pts, costs 1% 0.66, 5% 0.75, 10% 0.31
+held-out meta: pooled rows 339 (20% pay), margin_pooled 8 pts, costs 1% 0.53, 5% 0.91, 10% 0.82
+held-out msr: pooled rows 270 (24% pay), margin_pooled 0.5 pts, costs 1% 0.33, 5% 0.70, 10% 0.87
