@@ -12,6 +12,10 @@ Per trace (same 38 traces, first 3M requests, six 500k windows):
        margin_switcher.MARGINS; switching cost measured here from the executed hybrid plans of training traces,
        clamped at zero), ceiling (best candidate per window, no switching cost)
 Metrics, windows 2-6: relative reduction vs ARC of the object miss ratio and of the byte miss ratio.
+With --target bytes (final report) every decision uses BYTE hit rates instead: the strategies pick last window's
+best candidate by byte hit rate, the switching cost is measured in byte hit rate, and the margin is chosen on the
+training sources by byte hit rate; this is the controller a deployment that cares about bytes would run. Outputs
+carry the suffix _bytes.
 
   python -u scripts/size_aware.py --fraction 0.01 --out results/real --tmp /tmp/size
 """
@@ -85,7 +89,10 @@ def main():
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/size")
     ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--target", choices=("objects", "bytes"), default="objects",
+                    help="hit rate the decisions optimize")
     a = ap.parse_args()
+    tsfx = "_bytes" if a.target == "bytes" else ""
     import libcachesim as lcs
     fr = f"{a.fraction:g}"
     os.makedirs(a.tmp, exist_ok=True)
@@ -119,7 +126,8 @@ def main():
         byt[t] = {c: z[f"b_{c}"] for c in CANDS}
 
     # 2. executed plans
-    rawp = os.path.join(a.out, f"size_aware_raw_avg_f{fr}.csv")
+    rawp = os.path.join(a.out, f"size_aware_raw_avg{tsfx}_f{fr}.csv")
+    dec = byt if a.target == "bytes" else obj
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], r["strategy"]) for r in rows}
     cache_ids = {}
@@ -152,9 +160,9 @@ def main():
 
     sets = list(SETTINGS)
     for t in traces:
-        record(t, "retune", reactive_plan(obj[t], sets, DEFAULT))
-        record(t, "polswitch", reactive_plan(obj[t], POL, "ARC"))
-        record(t, "hybrid", reactive_plan(obj[t], CANDS, DEFAULT))
+        record(t, "retune", reactive_plan(dec[t], sets, DEFAULT))
+        record(t, "polswitch", reactive_plan(dec[t], POL, "ARC"))
+        record(t, "hybrid", reactive_plan(dec[t], CANDS, DEFAULT))
     df = pd.DataFrame(rows)
     hy = df[df.strategy == "hybrid"].set_index("trace")
 
@@ -162,7 +170,8 @@ def main():
         cs = []
         for t in ts:
             p = hy.loc[t, "plan"].split(">")
-            cs += [obj[t][p[w]][w] - hy.loc[t, f"obj_w{w + 1}"] for w in range(1, NWIN) if p[w] != p[w - 1]]
+            col = "byte" if a.target == "bytes" else "obj"
+            cs += [dec[t][p[w]][w] - hy.loc[t, f"{col}_w{w + 1}"] for w in range(1, NWIN) if p[w] != p[w - 1]]
         return max(0.0, float(np.mean(cs))) if cs else 0.0
 
     info = []
@@ -171,13 +180,13 @@ def main():
         cost = cost_of(train)
 
         def score(t, m):
-            p = reactive_plan(obj[t], CANDS, DEFAULT, m)
-            return np.mean([obj[t][p[w]][w] - cost * (p[w] != p[w - 1]) for w in range(1, NWIN)])
+            p = reactive_plan(dec[t], CANDS, DEFAULT, m)
+            return np.mean([dec[t][p[w]][w] - cost * (p[w] != p[w - 1]) for w in range(1, NWIN)])
         sc = {m: np.mean([score(t, m) for t in train]) for m in MARGINS}
         m_star = max(MARGINS, key=lambda m: (sc[m], m))
         info.append(f"held-out {held}: switching cost {cost * 100:.2f} pts, margin {m_star:g}")
         for t in [t for t in traces if src[t] == held]:
-            record(t, "margin", reactive_plan(obj[t], CANDS, DEFAULT, m_star))
+            record(t, "margin", reactive_plan(dec[t], CANDS, DEFAULT, m_star))
 
     df = pd.DataFrame(rows)
     out = []
@@ -195,8 +204,9 @@ def main():
                 o[f"switches_{k}"] = r.switches
         out.append(o)
     s = pd.DataFrame(out)
-    s.to_csv(os.path.join(a.out, f"size_aware_summary_avg_f{fr}.csv"), index=False)
-    L = [f"REAL OBJECT SIZES, cache {a.fraction:.0%} of unique bytes, LOSO for the margin, windows 2-6, "
+    s.to_csv(os.path.join(a.out, f"size_aware_summary_avg{tsfx}_f{fr}.csv"), index=False)
+    L = [f"REAL OBJECT SIZES, {'decisions by byte hit rate, ' if a.target == 'bytes' else ''}cache "
+         f"{a.fraction:.0%} of unique bytes, LOSO for the margin, windows 2-6, "
          f"{len(s)} traces; mean [95% CI over traces]"]
     for kind, name in (("obj", "object miss ratio"), ("byte", "byte miss ratio")):
         g = s.dropna(subset=[f"{kind}_S3FIFO_default"])
@@ -211,7 +221,7 @@ def main():
     L += info
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, f"size_aware_summary_avg_f{fr}.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"size_aware_summary_avg{tsfx}_f{fr}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 
