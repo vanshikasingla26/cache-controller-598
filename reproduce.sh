@@ -107,6 +107,14 @@ if (( START <= 5 )); then  # 5. Final report: randomized policies averaged, ever
       "sampledk6_10|python -u scripts/sampled_rules.py --fraction 0.1 --rate 0.05 --k 6 --out $OUT"
   run overhead17 python scripts/shadow_overhead17.py --out $OUT
   run stats python scripts/stats_tests.py --out $OUT
+  # added in the last week: classifier on 5% shadows, hidden costs, byte-hit-rate decisions, longer traces
+  run gate_shadow5 python -u scripts/gate_switcher.py --shadow 0.05 --out $OUT
+  run stats_extra python scripts/stats_extra.py --out $OUT
+  run hidden_costs python -u scripts/hidden_costs.py --out $OUT
+  par "bytes_1|python -u scripts/size_aware.py --fraction 0.01 --target bytes --out $OUT --tmp /tmp/size" \
+      "bytes_10|python -u scripts/size_aware.py --fraction 0.1 --target bytes --out $OUT --tmp /tmp/size"
+  run trace_lengths python scripts/trace_lengths.py --out $OUT
+  run longer python -u scripts/longer_traces.py --out $OUT --tmp /tmp/longer
   if [[ -d data/cp_extra ]]; then  # learning curve and replication need the 40 extra CloudPhysics traces
     par "cpx_1|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.01 --out $OUT" \
         "cpx_5|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.05 --out $OUT" \

@@ -173,6 +173,10 @@ for f in 0.01 0.05 0.1; do for r in 0.01 0.05; do python -u scripts/sampled_rule
 python -u scripts/sampled_rules.py --fraction 0.01 --rate 0.05 --k 6 --out results/real   # and 0.05, 0.1
 python scripts/shadow_overhead17.py --out results/real
 python scripts/stats_tests.py --out results/real
+python -u scripts/gate_switcher.py --shadow 0.05 --out results/real && python scripts/stats_extra.py --out results/real  # ~1 h
+python -u scripts/hidden_costs.py --out results/real                                     # ~5 min
+for f in 0.01 0.1; do python -u scripts/size_aware.py --fraction $f --target bytes --out results/real; done  # ~1.5 h each
+python scripts/trace_lengths.py --out results/real && python -u scripts/longer_traces.py --out results/real  # ~6 h
 for f in 0.01 0.05 0.1; do python -u scripts/replication.py --fraction $f --data data/cp_extra --out results/real; done  # ~1.5 h
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
 # learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
@@ -627,6 +631,39 @@ classifier +0.19% [-0.09, +0.58], margin rule with 5% shadows +0.33% [-0.19, +1.
 at 5% and 10% no rule differs from S3-FIFO. This matches the original 17 CloudPhysics traces (+0.53% [0.04, 1.31]):
 by source, the 1% margin-rule gain is +4.55% on Meta (4/4 better), +3.69% on MSR, +0.35% on Alibaba and +0.53% on
 CloudPhysics, so the pooled gain comes mostly from Meta and MSR.
+
+## Last additions: 5% shadows for the classifier, hidden costs, byte hit rate, longer traces
+
+**Classifier deciding from 5% shadows (`scripts/gate_switcher.py --shadow 0.05`, `scripts/stats_extra.py`).** The
+switch-or-stay classifier was first run only with exact rates. Deciding from the 5%-sampled shadow estimates
+(features and the candidate it considers come from the shadows; labels and reported outcomes stay exact; plans with
+a randomized policy averaged over 5 runs), trained on the test cache size it gains +1.21% [0.39, 2.31] at 1%
+(+0.79% without msr:prxy_0; better on 12 traces, worse on 4; permutation p = 0.004, Wilcoxon p = 0.008, uncorrected),
+-0.06% at 5% and +0.08% at 10%. The learned switcher with 5% shadows was already in `switcher_v2_summary*_avg`:
++0.08%, -0.41% and -0.55%.
+
+**Hidden costs (`scripts/hidden_costs.py`, `results/real/hidden_costs.*`).** Shadows hold metadata only. Per-entry
+metadata in libCacheSim, measured as the slope of peak memory between caches of 200k and 800k blocks: 96 bytes
+(LRU, LFU, ARC, SIEVE), 132 to 142 (S3-FIFO settings), 153 (W-TinyLFU), 192 (CACHEUS), 204 (LHD). Seventeen
+shadows hold 0.85x the live cache's entries at 5% sampling (0.17 to 0.23x at 1%), about 2.6% of the cached data at
+4 KB blocks (0.5 to 0.7% at 1%). libCacheSim gives every cache a 2^24-bucket hash table by default; a filled
+20k-entry cache then takes 134 to 392 MB instead of 7 to 24 MB with a table sized to the cache (2^16). This
+prototype keeps the default, so a deployment must size the shadows' tables. Training one fold of the learned
+switcher (with ridge/GBR model selection) takes about 22 s, a decision about 1 ms (under 3 ns per request at one
+decision per 500k requests); the classifier trains in about 3 ms. Exact per-window rates for 17 candidates take
+about 30 s of CPU per trace and cache size natively, about one CPU-hour for the main evaluation.
+
+**Byte hit rate (`scripts/size_aware.py --target bytes`).** With real sizes, the rules now decide by byte hit rate
+(switching cost and margin chosen in byte hit rate). On byte miss ratio the margin rule moves from -2.39% to +0.19%
+[-0.24, 0.67] at 1% and from -4.73% to -0.61% [-1.31, 0.05] at 10%; re-tuning S3-FIFO is at +0.17% and -0.21%. The
+byte-miss-ratio room is small (0.95% and 2.74% with perfect hindsight).
+
+**Longer traces (`scripts/trace_lengths.py`, `scripts/longer_traces.py`).** The 21 traces with at least 12M
+requests replayed for 12M requests (24 windows; windows run natively, carry executed natively and checked equal to
+`run_plan`). Margin rule only (plans of follow-the-winner and re-tuning switch up to 23 times and were too slow to
+execute). Ceiling 3.51%, 4.15%, 4.78% at 1/5/10%; margin rule with exact rates +2.30% [0.63, 4.50], +0.32%,
+-1.81%; with 5% shadows +1.26% [0.20, 2.48] (+1.33% without msr:prxy_0), +0.19%, -2.20% [-4.10, -0.49]. The main
+study gave +2.63%, -0.20% and -0.08% on the same 21 traces.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches

@@ -1,0 +1,4 @@
+EXTRA TESTS (not in the Holm family of stats_tests.py; uncorrected)
+  classifier, 5% shadows, cache 1%: mean +1.21% (w/o msr:prxy_0 +0.79%), permutation p = 0.004, Wilcoxon p = 0.008 (16 non-zero)
+  classifier, 5% shadows, cache 5%: mean -0.06% (w/o msr:prxy_0 -0.06%), permutation p = 0.437, Wilcoxon p = 0.562 (6 non-zero)
+  classifier, 5% shadows, cache 10%: mean +0.08% (w/o msr:prxy_0 +0.08%), permutation p = 0.922, Wilcoxon p = 0.470 (12 non-zero)
