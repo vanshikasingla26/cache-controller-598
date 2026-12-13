@@ -1,0 +1,49 @@
+FAILURE ANALYSIS OF THE MARGIN RULE: executed hit rate minus default S3-FIFO, windows 2-6, split into choice and switching parts (hit-rate points, mean over windows, summed over traces unless stated).
+
+cache 1%
+  exact: mean +1.226 pts = choice in kept windows +0.997 + choice in switch windows +0.344 + switching -0.115 | switches 36, of which the new policy was worse in its first window: 6
+    losing traces 6/38, their total -1.00 pts (choice kept -0.22, choice switched -0.11, switching -0.67)
+      ali:alibabaBlock_165 -0.444 (kept -0.161, switched -0.226, switching -0.057, switches 3)
+      cp:w18         -0.318 (kept -0.155, switched -0.055, switching -0.109, switches 2)
+      msr:prn_0      -0.164 (kept -0.144, switched +0.168, switching -0.189, switches 3)
+      msr:proj_4     -0.047 (kept +0.049, switched +0.139, switching -0.235, switches 2)
+      ali:alibabaBlock_14 -0.025 (kept -0.060, switched +0.046, switching -0.011, switches 1)
+  shadow5: mean +0.973 pts = choice in kept windows +0.783 + choice in switch windows +0.275 + switching -0.085 | switches 43, of which the new policy was worse in its first window: 11, misranked by the shadows: 17
+    losing traces 7/38, their total -1.96 pts (choice kept -0.44, choice switched -1.10, switching -0.42)
+      ali:alibabaBlock_165 -1.046 (kept -0.586, switched -0.356, switching -0.104, switches 3)
+      cp:w18         -0.318 (kept -0.155, switched -0.055, switching -0.109, switches 2)
+      msr:proj_0     -0.293 (kept +0.000, switched -0.192, switching -0.101, switches 3)
+      cp:w105        -0.217 (kept -0.000, switched -0.374, switching +0.157, switches 4)
+      ali:alibabaBlock_166 -0.058 (kept +0.000, switched +0.091, switching -0.149, switches 1)
+
+cache 5%
+  exact: mean -0.296 pts = choice in kept windows +0.047 + choice in switch windows -0.071 + switching -0.273 | switches 45, of which the new policy was worse in its first window: 19
+    losing traces 13/38, their total -16.88 pts (choice kept -0.33, choice switched -7.47, switching -9.08)
+      msr:proj_4     -4.012 (kept +0.282, switched -1.659, switching -2.636, switches 2)
+      cp:w42         -3.445 (kept +0.000, switched -2.724, switching -0.721, switches 5)
+      msr:usr_2      -2.674 (kept -0.142, switched -1.028, switching -1.503, switches 3)
+      cp:w37         -2.645 (kept -0.851, switched +0.044, switching -1.838, switches 2)
+      cp:w32         -1.587 (kept +0.000, switched -1.284, switching -0.303, switches 5)
+  shadow5: mean -0.346 pts = choice in kept windows -0.010 + choice in switch windows -0.245 + switching -0.091 | switches 31, of which the new policy was worse in its first window: 16, misranked by the shadows: 12
+    losing traces 8/38, their total -15.81 pts (choice kept -1.45, choice switched -8.44, switching -5.92)
+      msr:proj_4     -5.418 (kept +0.054, switched -2.135, switching -3.337, switches 3)
+      cp:w42         -3.029 (kept +0.000, switched -1.490, switching -1.540, switches 3)
+      msr:usr_2      -2.601 (kept -0.142, switched -0.841, switching -1.617, switches 3)
+      cp:w32         -1.495 (kept -0.576, switched -0.548, switching -0.371, switches 4)
+      msr:proj_0     -0.955 (kept +0.000, switched -1.055, switching +0.100, switches 4)
+
+cache 10%
+  exact: mean -0.481 pts = choice in kept windows +0.040 + choice in switch windows -0.145 + switching -0.377 | switches 27, of which the new policy was worse in its first window: 13
+    losing traces 8/38, their total -26.35 pts (choice kept -1.51, choice switched -12.88, switching -11.96)
+      msr:web_2      -8.459 (kept -0.001, switched -8.422, switching -0.036, switches 3)
+      cp:w42         -6.490 (kept -0.899, switched -0.281, switching -5.310, switches 2)
+      cp:w37         -4.320 (kept -1.044, switched -2.072, switching -1.204, switches 3)
+      msr:prn_1      -2.496 (kept +0.000, switched -0.832, switching -1.665, switches 3)
+      msr:usr_2      -2.255 (kept +0.001, switched -0.353, switching -1.903, switches 2)
+  shadow5: mean -0.562 pts = choice in kept windows +0.119 + choice in switch windows -0.149 + switching -0.532 | switches 45, of which the new policy was worse in its first window: 19, misranked by the shadows: 14
+    losing traces 14/38, their total -31.52 pts (choice kept -0.01, choice switched -14.31, switching -17.21)
+      cp:w42         -6.617 (kept -0.262, switched -0.456, switching -5.899, switches 4)
+      cp:w37         -6.285 (kept +0.000, switched -2.131, switching -4.154, switches 4)
+      cp:w32         -5.436 (kept +0.000, switched -4.542, switching -0.894, switches 5)
+      msr:web_2      -3.729 (kept -0.001, switched -4.422, switching +0.694, switches 3)
+      msr:proj_4     -3.138 (kept +0.000, switched -1.370, switching -1.767, switches 4)
