@@ -1,0 +1,14 @@
+MARGIN RULE WITH HISTORY, decisions from 5%-sampled shadows, cache 10%, 38 traces, leave-one-source-out (smoother and margin chosen on the other sources), executed with carry, windows 2-6. Relative miss-ratio reduction vs ARC minus default S3-FIFO (%): mean [95% CI] | median | mean without msr:prxy_0 | hit-rate points | better/worse | switches
+  plain    -0.82% [-1.92, +0.30] | median +0.00 | w/o outlier -0.76% | -0.56 pts | 5/14 | switches 1.18
+  history  -0.35% [-1.07, +0.38] | median +0.00 | w/o outlier -0.36% | -0.30 pts | 8/12 | switches 0.82
+  history minus plain: +0.47 [-0.05, +1.07] | traces changed 23
+Each smoother at its best margin on all 38 traces, cheap score (exact rates minus switching cost, no carry), hit-rate points vs default S3-FIFO (in-sample, for comparison only):
+  avg1     margin 8: +0.039 pts
+  avg2     margin 2: +0.118 pts
+  avg3     margin 0.5: +0.127 pts
+  ewma0.5  margin 0.5: +0.095 pts
+  ewma0.3  margin 2: +0.079 pts
+held-out ali: cost 0.81 pts, chosen avg3 margin 0.5 (train score 51.229 vs plain margin 8: 51.080)
+held-out cp: cost 0.31 pts, chosen ewma0.3 margin 1 (train score 46.583 vs plain margin 1: 46.417)
+held-out meta: cost 0.82 pts, chosen avg2 margin 8 (train score 50.571 vs plain margin 8: 50.526)
+held-out msr: cost 0.87 pts, chosen avg2 margin 0.5 (train score 52.554 vs plain margin 0.5: 52.416)
