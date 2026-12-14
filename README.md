@@ -181,6 +181,9 @@ for f in 0.01 0.05 0.1; do for r in 0 0.05; do python -u scripts/history_rules.p
 python scripts/failure_analysis.py --out results/real
 for f in 0.01 0.05 0.1; do python -u scripts/online_controller.py --fraction $f --out results/real; done  # ~25 min each, ~4.5 GB RAM at 10%
 python -u scripts/random_spread.py --runs 20 --out results/real                          # ~2 h
+for f in 0.01 0.05 0.1; do for r in 0 0.05; do python -u scripts/backoff_rule.py --fraction $f --rate $r --out results/real; done; done
+python -u scripts/switch_cost_predictor.py --out results/real                         # ~25 min
+python scripts/longer_tests.py --out results/real
 for f in 0.01 0.05 0.1; do python -u scripts/replication.py --fraction $f --data data/cp_extra --out results/real; done  # ~1.5 h
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
 # learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
@@ -669,7 +672,10 @@ requests replayed for 12M requests (24 windows; windows run natively, carry exec
 -0.08% on the same 21 traces. Follow-the-winner, re-tuning and the history rule were added in the final week (see
 below); with 24 windows the history rule is the best rule at 1% and 5%: exact +2.37% [0.72, 4.56] and +1.66%
 [0.46, 2.95], 5% shadows +1.52% [0.48, 2.66] and +1.53% [0.40, 2.80], with 1 to 2.4 switches per trace against 10
-to 13 for follow-the-winner. At 10% every rule still loses (history -0.95% exact, -1.42% shadows).
+to 13 for follow-the-winner. At 10% every rule still loses (history -0.95% exact, -1.42% shadows). Paired against
+the plain margin rule (`scripts/longer_tests.py`, Wilcoxon), history is better at 5% (+1.34 points of ARC's misses,
+14/6 traces, p = 0.005 exact and 0.007 with shadows) and at 10% (+0.85 and +0.78, 10/1 and 11/0, p = 0.002 and 0.001);
+at 1% the difference is small and not significant.
 
 ## Final week: history in the decision, where the margin rule loses, online prototype, randomized-policy spread
 
@@ -701,6 +707,19 @@ before the Python time.
 times each: median sd 0.01 points, and only one plan is unstable: msr:prxy_0 at 1% with 5% shadows (CACHEUS), from
 -3.5 to +24.0 points over default, 20-run mean +8.3 against +15.6 from the 5 runs used in the study. This is one more
 reason the summaries report means without msr:prxy_0.
+
+**Regret backoff (`scripts/backoff_rule.py`).** On top of the history rule: one window after a switch, compare the
+live cache's hit rate with the shadow of the policy it left; if the switch lost, the margin becomes 2m + 1 for the
+rest of the trace. Nothing is tuned. Over 3M requests it changes almost nothing (backoff minus history between -0.01
+and +0.10 at every size). On the 12M-request traces it helps at 10% (exact -0.95% to -0.49%, shadows -1.42% to
+-1.10%) and hurts at 5% exact (+1.66% to +1.22%), none of it significant (p 0.43 to 0.84). We keep the history rule
+without backoff.
+
+**Predicting switching cost (`scripts/switch_cost_predictor.py`).** For 586 executed switches we measured the share of
+the target shadow's blocks that the current shadow already holds at the boundary. Switches in the lowest overlap
+quartile (under 0.44) cost 0.77 points against about 0.2 for the rest, and the rank correlation is significant
+(rho -0.16, p 8e-5), but a fitted linear cost does not predict single switches better than the constant mean
+(leave-one-source-out MAE 0.79 vs 0.80): the costs are too heavy-tailed for one feature.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches

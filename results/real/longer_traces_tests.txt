@@ -1,0 +1,13 @@
+PAIRED TESTS ON THE 21 TRACES WITH 12M REQUESTS (difference in gain over default S3-FIFO, % of ARC's misses; Wilcoxon signed-rank on traces where the rules differ, uncorrected, 12 tests)
+  cache 1% exact   history minus margin: +0.07 | differ on 7 | better/worse 5/2 | p 0.156
+  cache 1% exact   backoff minus history: -0.08 | differ on 5 | better/worse 2/3 | p nan
+  cache 1% shadow5 history minus margin: +0.25 | differ on 12 | better/worse 9/3 | p 0.129
+  cache 1% shadow5 backoff minus history: -0.01 | differ on 2 | better/worse 1/1 | p nan
+  cache 5% exact   history minus margin: +1.34 | differ on 20 | better/worse 14/6 | p 0.005
+  cache 5% exact   backoff minus history: -0.44 | differ on 9 | better/worse 4/5 | p 0.496
+  cache 5% shadow5 history minus margin: +1.34 | differ on 20 | better/worse 13/7 | p 0.007
+  cache 5% shadow5 backoff minus history: -0.03 | differ on 6 | better/worse 3/3 | p 0.844
+  cache 10% exact   history minus margin: +0.85 | differ on 11 | better/worse 10/1 | p 0.002
+  cache 10% exact   backoff minus history: +0.46 | differ on 9 | better/worse 5/4 | p 0.426
+  cache 10% shadow5 history minus margin: +0.78 | differ on 11 | better/worse 11/0 | p 0.001
+  cache 10% shadow5 backoff minus history: +0.31 | differ on 9 | better/worse 5/4 | p 0.426

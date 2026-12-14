@@ -123,6 +123,9 @@ if (( START <= 5 )); then  # 5. Final report: randomized policies averaged, ever
   run failure python scripts/failure_analysis.py --out $OUT
   for f in 0.01 0.05 0.1; do run online_$f python -u scripts/online_controller.py --fraction $f --out $OUT; done
   run spread python -u scripts/random_spread.py --runs 20 --out $OUT
+  for r in 0 0.05; do for f in 0.01 0.05 0.1; do run backoff_${f}_$r python -u scripts/backoff_rule.py --fraction $f --rate $r --out $OUT; done; done
+  run costpred python -u scripts/switch_cost_predictor.py --out $OUT
+  run longer_tests python scripts/longer_tests.py --out $OUT
   if [[ -d data/cp_extra ]]; then  # learning curve and replication need the 40 extra CloudPhysics traces
     par "cpx_1|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.01 --out $OUT" \
         "cpx_5|python -u scripts/cp_extra_rates.py --data data/cp_extra --fraction 0.05 --out $OUT" \
