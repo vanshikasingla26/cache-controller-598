@@ -14,6 +14,7 @@ Data: the 38 traces over 3M requests (6 windows) and the 21 traces over 12M requ
 import argparse
 import os
 import sys
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -21,6 +22,7 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from scripts.cost_aware_switcher import CANDS, DEFAULT  # noqa: E402
 
+warnings.simplefilter("ignore", pd.errors.PerformanceWarning)
 BINS = [0, 0.5, 1, 2, 4, 8, np.inf]
 
 
