@@ -748,7 +748,8 @@ shadows is +1.72 (10/4, p = 0.011), elsewhere small and not significant (`result
 The history and persistence rules gain at 5% only on the 12M-request traces. Two explanations: more decisions, or
 the later part of the traces. Over the same first 3M requests with 12 windows of 250k (all 38 traces), every rule at
 5% still loses (history -0.64% exact, -0.46% shadows; persistence -0.71% and -0.39%) and at 1% they match the main
-study (about +1.7% exact, +1.4% shadows); so more decisions alone do not help. On the 12M traces, scoring the same
+study (about +1.7% exact, +1.4% shadows). With 24 windows of 125k the picture is the same (5%: history -0.39% exact,
+-0.65% shadows; persistence -0.38% and -0.72%). More decisions alone do not help. On the 12M traces, scoring the same
 executed plans on windows 2-6 and 7-24 separately puts the 5% gain in the later part: history +2.26% and persistence
 +2.54% on windows 7-24 against -0.36% and -0.23% on windows 2-6 (exact). At 10% with shadows, the persistence rule is
 the only one that does not lose in either part (+0.21% and +0.30%), while the margin rule loses -2.57% late.
