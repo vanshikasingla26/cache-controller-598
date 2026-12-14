@@ -185,6 +185,8 @@ for f in 0.01 0.05 0.1; do for r in 0 0.05; do python -u scripts/backoff_rule.py
 python -u scripts/switch_cost_predictor.py --out results/real                         # ~25 min
 python scripts/persistence_rule.py --out results/real   # screen on rates; executed as rule persist in longer_traces.py
 python scripts/longer_tests.py --out results/real
+for w in 250000 125000; do python -u scripts/longer_traces.py --requests 3000000 --window $w --tag _3M_w$((w/1000))k --tmp /tmp/short$w --out results/real; done
+python scripts/phase_analysis.py --out results/real
 python scripts/break_even.py --out results/real && python scripts/fig_break_even.py --out results/real
 for f in 0.01 0.05 0.1; do python -u scripts/replication.py --fraction $f --data data/cp_extra --out results/real; done  # ~1.5 h
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
@@ -741,6 +743,15 @@ the lead times that slope. Smoother and margin are chosen per held-out source as
 10% with shadows. Paired against the plain margin rule it is better at 5% (+1.59 and +1.49 points, p = 0.002 and
 0.007) and at 10% with shadows (+2.50, 18 of 19 traces, p < 0.001); against the history rule the gain at 10% with
 shadows is +1.72 (10/4, p = 0.011), elsewhere small and not significant (`results/real/longer_traces_tests.txt`).
+
+**More decisions or more trace? (`longer_traces.py --requests 3000000 --window 250000`, `scripts/phase_analysis.py`).**
+The history and persistence rules gain at 5% only on the 12M-request traces. Two explanations: more decisions, or
+the later part of the traces. Over the same first 3M requests with 12 windows of 250k (all 38 traces), every rule at
+5% still loses (history -0.64% exact, -0.46% shadows; persistence -0.71% and -0.39%) and at 1% they match the main
+study (about +1.7% exact, +1.4% shadows); so more decisions alone do not help. On the 12M traces, scoring the same
+executed plans on windows 2-6 and 7-24 separately puts the 5% gain in the later part: history +2.26% and persistence
++2.54% on windows 7-24 against -0.36% and -0.23% on windows 2-6 (exact). At 10% with shadows, the persistence rule is
+the only one that does not lose in either part (+0.21% and +0.30%), while the margin rule loses -2.57% late.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
