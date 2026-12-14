@@ -42,6 +42,7 @@ from scripts.margin_switcher import MARGINS  # noqa: E402
 from scripts.s3fifo_tuning import SETTINGS  # noqa: E402
 from scripts.history_rules import SMOOTHERS, smooth  # noqa: E402
 from scripts.backoff_rule import backoff_plan  # noqa: E402
+from scripts.persistence_rule import rho_est  # noqa: E402
 
 N = 12_000_000
 NW = N // W
@@ -129,13 +130,16 @@ def reactive(rates, cands, m=0.0, nw=None):
     return plan
 
 
-def history(rates, cands, kind, p, m, nw=None):
+def history(rates, cands, kind, p, m, nw=None, persist=False):
     nw = nw or NW
     plan = [DEFAULT]
     for w in range(1, nw):
         sm = {c: smooth(rates[c], w, kind, p) for c in cands}
         best = max(cands, key=lambda c: sm[c])
-        plan.append(best if (sm[best] - sm[plan[-1]]) * 100 > m else plan[-1])
+        lead = (sm[best] - sm[plan[-1]]) * 100
+        if persist:   # persistence_rule.py: weight the lead by the share of leads that lasted on this trace so far
+            lead *= rho_est(rates, w)
+        plan.append(best if lead > m else plan[-1])
     return plan
 
 
@@ -144,9 +148,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/longer")
-    ap.add_argument("--rules", default="margin,follow,retune,history,backoff",
+    ap.add_argument("--rules", default="margin,follow,retune,history,backoff,persist",
                     help="rules to execute (margin is always run); others: follow, retune, history, backoff "
-                         "(history rule plus regret backoff, backoff_rule.py; needs history)")
+                         "(history rule plus regret backoff, backoff_rule.py; needs history), persist (persistence_rule.py)")
     ap.add_argument("--requests", type=int, default=N, help="requests replayed per trace")
     ap.add_argument("--window", type=int, default=W, help="window length in requests")
     ap.add_argument("--tag", default="", help="suffix for output files of a non-default run")
@@ -260,6 +264,14 @@ def main():
                                                                                 for c in CANDS}, CANDS, k, q, m)]])
                           for k, q in SMOOTHERS for m in MARGINS}
                     hbest = max(hs, key=lambda x: (hs[x], x[2], -SMOOTHERS.index((x[0], x[1]))))
+                if "persist" in RULES:
+                    ps = {(k, q, m): np.mean([np.mean([get(R.loc[t], "x", p[w])[w] - cost / 100 * (p[w] != p[w - 1])
+                                                       for w in range(1, NW)])
+                                              for t in train for p in [history({c: get(R.loc[t], kind, c)
+                                                                                for c in CANDS}, CANDS, k, q, m,
+                                                                               persist=True)]])
+                          for k, q in SMOOTHERS for m in MARGINS}
+                    pbest = max(ps, key=lambda x: (ps[x], x[2]))
                 for t in test:
                     rr = R.loc[t]
                     dec = {c: get(rr, kind, c) for c in CANDS}
@@ -271,6 +283,8 @@ def main():
                         plans["retune"] = reactive(dec, list(SETTINGS))
                     if "history" in RULES:
                         plans["history"] = history(dec, CANDS, *hbest)
+                    if "persist" in RULES:
+                        plans["persist"] = history(dec, CANDS, *pbest, persist=True)
                     m_arc = np.mean([1 - xr["ARC"][w] for w in range(1, NW)])
                     red = lambda hr: (m_arc - np.mean([1 - h for h in hr[1:]])) / m_arc * 100  # noqa: E731
                     base = red(xr[DEFAULT])

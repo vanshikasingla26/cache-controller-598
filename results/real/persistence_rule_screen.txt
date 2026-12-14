@@ -1,0 +1,22 @@
+PERSISTENCE-WEIGHTED HISTORY RULE, screen on per-window rates (exact rates minus switching cost, no carry), 21 traces with 12M requests, leave-one-source-out. Gain over default S3-FIFO in % of ARC's misses, mean [95% CI]
+  cache 1%
+    exact   margin   +2.43% [+0.75, +4.61] | better/worse 10/6 | switches 2.8
+    exact   history  +2.47% [+0.81, +4.64] | better/worse 10/4 | switches 2.2
+    exact   persist  +2.44% [+0.79, +4.60] | better/worse 10/4 | switches 2.8
+    shadow5 margin   +1.33% [+0.20, +2.61] | better/worse 9/4 | switches 2.6
+    shadow5 history  +1.66% [+0.61, +2.81] | better/worse 9/3 | switches 1.0
+    shadow5 persist  +1.59% [+0.55, +2.76] | better/worse 9/3 | switches 0.9
+  cache 5%
+    exact   margin   +1.24% [-0.33, +2.95] | better/worse 9/7 | switches 5.7
+    exact   history  +2.21% [+0.87, +3.68] | better/worse 14/7 | switches 2.4
+    exact   persist  +2.35% [+1.08, +3.77] | better/worse 15/5 | switches 1.6
+    shadow5 margin   +1.07% [-0.46, +2.75] | better/worse 9/8 | switches 6.4
+    shadow5 history  +2.05% [+0.83, +3.40] | better/worse 14/7 | switches 2.3
+    shadow5 persist  +2.12% [+0.92, +3.45] | better/worse 14/7 | switches 1.8
+  cache 10%
+    exact   margin   +0.99% [-0.15, +2.20] | better/worse 10/7 | switches 7.0
+    exact   history  +1.57% [+0.50, +2.67] | better/worse 14/7 | switches 6.0
+    exact   persist  +1.78% [+0.87, +2.75] | better/worse 15/5 | switches 4.5
+    shadow5 margin   -0.14% [-1.11, +0.92] | better/worse 3/7 | switches 4.2
+    shadow5 history  +0.66% [-0.47, +1.81] | better/worse 10/9 | switches 4.9
+    shadow5 persist  +1.74% [+0.84, +2.72] | better/worse 14/5 | switches 4.0
