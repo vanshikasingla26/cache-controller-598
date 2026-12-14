@@ -184,6 +184,7 @@ python -u scripts/random_spread.py --runs 20 --out results/real                 
 for f in 0.01 0.05 0.1; do for r in 0 0.05; do python -u scripts/backoff_rule.py --fraction $f --rate $r --out results/real; done; done
 python -u scripts/switch_cost_predictor.py --out results/real                         # ~25 min
 python scripts/longer_tests.py --out results/real
+python scripts/break_even.py --out results/real && python scripts/fig_break_even.py --out results/real
 for f in 0.01 0.05 0.1; do python -u scripts/replication.py --fraction $f --data data/cp_extra --out results/real; done  # ~1.5 h
 python scripts/fig_final.py --out results/real --demo-tmp /tmp/demo
 # learning curve: 40 extra CloudPhysics traces (training only) in data/cp_extra
@@ -720,6 +721,14 @@ the target shadow's blocks that the current shadow already holds at the boundary
 quartile (under 0.44) cost 0.77 points against about 0.2 for the rest, and the rank correlation is significant
 (rho -0.16, p 8e-5), but a fitted linear cost does not predict single switches better than the constant mean
 (leave-one-source-out MAE 0.79 vs 0.80): the costs are too heavy-tailed for one feature.
+
+**Why switching works at 1% and not at 10% (`scripts/break_even.py`, `scripts/fig_break_even.py`).** At each window
+boundary we took the candidate that led default S3-FIFO in the window just finished and looked at its lead in the next
+window (exact rates). At a 1% cache the lead carries over almost in full (slope of next-window lead on seen lead 0.98
+over 3M requests, 0.95 over 12M). At 5% only about a quarter of it does (0.23 and 0.29), and at 10% half or less
+(0.47 over 3M, -0.03 over 12M); over 12M requests at 10%, leads above 8 points are followed by -0.27 on average. With switching costs
+of 0.5 to 0.8 points, a switch at 10% loses about half the time whatever lead triggered it. This is the reason the
+rules gain at 1% and not at 10%, more than any detail of the rules. Figure: `results/real/figures/fig12_break_even.png`.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
