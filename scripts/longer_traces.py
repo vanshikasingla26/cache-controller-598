@@ -10,7 +10,8 @@ are replayed for 12M requests, 24 windows of 500k, with the same protocol:
   - 5%-sampled shadow estimates computed the same way on the hash sample (miniature cache scaled by the rate,
     at least 50 blocks), as in the main study;
   - rules: the margin rule (our main rule), follow-the-winner (margin 0), re-tuning among the 8 S3-FIFO settings,
-    and the margin rule with history (history_rules.py: smoothed hit rates over past windows), each deciding from
+    the margin rule with history (history_rules.py: smoothed hit rates over past windows) and the history rule with
+    regret backoff (backoff_rule.py), each deciding from
     exact rates or from the 5% shadows; the margin (and for the history rule the smoother) is chosen per held-out
     source on the other three sources, scored with exact rates minus the switching cost measured on the training
     sources in the main study;
@@ -39,6 +40,7 @@ from scripts.hybrid_selector import sample_mask  # noqa: E402
 from scripts.margin_switcher import MARGINS  # noqa: E402
 from scripts.s3fifo_tuning import SETTINGS  # noqa: E402
 from scripts.history_rules import SMOOTHERS, smooth  # noqa: E402
+from scripts.backoff_rule import backoff_plan  # noqa: E402
 
 N = 12_000_000
 NW = N // W
@@ -138,8 +140,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/longer")
-    ap.add_argument("--rules", default="margin,follow,retune,history",
-                    help="rules to execute (margin is always run); others: follow, retune, history")
+    ap.add_argument("--rules", default="margin,follow,retune,history,backoff",
+                    help="rules to execute (margin is always run); others: follow, retune, history, backoff "
+                         "(history rule plus regret backoff, backoff_rule.py; needs history)")
     ap.add_argument("--check", action="store_true", help="only check exec_plan against run_plan and exit")
     a = ap.parse_args()
     RULES = ["margin"] + [r for r in a.rules.split(",") if r and r != "margin"]
@@ -264,7 +267,7 @@ def main():
                          "ideal": red(np.array([max(xr[c][w] for c in CANDS) for w in range(NW)])) - base,
                          "persist": np.mean([max(CANDS, key=lambda c: xr[c][w]) == max(CANDS, key=lambda c: xr[c][w + 1])
                                              for w in range(NW - 1)])}
-                    for k, p in plans.items():
+                    def run(p, k):
                         key = (t, f, ">".join(p))
                         if key not in memo:
                             if all(x == DEFAULT for x in p):
@@ -286,6 +289,14 @@ def main():
                                              **{f"w{w + 1}": memo[key][w] for w in range(NW)}})
                                 pd.DataFrame(prow).to_csv(planp, index=False)
                                 print(f"  executed {t} {f:.0%} {k} ({(time.time() - T0) / 60:.1f} min)", flush=True)
+                        return memo[key]
+                    if "backoff" in RULES:
+                        plans["backoff"], o["backoff_regrets"], _ = backoff_plan(
+                            dec, CANDS, hbest[0], hbest[1], hbest[2],
+                            lambda pl, w: run(pl + [pl[-1]] * (NW - len(pl)), "backoff prefix")[w], nw=NW)
+                    for k, p in plans.items():
+                        key = (t, f, ">".join(p))
+                        run(p, k)
                         o[k] = red(memo[key]) - base
                         o[f"{k}_switches"] = sum(p[w] != p[w - 1] for w in range(1, NW))
                     out.append(o)

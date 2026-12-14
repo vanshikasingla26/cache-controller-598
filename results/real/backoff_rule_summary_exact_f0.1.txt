@@ -1,0 +1,4 @@
+HISTORY RULE WITH REGRET BACKOFF, decisions from exact per-window rates, cache 10%, 38 traces, executed with carry, windows 2-6. Relative miss-ratio reduction vs ARC minus default S3-FIFO (%): mean [95% CI] | median | mean without msr:prxy_0 | better/worse | switches
+  history  -0.40% [-1.30, +0.47] | median +0.00 | w/o outlier -0.41% | 7/9 | switches 0.79
+  backoff  -0.30% [-1.14, +0.53] | median +0.00 | w/o outlier -0.31% | 7/9 | switches 0.66
+  backoff minus history: +0.10 [-0.11, +0.42] | traces changed 5 | traces with a regret 9, regrets in all 13
