@@ -1,0 +1,17 @@
+PREDICTING SWITCHING COST FROM SHADOW OVERLAP. Cost = target's continuous hit rate minus executed hit rate in the switch window (points); overlap = share of the target shadow's blocks also in the current shadow (5% sample) at the boundary. Spearman rho with p-value; leave-one-source-out fit cost ~ a + b*(1-overlap) vs the constant training mean, mean absolute error in points.
+  cache 1%: 191 switches, mean cost 0.21, overlap median 0.67
+    rho(cost, overlap) -0.21 (p 0.003); rho(cost, lead in previous window) +0.15 (p 0.04)
+    fit on all: cost = -0.10 + 0.78*(1-overlap); LOSO MAE 0.43 vs constant 0.44
+    mean cost by overlap quartile: -0.00-0.39: 0.55 | 0.39-0.67: 0.20 | 0.67-0.83: -0.07 | 0.83-1.00: 0.17
+  cache 5%: 198 switches, mean cost 0.42, overlap median 0.68
+    rho(cost, overlap) -0.17 (p 0.01); rho(cost, lead in previous window) +0.18 (p 0.01)
+    fit on all: cost = 0.26 + 0.45*(1-overlap); LOSO MAE 0.84 vs constant 0.84
+    mean cost by overlap quartile: 0.02-0.44: 0.69 | 0.44-0.68: 0.16 | 0.68-0.83: 0.60 | 0.83-1.00: 0.24
+  cache 10%: 197 switches, mean cost 0.36, overlap median 0.70
+    rho(cost, overlap) -0.11 (p 0.1); rho(cost, lead in previous window) +0.05 (p 0.5)
+    fit on all: cost = 0.02 + 0.94*(1-overlap); LOSO MAE 1.15 vs constant 1.10
+    mean cost by overlap quartile: 0.02-0.50: 0.92 | 0.50-0.70: 0.13 | 0.70-0.87: 0.21 | 0.87-1.00: 0.15
+  cache all: 586 switches, mean cost 0.33, overlap median 0.69
+    rho(cost, overlap) -0.16 (p 8e-05); rho(cost, lead in previous window) +0.13 (p 0.002)
+    fit on all: cost = 0.07 + 0.70*(1-overlap); LOSO MAE 0.79 vs constant 0.80
+    mean cost by overlap quartile: -0.00-0.44: 0.77 | 0.44-0.69: 0.12 | 0.69-0.84: 0.24 | 0.84-1.00: 0.20
