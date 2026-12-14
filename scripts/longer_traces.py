@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from shiftcache.realdata import read_records  # noqa: E402
 from scripts.policy_selection_headroom import boot  # noqa: E402
 from scripts.s3fifo_tuning import W, make  # noqa: E402
+W_MAIN = W
 from scripts.cost_aware_switcher import CANDS, DEFAULT, paths  # noqa: E402
 from scripts.hybrid_selector import sample_mask  # noqa: E402
 from scripts.margin_switcher import MARGINS  # noqa: E402
@@ -118,7 +119,8 @@ def exec_plan(lcs, files, wids, cap, plan):
     return hr
 
 
-def reactive(rates, cands, m=0.0, nw=NW):
+def reactive(rates, cands, m=0.0, nw=None):
+    nw = nw or NW
     plan = [DEFAULT]
     for w in range(1, nw):
         best = max(cands, key=lambda c: rates[c][w - 1])
@@ -127,7 +129,8 @@ def reactive(rates, cands, m=0.0, nw=NW):
     return plan
 
 
-def history(rates, cands, kind, p, m, nw=NW):
+def history(rates, cands, kind, p, m, nw=None):
+    nw = nw or NW
     plan = [DEFAULT]
     for w in range(1, nw):
         sm = {c: smooth(rates[c], w, kind, p) for c in cands}
@@ -137,14 +140,21 @@ def history(rates, cands, kind, p, m, nw=NW):
 
 
 def main():
+    global N, W, NW
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--tmp", default="/tmp/longer")
     ap.add_argument("--rules", default="margin,follow,retune,history,backoff",
                     help="rules to execute (margin is always run); others: follow, retune, history, backoff "
                          "(history rule plus regret backoff, backoff_rule.py; needs history)")
+    ap.add_argument("--requests", type=int, default=N, help="requests replayed per trace")
+    ap.add_argument("--window", type=int, default=W, help="window length in requests")
+    ap.add_argument("--tag", default="", help="suffix for output files of a non-default run")
     ap.add_argument("--check", action="store_true", help="only check exec_plan against run_plan and exit")
     a = ap.parse_args()
+    N, W = a.requests, a.window
+    NW = N // W
+    tg = a.tag
     RULES = ["margin"] + [r for r in a.rules.split(",") if r and r != "margin"]
     import libcachesim as lcs
     P = paths()
@@ -167,7 +177,7 @@ def main():
 
     lens = pd.read_csv(os.path.join(a.out, "trace_lengths.csv")).set_index("trace")["requests"]
     traces = sorted(t for t in lens.index if lens[t] >= N)
-    rawp = os.path.join(a.out, "longer_traces_raw.csv")
+    rawp = os.path.join(a.out, f"longer_traces_raw{tg}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], r["size"]) for r in rows}
     T0 = time.time()
@@ -221,9 +231,11 @@ def main():
             plan = sw.loc[t, "plan"].split(">")
             cs += [sw.loc[t, f"cont_{plan[w]}_w{w + 1}"] - sw.loc[t, f"carry_w{w + 1}"]
                    for w in range(1, 6) if plan[w] != plan[w - 1]]
-        return max(0.0, float(np.mean(cs))) * 100
+        # the main study's cost is a loss of hit rate within one 500k window; the same number of extra misses
+        # spread over a shorter window is a larger loss of that window's hit rate
+        return max(0.0, float(np.mean(cs))) * 100 * W_MAIN / W
 
-    planp = os.path.join(a.out, "longer_traces_plans.csv")
+    planp = os.path.join(a.out, f"longer_traces_plans{tg}.csv")
     prow = pd.read_csv(planp).to_dict("records") if os.path.exists(planp) else []
     memo = {(p["trace"], p["size"], p["plan"]): np.array([p[f"w{w + 1}"] for w in range(NW)]) for p in prow}
     get = lambda r, k, c: np.array([r[f"{k}_{c}_w{w + 1}"] for w in range(NW)])  # noqa: E731
@@ -301,11 +313,11 @@ def main():
                         o[f"{k}_switches"] = sum(p[w] != p[w - 1] for w in range(1, NW))
                     out.append(o)
     df = pd.DataFrame(out)
-    df.to_csv(os.path.join(a.out, "longer_traces_summary.csv"), index=False)
+    df.to_csv(os.path.join(a.out, f"longer_traces_summary{tg}.csv"), index=False)
 
     # ---- the same 21 traces in the main study (3M, exact and 5% shadows)
-    L = [f"LONGER TRACES: {len(traces)} traces with >= 12M requests, 24 windows of 500k, leave-one-source-out; "
-         "gain over default S3-FIFO in % of ARC's misses, windows 2-24, mean [95% CI over traces]"]
+    L = [f"LONGER TRACES: {len(traces)} traces with >= {N / 1e6:g}M requests, {NW} windows of {W / 1e3:g}k, leave-one-source-out; "
+         f"gain over default S3-FIFO in % of ARC's misses, windows 2-{NW}, mean [95% CI over traces]"]
     for f in SIZES:
         L.append(f"  cache {f:.0%}")
         g = df[(df["size"] == f) & (df.est == "exact")]
@@ -326,7 +338,7 @@ def main():
         L.append(f"    main study (first 3M requests) on the same {len(ms)} traces: exact margin {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]")
     txt = "\n".join(L)
     print(txt)
-    with open(os.path.join(a.out, "longer_traces_summary.txt"), "w") as fh:
+    with open(os.path.join(a.out, f"longer_traces_summary{tg}.txt"), "w") as fh:
         fh.write(txt + "\n")
 
 

@@ -1,0 +1,60 @@
+BREAK-EVEN OF SWITCHING AWAY FROM DEFAULT S3-FIFO (exact rates, points of hit rate). Per bin of the lead seen in the last window: boundaries, mean realized lead of the same candidate in the next window and summed over the next 3 windows, share of boundaries where the next-window lead is below the mean switching cost.
+
+cache 1%, 3M, 6 windows: mean switching cost 0.49 points, 170 boundaries
+  lead seen       n    next window   next 3 windows   next window below cost
+  [0, 0.5)        86      +0.07        +0.01          93%
+  [0.5, 1)        21      +0.70        +1.50          57%
+  [1, 2)          31      +1.27        +3.03          23%
+  [2, 4)          21      +2.94        +6.40          0%
+  [4, 8)           6      +3.62        +7.56          17%
+  [8, inf)         5     +25.11       +59.37          0%
+  slope of next-window lead on seen lead: 0.98 (1 = the lead persists in full)
+
+cache 1%, 12M, 24 windows: mean switching cost 0.49 points, 435 boundaries
+  lead seen       n    next window   next 3 windows   next window below cost
+  [0, 0.5)       141      +0.09        +0.17          88%
+  [0.5, 1)        82      +0.53        +1.03          30%
+  [1, 2)          63      +0.91        +2.72          29%
+  [2, 4)         114      +2.89        +7.88          6%
+  [4, 8)          33      +4.94       +14.50          0%
+  [8, inf)         2      +6.40       +10.82          0%
+  slope of next-window lead on seen lead: 0.95 (1 = the lead persists in full)
+
+cache 5%, 3M, 6 windows: mean switching cost 0.81 points, 171 boundaries
+  lead seen       n    next window   next 3 windows   next window below cost
+  [0, 0.5)        90      +0.20        +0.65          96%
+  [0.5, 1)        23      +0.52        +0.76          43%
+  [1, 2)          24      +0.37        +0.63          46%
+  [2, 4)          27      +1.46        +3.00          30%
+  [4, 8)           7      -0.62        +0.03          57%
+  slope of next-window lead on seen lead: 0.23 (1 = the lead persists in full)
+
+cache 5%, 12M, 24 windows: mean switching cost 0.81 points, 468 boundaries
+  lead seen       n    next window   next 3 windows   next window below cost
+  [0, 0.5)       127      +0.02        -0.23          93%
+  [0.5, 1)       117      +0.49        +1.42          53%
+  [1, 2)         136      +0.77        +1.92          24%
+  [2, 4)          35      +0.55        -2.04          57%
+  [4, 8)          27      +1.61        +3.64          48%
+  [8, inf)        26      +4.12       +12.66          27%
+  slope of next-window lead on seen lead: 0.29 (1 = the lead persists in full)
+
+cache 10%, 3M, 6 windows: mean switching cost 0.74 points, 182 boundaries
+  lead seen       n    next window   next 3 windows   next window below cost
+  [0, 0.5)        79      +0.05        +0.24          91%
+  [0.5, 1)        34      +0.65        +0.88          65%
+  [1, 2)          34      -0.22        -0.47          53%
+  [2, 4)          22      -0.08        +0.49          41%
+  [4, 8)          11      +2.46        +4.28          27%
+  [8, inf)         2      +7.80       +11.48          0%
+  slope of next-window lead on seen lead: 0.47 (1 = the lead persists in full)
+
+cache 10%, 12M, 24 windows: mean switching cost 0.74 points, 466 boundaries
+  lead seen       n    next window   next 3 windows   next window below cost
+  [0, 0.5)       150      +0.28        +0.03          88%
+  [0.5, 1)       119      +0.74        +1.59          54%
+  [1, 2)          95      +0.37        +0.62          40%
+  [2, 4)          43      +0.30        -1.40          47%
+  [4, 8)          39      +1.30        +0.27          49%
+  [8, inf)        20      -0.27        -4.53          50%
+  slope of next-window lead on seen lead: -0.03 (1 = the lead persists in full)
