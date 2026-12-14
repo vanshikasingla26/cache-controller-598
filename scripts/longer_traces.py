@@ -291,7 +291,7 @@ def main():
                     o = {"trace": t, "size": f, "est": "exact" if kind == "x" else "shadow5", "margin_m": mbest,
                          **({"history_rule": f"{hbest[0]}{hbest[1]:g} m{hbest[2]:g}"} if "history" in RULES else {}),
                          "ideal": red(np.array([max(xr[c][w] for c in CANDS) for w in range(NW)])) - base,
-                         "persist": np.mean([max(CANDS, key=lambda c: xr[c][w]) == max(CANDS, key=lambda c: xr[c][w + 1])
+                         "winner_same": np.mean([max(CANDS, key=lambda c: xr[c][w]) == max(CANDS, key=lambda c: xr[c][w + 1])
                                              for w in range(NW - 1)])}
                     def run(p, k):
                         key = (t, f, ">".join(p))
@@ -337,7 +337,7 @@ def main():
         g = df[(df["size"] == f) & (df.est == "exact")]
         m, lo, hi = boot(g.ideal.values)
         L.append(f"    best per window (ceiling) {m:+.2f}% [{lo:+.2f}, {hi:+.2f}]; winner still best next window "
-                 f"{g.persist.mean():.0%}")
+                 f"{g.winner_same.mean():.0%}")
         for est in ("exact", "shadow5"):
             g = df[(df["size"] == f) & (df.est == est)]
             for k in [r for r in RULES if r in g.columns]:
