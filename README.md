@@ -183,6 +183,7 @@ for f in 0.01 0.05 0.1; do python -u scripts/online_controller.py --fraction $f 
 python -u scripts/random_spread.py --runs 20 --out results/real                          # ~2 h
 for f in 0.01 0.05 0.1; do for r in 0 0.05; do python -u scripts/backoff_rule.py --fraction $f --rate $r --out results/real; done; done
 python -u scripts/switch_cost_predictor.py --out results/real                         # ~25 min
+python scripts/persistence_rule.py --out results/real   # screen on rates; executed as rule persist in longer_traces.py
 python scripts/longer_tests.py --out results/real
 python scripts/break_even.py --out results/real && python scripts/fig_break_even.py --out results/real
 for f in 0.01 0.05 0.1; do python -u scripts/replication.py --fraction $f --data data/cp_extra --out results/real; done  # ~1.5 h
@@ -729,6 +730,17 @@ over 3M requests, 0.95 over 12M). At 5% only about a quarter of it does (0.23 an
 (0.47 over 3M, -0.03 over 12M); over 12M requests at 10%, leads above 8 points are followed by -0.27 on average. With switching costs
 of 0.5 to 0.8 points, a switch at 10% loses about half the time whatever lead triggered it. This is the reason the
 rules gain at 1% and not at 10%, more than any detail of the rules. Figure: `results/real/figures/fig12_break_even.png`.
+
+**Persistence-weighted history rule (`scripts/persistence_rule.py`, rule `persist` in `longer_traces.py`).** The
+break-even result suggests a rule that measures lead persistence on its own trace instead of assuming it. At each
+boundary the controller regresses each candidate's lead over default on its lead one window earlier, over the windows
+seen so far (through the origin, clipped to [0, 1], 1 until three windows are seen), and applies the history rule to
+the lead times that slope. Smoother and margin are chosen per held-out source as before. On the 12M-request traces
+(executed with carry): 1% +2.34% exact, +1.51% shadows (same as history); 5% +1.91% [0.83, 3.10] exact, +1.68%
+[0.59, 2.93] shadows; 10% -0.47% exact and +0.30% [-1.32, 1.81] with 5% shadows, the first rule that does not lose at
+10% with shadows. Paired against the plain margin rule it is better at 5% (+1.59 and +1.49 points, p = 0.002 and
+0.007) and at 10% with shadows (+2.50, 18 of 19 traces, p < 0.001); against the history rule the gain at 10% with
+shadows is +1.72 (10/4, p = 0.011), elsewhere small and not significant (`results/real/longer_traces_tests.txt`).
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches

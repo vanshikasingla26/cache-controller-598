@@ -1,13 +1,25 @@
-PAIRED TESTS ON THE 21 TRACES WITH 12M REQUESTS (difference in gain over default S3-FIFO, % of ARC's misses; Wilcoxon signed-rank on traces where the rules differ, uncorrected, 12 tests)
+PAIRED TESTS ON THE 21 TRACES WITH 12M REQUESTS (difference in gain over default S3-FIFO, % of ARC's misses; Wilcoxon signed-rank on traces where the rules differ, uncorrected, 24 tests)
   cache 1% exact   history minus margin: +0.07 | differ on 7 | better/worse 5/2 | p 0.156
   cache 1% exact   backoff minus history: -0.08 | differ on 5 | better/worse 2/3 | p nan
+  cache 1% exact   persist minus history: -0.03 | differ on 6 | better/worse 1/5 | p 0.156
+  cache 1% exact   persist minus margin: +0.04 | differ on 11 | better/worse 5/6 | p 0.831
   cache 1% shadow5 history minus margin: +0.25 | differ on 12 | better/worse 9/3 | p 0.129
   cache 1% shadow5 backoff minus history: -0.01 | differ on 2 | better/worse 1/1 | p nan
+  cache 1% shadow5 persist minus history: -0.01 | differ on 5 | better/worse 4/1 | p nan
+  cache 1% shadow5 persist minus margin: +0.25 | differ on 11 | better/worse 8/3 | p 0.175
   cache 5% exact   history minus margin: +1.34 | differ on 20 | better/worse 14/6 | p 0.005
   cache 5% exact   backoff minus history: -0.44 | differ on 9 | better/worse 4/5 | p 0.496
+  cache 5% exact   persist minus history: +0.25 | differ on 8 | better/worse 5/3 | p 0.461
+  cache 5% exact   persist minus margin: +1.59 | differ on 20 | better/worse 14/6 | p 0.002
   cache 5% shadow5 history minus margin: +1.34 | differ on 20 | better/worse 13/7 | p 0.007
   cache 5% shadow5 backoff minus history: -0.03 | differ on 6 | better/worse 3/3 | p 0.844
+  cache 5% shadow5 persist minus history: +0.15 | differ on 7 | better/worse 3/4 | p 0.578
+  cache 5% shadow5 persist minus margin: +1.49 | differ on 20 | better/worse 13/7 | p 0.007
   cache 10% exact   history minus margin: +0.85 | differ on 11 | better/worse 10/1 | p 0.002
   cache 10% exact   backoff minus history: +0.46 | differ on 9 | better/worse 5/4 | p 0.426
+  cache 10% exact   persist minus history: +0.49 | differ on 9 | better/worse 4/5 | p 0.910
+  cache 10% exact   persist minus margin: +1.34 | differ on 16 | better/worse 11/5 | p 0.044
   cache 10% shadow5 history minus margin: +0.78 | differ on 11 | better/worse 11/0 | p 0.001
   cache 10% shadow5 backoff minus history: +0.31 | differ on 9 | better/worse 5/4 | p 0.426
+  cache 10% shadow5 persist minus history: +1.72 | differ on 14 | better/worse 10/4 | p 0.011
+  cache 10% shadow5 persist minus margin: +2.50 | differ on 19 | better/worse 18/1 | p 0.000

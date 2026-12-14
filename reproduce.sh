@@ -125,6 +125,7 @@ if (( START <= 5 )); then  # 5. Final report: randomized policies averaged, ever
   run spread python -u scripts/random_spread.py --runs 20 --out $OUT
   for r in 0 0.05; do for f in 0.01 0.05 0.1; do run backoff_${f}_$r python -u scripts/backoff_rule.py --fraction $f --rate $r --out $OUT; done; done
   run costpred python -u scripts/switch_cost_predictor.py --out $OUT
+  run persist_screen python scripts/persistence_rule.py --out $OUT
   run longer_tests python scripts/longer_tests.py --out $OUT
   run break_even python scripts/break_even.py --out $OUT
   run fig_break_even python scripts/fig_break_even.py --out $OUT

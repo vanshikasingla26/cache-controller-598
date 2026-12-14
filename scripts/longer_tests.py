@@ -1,8 +1,8 @@
-"""Paired tests on the 12M-request traces: history rule vs margin rule, and backoff vs history.
+"""Paired tests on the 12M-request traces: history vs margin, backoff and persistence-weighted history vs history, persistence vs margin.
 
 Per trace differences of the gain over default S3-FIFO (% of ARC's misses) from longer_traces_summary.csv; mean
 difference, number of traces where the two rules differ, and a Wilcoxon signed-rank test on those traces
-(uncorrected; 12 comparisons, so read p < 0.004 as surviving Bonferroni).
+(uncorrected; 24 comparisons, so read p < 0.002 as surviving Bonferroni).
 
   python scripts/longer_tests.py --out results/real
 """
@@ -20,11 +20,11 @@ def main():
     a = ap.parse_args()
     d = pd.read_csv(os.path.join(a.out, "longer_traces_summary.csv"))
     L = ["PAIRED TESTS ON THE 21 TRACES WITH 12M REQUESTS (difference in gain over default S3-FIFO, % of ARC's misses; "
-         "Wilcoxon signed-rank on traces where the rules differ, uncorrected, 12 tests)"]
+         "Wilcoxon signed-rank on traces where the rules differ, uncorrected, 24 tests)"]
     for f in sorted(d["size"].unique()):
         for e in ("exact", "shadow5"):
             g = d[(d["size"] == f) & (d.est == e)]
-            for x, y in (("history", "margin"), ("backoff", "history")):
+            for x, y in (("history", "margin"), ("backoff", "history"), ("persist", "history"), ("persist", "margin")):
                 diff = (g[x] - g[y]).values
                 nz = diff[np.abs(diff) > 1e-9]
                 p = wilcoxon(nz).pvalue if len(nz) >= 6 else float("nan")
