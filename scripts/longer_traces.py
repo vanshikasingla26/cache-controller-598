@@ -325,6 +325,7 @@ def main():
                         run(p, k)
                         o[k] = red(memo[key]) - base
                         o[f"{k}_switches"] = sum(p[w] != p[w - 1] for w in range(1, NW))
+                        o[f"{k}_plan"] = ">".join(p)
                     out.append(o)
     df = pd.DataFrame(out)
     df.to_csv(os.path.join(a.out, f"longer_traces_summary{tg}.csv"), index=False)
