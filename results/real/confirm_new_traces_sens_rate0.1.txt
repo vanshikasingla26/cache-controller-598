@@ -1,0 +1,25 @@
+CONFIRMATION ON NEW TRACES with the frozen settings (native controller controller_master): 92 traces from ['alibabaBlock', 'cloudphysics', 'metaStorage', 'msr', 'tencentBlock'], up to 12M requests. Gain over default S3-FIFO in % of ARC's misses, windows 2..n: mean [95% CI] | median | better/worse | switches; and hit-rate points.
+  cache 1% (92 traces)
+    persist_s5 +0.88% [+0.44, +1.43] | median +0.00 | 29/10 | switches 0.6 | +0.52 pts
+    model_s5   +0.88% [+0.51, +1.29] | median +0.28 | 60/30 | switches 3.9 | +0.50 pts
+      persist_s5 on alibabaBlock: +0.72% over 30 traces
+      persist_s5 on cloudphysics: +1.37% over 30 traces
+      persist_s5 on metaStorage: +6.12% over 1 traces
+      persist_s5 on msr: -0.16% over 1 traces
+      persist_s5 on tencentBlock: +0.41% over 30 traces
+  cache 5% (92 traces)
+    persist_s5 +1.72% [+0.86, +2.70] | median +0.04 | 46/28 | switches 1.6 | +0.58 pts
+    model_s5   +1.96% [+1.09, +2.93] | median +0.51 | 62/29 | switches 3.2 | +0.64 pts
+      persist_s5 on alibabaBlock: +1.56% over 30 traces
+      persist_s5 on cloudphysics: +1.48% over 30 traces
+      persist_s5 on metaStorage: +2.34% over 1 traces
+      persist_s5 on msr: +2.76% over 1 traces
+      persist_s5 on tencentBlock: +2.09% over 30 traces
+  cache 10% (92 traces)
+    persist_s5 +1.14% [+0.14, +2.24] | median +0.11 | 46/27 | switches 1.7 | +0.31 pts
+    model_s5   +1.20% [+0.22, +2.27] | median +0.29 | 52/39 | switches 3.4 | +0.37 pts
+      persist_s5 on alibabaBlock: +1.75% over 30 traces
+      persist_s5 on cloudphysics: +0.85% over 30 traces
+      persist_s5 on metaStorage: +1.58% over 1 traces
+      persist_s5 on msr: +3.67% over 1 traces
+      persist_s5 on tencentBlock: +0.73% over 30 traces
