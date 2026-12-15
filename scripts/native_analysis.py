@@ -59,8 +59,11 @@ def main():
         if not os.path.exists(p):
             continue
         df = pd.read_csv(p)
+        # paths() also finds 4 MSR traces that are not among the 38 of the study: keep them apart
+        study = set(pd.read_csv(os.path.join(o, "s3fifo_tuning_raw_avg_f0.01.csv")).trace)
+        df.loc[(df.set == "study") & ~df.trace.isin(study), "set"] = "msr_extra"
         L.append(f"\nlibCacheSim {lib}")
-        for st in ("study", "cp_extra", "new", "all"):
+        for st in ("study", "msr_extra", "cp_extra", "new", "all"):
             sub = df if st == "all" else df[df.set == st]
             if not len(sub):
                 continue
