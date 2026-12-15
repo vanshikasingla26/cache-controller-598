@@ -24,6 +24,7 @@ import time
 
 import numpy as np
 import pandas as pd
+from scipy.stats import wilcoxon
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from shiftcache.realdata import read_records  # noqa: E402
@@ -119,6 +120,22 @@ def main():
             L.append(f"    {k:<10} {m:+.2f}% [{lo:+.2f}, {hi:+.2f}] | median {np.median(v):+.2f} | "
                      f"{int((v > 1e-9).sum())}/{int((v < -1e-9).sum())} | switches {g[f'{k}_switches'].mean():.1f} | "
                      f"{np.mean(pts):+.2f} pts")
+        gain = {}
+        for k in [k for k in ("margin_s5", "persist_s5") if f"{k}_w1" in g.columns]:
+            gain[k] = np.array([(np.mean([1 - r[f"default_w{w + 1}"] for w in range(1, int(r.nwin))])
+                                 - np.mean([1 - r[f"{k}_w{w + 1}"] for w in range(1, int(r.nwin))]))
+                                / np.mean([1 - r[f"ARC_w{w + 1}"] for w in range(1, int(r.nwin))]) * 100
+                                for _, r in g.iterrows()])
+        if len(gain) == 2:
+            rng = np.random.default_rng(0)
+            v = gain["persist_s5"]
+            flips = rng.choice([-1, 1], size=(20000, len(v)))
+            p_zero = float(np.mean(np.abs((flips * v).mean(axis=1)) >= abs(v.mean())))
+            dd = gain["persist_s5"] - gain["margin_s5"]
+            nz = dd[np.abs(dd) > 1e-9]
+            p_w = wilcoxon(nz).pvalue if len(nz) >= 6 else float("nan")
+            L.append(f"    persist_s5 > 0: sign-flip permutation p {p_zero:.4f}; persist_s5 minus margin_s5 "
+                     f"{dd.mean():+.2f} ({int((nz > 0).sum())}/{int((nz < 0).sum())}), Wilcoxon p {p_w:.3f}")
         for src, gs in g.groupby("source"):
             v = [((np.mean([1 - r[f'default_w{w + 1}'] for w in range(1, int(r.nwin))])
                    - np.mean([1 - r[f'persist_s5_w{w + 1}'] for w in range(1, int(r.nwin))]))

@@ -1,0 +1,31 @@
+CONFIRMATION ON NEW TRACES with the frozen settings (native controller controller): 92 traces from ['alibabaBlock', 'cloudphysics', 'metaStorage', 'msr', 'tencentBlock'], up to 12M requests. Gain over default S3-FIFO in % of ARC's misses, windows 2..n: mean [95% CI] | median | better/worse | switches; and hit-rate points.
+  cache 1% (92 traces)
+    WTinyLFU   -8.33% [-10.92, -6.08] | median -4.87 | 9/83 | switches 0.0 | -3.53 pts
+    margin_s5  +0.81% [+0.38, +1.31] | median +0.00 | 32/16 | switches 1.7 | +0.48 pts
+    persist_s5 +0.78% [+0.36, +1.29] | median +0.00 | 28/12 | switches 0.7 | +0.48 pts
+    persist_s5 > 0: sign-flip permutation p 0.0003; persist_s5 minus margin_s5 -0.02 (16/19), Wilcoxon p 0.968
+      persist_s5 on alibabaBlock: +0.64% over 30 traces
+      persist_s5 on cloudphysics: +1.20% over 30 traces
+      persist_s5 on metaStorage: +6.12% over 1 traces
+      persist_s5 on msr: -0.16% over 1 traces
+      persist_s5 on tencentBlock: +0.36% over 30 traces
+  cache 5% (92 traces)
+    WTinyLFU   -5.77% [-8.36, -3.35] | median -3.15 | 29/63 | switches 0.0 | -2.12 pts
+    margin_s5  +1.11% [-0.39, +2.49] | median +0.11 | 47/38 | switches 5.4 | +0.31 pts
+    persist_s5 +1.62% [+0.56, +2.81] | median +0.15 | 48/27 | switches 1.6 | +0.54 pts
+    persist_s5 > 0: sign-flip permutation p 0.0034; persist_s5 minus margin_s5 +0.52 (40/37), Wilcoxon p 0.642
+      persist_s5 on alibabaBlock: +1.61% over 30 traces
+      persist_s5 on cloudphysics: +1.34% over 30 traces
+      persist_s5 on metaStorage: +2.34% over 1 traces
+      persist_s5 on msr: +2.69% over 1 traces
+      persist_s5 on tencentBlock: +1.86% over 30 traces
+  cache 10% (92 traces)
+    WTinyLFU   -6.58% [-9.42, -4.02] | median -2.92 | 28/64 | switches 0.0 | -1.90 pts
+    margin_s5  +0.87% [-0.06, +1.90] | median +0.00 | 41/35 | switches 3.7 | +0.08 pts
+    persist_s5 +1.58% [+0.66, +2.58] | median +0.00 | 45/23 | switches 1.5 | +0.35 pts
+    persist_s5 > 0: sign-flip permutation p 0.0007; persist_s5 minus margin_s5 +0.71 (39/33), Wilcoxon p 0.054
+      persist_s5 on alibabaBlock: +2.26% over 30 traces
+      persist_s5 on cloudphysics: +1.21% over 30 traces
+      persist_s5 on metaStorage: +1.59% over 1 traces
+      persist_s5 on msr: +3.67% over 1 traces
+      persist_s5 on tencentBlock: +1.20% over 30 traces
