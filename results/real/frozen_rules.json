@@ -1,0 +1,145 @@
+{
+ "window": 500000,
+ "trace_requests": 12000000,
+ "candidates": [
+  "S3FIFO(s=0.02,t=1)",
+  "S3FIFO(s=0.02,t=2)",
+  "S3FIFO(s=0.1,t=1)",
+  "S3FIFO(s=0.1,t=2)",
+  "S3FIFO(s=0.25,t=1)",
+  "S3FIFO(s=0.25,t=2)",
+  "S3FIFO(s=0.5,t=1)",
+  "S3FIFO(s=0.5,t=2)",
+  "LRU",
+  "LFU",
+  "ARC",
+  "LeCaR",
+  "Cacheus",
+  "S3FIFO",
+  "Sieve",
+  "WTinyLFU",
+  "LHD"
+ ],
+ "shadow_rate": 0.05,
+ "trained_on": [
+  "ali:alibabaBlock_0",
+  "ali:alibabaBlock_100",
+  "ali:alibabaBlock_14",
+  "ali:alibabaBlock_165",
+  "ali:alibabaBlock_166",
+  "cp:w18",
+  "cp:w19",
+  "cp:w32",
+  "cp:w33",
+  "cp:w36",
+  "cp:w37",
+  "cp:w40",
+  "cp:w41",
+  "cp:w42",
+  "cp:w43",
+  "meta:block_traces_1",
+  "meta:block_traces_2",
+  "meta:block_traces_3",
+  "meta:block_traces_4",
+  "msr:prxy_0",
+  "msr:src1_0"
+ ],
+ "rules": {
+  "0.01_exact": {
+   "switch_cost_points": 0.4882,
+   "margin": {
+    "margin": 0.5
+   },
+   "history": {
+    "smoother": "avg",
+    "param": 2,
+    "margin": 0.5
+   },
+   "persist": {
+    "smoother": "avg",
+    "param": 3,
+    "margin": 0.0
+   }
+  },
+  "0.01_shadow5": {
+   "switch_cost_points": 0.4882,
+   "margin": {
+    "margin": 1.0
+   },
+   "history": {
+    "smoother": "avg",
+    "param": 3,
+    "margin": 1.0
+   },
+   "persist": {
+    "smoother": "avg",
+    "param": 3,
+    "margin": 1.0
+   }
+  },
+  "0.05_exact": {
+   "switch_cost_points": 0.8147,
+   "margin": {
+    "margin": 1.0
+   },
+   "history": {
+    "smoother": "ewma",
+    "param": 0.3,
+    "margin": 0.5
+   },
+   "persist": {
+    "smoother": "ewma",
+    "param": 0.3,
+    "margin": 0.5
+   }
+  },
+  "0.05_shadow5": {
+   "switch_cost_points": 0.8147,
+   "margin": {
+    "margin": 0.5
+   },
+   "history": {
+    "smoother": "ewma",
+    "param": 0.3,
+    "margin": 0.5
+   },
+   "persist": {
+    "smoother": "ewma",
+    "param": 0.3,
+    "margin": 0.5
+   }
+  },
+  "0.1_exact": {
+   "switch_cost_points": 0.7358,
+   "margin": {
+    "margin": 0.5
+   },
+   "history": {
+    "smoother": "ewma",
+    "param": 0.5,
+    "margin": 0.5
+   },
+   "persist": {
+    "smoother": "ewma",
+    "param": 0.5,
+    "margin": 0.5
+   }
+  },
+  "0.1_shadow5": {
+   "switch_cost_points": 0.7358,
+   "margin": {
+    "margin": 1.0
+   },
+   "history": {
+    "smoother": "ewma",
+    "param": 0.3,
+    "margin": 0.5
+   },
+   "persist": {
+    "smoother": "ewma",
+    "param": 0.3,
+    "margin": 0.5
+   }
+  }
+ }
+}
