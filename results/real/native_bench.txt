@@ -1,0 +1,12 @@
+NATIVE CONTROLLER (C, libCacheSim v0.3.5 as the Python bindings), requests held in memory, single thread.
+Part 1: 38 traces x 3 sizes, 3M requests, margin rule on 5% shadows (setting of online_controller.py)
+  plan equal to the Python controller: 104/114; deterministic plans with hit rates equal to 1e-9: 97/98; with cache-sized hash tables the plan is unchanged on 114/114, max hit-rate change 0.0e+00
+  cache 1%: live cache alone 132 ns/request (median), controller adds 395 ns (median, IQR 234-515); peak memory: live 96 MB vs controller 255 MB (median, sized tables), default tables 396 vs 3691 MB; shadow entries / cache capacity 0.85
+  cache 5%: live cache alone 190 ns/request (median), controller adds 499 ns (median, IQR 297-648); peak memory: live 96 MB vs controller 300 MB (median, sized tables), default tables 418 vs 3802 MB; shadow entries / cache capacity 0.85
+  cache 10%: live cache alone 200 ns/request (median), controller adds 529 ns (median, IQR 305-734); peak memory: live 96 MB vs controller 370 MB (median, sized tables), default tables 431 vs 3916 MB; shadow entries / cache capacity 0.85
+Part 2: 21 traces x 3 sizes, 12M requests, persistence rule on 5% shadows, frozen settings
+  plan equal to the Python plan: 45/63 (Python chose settings per held-out source; differences where they differ or a randomized policy is involved); deterministic matching plans with equal hit rates: 44/44
+  cache 1%: controller adds 378 ns/request (median) over 177 ns; memory 224 -> 533 MB (median)
+  cache 5%: controller adds 421 ns/request (median) over 274 ns; memory 224 -> 638 MB (median)
+  cache 10%: controller adds 469 ns/request (median) over 357 ns; memory 224 -> 788 MB (median)
+Part 3: where the time goes (38 traces, 5% cache, no switches), median ns/request over the live cache alone (217 ns): bookkeeping for carry 97, 17 shadows on the 5% sample 425, both 508
