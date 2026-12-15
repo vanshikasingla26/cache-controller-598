@@ -32,6 +32,7 @@ static const int DEFAULT = 3;  // S3FIFO(s=0.1,t=2)
 static const double S_RATIO[8] = {0.02, 0.02, 0.1, 0.1, 0.25, 0.25, 0.5, 0.5};
 static const int T_THR[8] = {1, 2, 1, 2, 1, 2, 1, 2};
 static int HASHPOWER = 24;
+static int USE[NC] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};  // candidates the controller considers
 
 static cache_t *make(int c, uint64_t cap) {
   common_cache_params_t p = {.cache_size = cap, .default_ttl = 86400 * 300, .hashpower = HASHPOWER,
@@ -103,7 +104,7 @@ static double rho_est(double rates[][NC], int upto) {  // persistence slope, as 
   if (upto < 3) return 1.0;
   double sxy = 0, sxx = 0;
   for (int c = 0; c < NC; c++) {
-    if (c == DEFAULT) continue;
+    if (c == DEFAULT || !USE[c]) continue;
     for (int w = 0; w + 1 < upto; w++) {
       double x = rates[w][c] - rates[w][DEFAULT], y = rates[w + 1][c] - rates[w + 1][DEFAULT];
       sxy += x * y; sxx += x * x;
@@ -131,7 +132,7 @@ int main(int argc, char **argv) {
   uint64_t cap = 0;
   int64_t window = 500000, nwin = 24;
   double margin = 0.5, sparam = 0.3, rate = 0.05;
-  int plain = 0, fixed = -1, prof_meta_only = 0, prof_shadow_only = 0;
+  int plain = 0, all_fixed = 0, fixed = -1, prof_meta_only = 0, prof_shadow_only = 0;
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--trace")) trace = argv[++i];
     else if (!strcmp(argv[i], "--cap")) cap = strtoull(argv[++i], NULL, 10);
@@ -144,6 +145,13 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--rate")) rate = atof(argv[++i]);
     else if (!strcmp(argv[i], "--hashpower")) HASHPOWER = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--plain")) plain = 1;
+    else if (!strcmp(argv[i], "--all-fixed")) all_fixed = 1;
+    else if (!strcmp(argv[i], "--cands")) {  // comma-separated subset of candidates; the default is always kept
+      char *list = strdup(argv[++i]);
+      for (int c = 0; c < NC; c++) USE[c] = (c == DEFAULT);
+      for (char *tok = strtok(list, ","); tok; tok = strtok(NULL, ","))
+        for (int c = 0; c < NC; c++) if (!strcmp(tok, CNAME[c])) USE[c] = 1;
+    }  // every candidate alone, one after another
     else if (!strcmp(argv[i], "--profile-meta-only")) prof_meta_only = 1;     // cost breakdown: bookkeeping only
     else if (!strcmp(argv[i], "--profile-shadows-only")) prof_shadow_only = 1; // cost breakdown: shadows only
     else if (!strcmp(argv[i], "--fixed")) {  // run one policy alone, no controller
@@ -171,6 +179,22 @@ int main(int argc, char **argv) {
   n = got;
   nwin = n / window;
 
+  if (all_fixed) {  // per-window hit rates of each candidate running alone (the "continuous" rates)
+    req->obj_size = 1;
+    for (int c = 0; c < NC; c++) {
+      cache_t *cc = make(c, cap);
+      printf("fixed %s", CNAME[c]);
+      for (int64_t w = 0; w < nwin; w++) {
+        int64_t h = 0;
+        for (int64_t i = w * window; i < (w + 1) * window; i++) { req->obj_id = ids[i]; h += cc->get(cc, req); }
+        printf(" %.10f", (double)h / window);
+      }
+      printf("\n");
+      cc->cache_free(cc);
+    }
+    printf("req %ld\n", (long)n);
+    return 0;
+  }
   double eff = rate < 50.0 / cap ? 50.0 / cap : rate;
   uint64_t mcap = (uint64_t)llround(cap * eff);
   if (mcap < 50) mcap = 50;
@@ -178,7 +202,7 @@ int main(int argc, char **argv) {
   cache_t *live = make(cur, cap);
   cache_t *sh[NC];
   if (!plain)
-    for (int c = 0; c < NC; c++) sh[c] = make(c, mcap);
+    for (int c = 0; c < NC; c++) sh[c] = USE[c] ? make(c, mcap) : NULL;
   double (*rates)[NC] = calloc(nwin, sizeof(double[NC]));
   double *hr = calloc(nwin, sizeof(double));
   int *plan = calloc(nwin, sizeof(int));
@@ -191,9 +215,10 @@ int main(int argc, char **argv) {
   for (int64_t w = 0; w < nwin; w++) {
     if (w > 0 && !plain) {
       int best = 0;
+      while (!USE[best]) best++;
       double sm[NC];
-      for (int c = 0; c < NC; c++) sm[c] = use_hist ? smooth(rates, c, w, ewma, sparam) : rates[w - 1][c];
-      for (int c = 1; c < NC; c++) if (sm[c] > sm[best]) best = c;
+      for (int c = 0; c < NC; c++) sm[c] = !USE[c] ? -1 : use_hist ? smooth(rates, c, w, ewma, sparam) : rates[w - 1][c];
+      for (int c = 1; c < NC; c++) if (USE[c] && sm[c] > sm[best]) best = c;
       double lead = (sm[best] - sm[cur]) * 100;
       if (persist) lead *= rho_est(rates, w);
       if (lead > margin && best != cur) {
@@ -232,7 +257,7 @@ int main(int argc, char **argv) {
     shadows:
       if (sampled(ids[i], eff)) {
         ns++;
-        for (int c = 0; c < NC; c++) shits[c] += sh[c]->get(sh[c], req);
+        for (int c = 0; c < NC; c++) if (USE[c]) shits[c] += sh[c]->get(sh[c], req);
       }
     }
     if (!plain) {  // window counts: current -> previous
@@ -251,7 +276,7 @@ int main(int argc, char **argv) {
   for (int64_t w = 0; w < nwin; w++) printf(" %.10f", hr[w]);
   int64_t sent = 0;
   if (!plain)
-    for (int c = 0; c < NC; c++) sent += sh[c]->get_n_obj(sh[c]);
+    for (int c = 0; c < NC; c++) if (USE[c]) sent += sh[c]->get_n_obj(sh[c]);
   struct rusage ru;
   getrusage(RUSAGE_SELF, &ru);
   printf("\ntime_s %.4f\nreq %ld\nshadow_entries %ld\nmaxrss_kb %ld\n", secs, (long)n, (long)sent, ru.ru_maxrss);

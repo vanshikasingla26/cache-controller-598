@@ -31,7 +31,7 @@ from shiftcache.realdata import read_records  # noqa: E402
 from scripts.policy_selection_headroom import boot, name_of  # noqa: E402
 
 BIN = os.path.join(os.path.dirname(__file__), "..", "native", "controller")
-W, MAXW, MINW = 500000, 24, 6
+W, MAXREQ, MINREQ = 500000, 12000000, 3000000
 SIZES = (0.01, 0.05, 0.1)
 
 
@@ -48,10 +48,16 @@ def main():
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--bin", default=BIN, help="controller binary (native/controller_master for the version check)")
     ap.add_argument("--tag", default="", help="suffix for the output files")
+    ap.add_argument("--rate", type=float, default=0.05, help="shadow sampling rate (sensitivity runs)")
+    ap.add_argument("--window", type=int, default=W, help="window length in requests (sensitivity runs)")
+    ap.add_argument("--cands", default="", help="comma-separated candidate subset (sensitivity runs)")
+    ap.add_argument("--only", default="", help="comma-separated runs to do, e.g. default,ARC,persist_s5")
     ap.add_argument("--no-exact", action="store_true", help="skip persist_x (full-size shadows), the slowest run")
     ap.add_argument("--allow-trained", action="store_true",
                     help="also run traces the settings were tuned on (library-version check only)")
     a = ap.parse_args()
+    global W
+    W = a.window
     fz = json.load(open(os.path.join(a.out, "frozen_rules.json")))
     files = sorted(p for g in a.traces.split() for p in glob.glob(g))
     trained = set(fz["trained_on"])
@@ -64,9 +70,9 @@ def main():
         name = name_of(fn, src).split(":", 1)[1]
         if (f"{src}:{name}" in trained and not a.allow_trained) or all((fn, f) in done for f in SIZES):
             continue
-        rec = read_records(fn, W * MAXW)
-        nwin = min(MAXW, len(rec) // W)
-        if nwin < MINW:
+        rec = read_records(fn, MAXREQ)
+        nwin = min(MAXREQ, len(rec)) // W
+        if len(rec) < MINREQ:
             print(f"  skip {fn}: {len(rec)} requests", flush=True)
             continue
         uniq = len(np.unique(rec["id"][:nwin * W]))
@@ -87,6 +93,10 @@ def main():
                                   "--param", str(fx["persist"]["param"]), "--margin", str(fx["persist"]["margin"])]}
             if a.no_exact:
                 runs.pop("persist_x")
+            for k in ("margin_s5", "persist_s5"):
+                runs[k] = runs[k] + ["--rate", str(a.rate)] + (["--cands", a.cands] if a.cands else [])
+            if a.only:
+                runs = {k: v for k, v in runs.items() if k in a.only.split(",")}
             hp = ["--hashpower", str(max(10, int(np.ceil(np.log2(cap))) + 1))]
             for k, ex in runs.items():
                 plan, hr = native(fn, cap, nwin, ex + hp, a.bin)

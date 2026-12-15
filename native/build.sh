@@ -18,7 +18,8 @@ mkdir -p $B
 (cd $B && cmake -DCMAKE_BUILD_TYPE=Release .. > /dev/null && make -j2 libCacheSim > /dev/null)
 LIB=$(find $B -name 'liblibCacheSim.a' | head -1)
 INC=$B/libCacheSim/include
-gcc -O3 -march=native $DEF -o $OUT controller.c \
+gcc -O3 -march=native $DEF -o $OUT.tmp controller.c \
   -IlibCacheSim-src/libCacheSim/include -I$INC \
   $(pkg-config --cflags glib-2.0) "$LIB" $(pkg-config --libs glib-2.0) -lzstd -lm -lpthread -ldl -lstdc++
+mv -f $OUT.tmp $OUT   # atomic replace: runs in progress keep working
 echo built native/$OUT
