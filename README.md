@@ -185,6 +185,11 @@ for f in 0.01 0.05 0.1; do for r in 0 0.05; do python -u scripts/backoff_rule.py
 python -u scripts/switch_cost_predictor.py --out results/real                         # ~25 min
 python scripts/persistence_rule.py --out results/real   # screen on rates; executed as rule persist in longer_traces.py
 python scripts/longer_tests.py --out results/real
+bash native/build.sh && bash native/build.sh master
+python scripts/freeze_rules.py --out results/real    # already committed; rerunning gives the same file
+python -u scripts/native_bench.py --out results/real   # ~1 h
+python scripts/fetch_new_traces.py --download && python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --tag _new --out results/real
+python -u scripts/confirm_new_traces.py --traces 'data/cp_extra/*.zst' --out results/real
 for w in 250000 125000; do python -u scripts/longer_traces.py --requests 3000000 --window $w --tag _3M_w$((w/1000))k --tmp /tmp/short$w --out results/real; done
 python scripts/phase_analysis.py --out results/real
 python scripts/break_even.py --out results/real && python scripts/fig_break_even.py --out results/real
@@ -772,6 +777,20 @@ for the live cache alone (3M requests; the request array is included in both).
 `scripts/confirm_new_traces.py`).** Before any confirmation run, the settings of the margin, history and persistence
 rules were chosen once on all 21 long traces and committed. The confirmation replays traces that played no part in
 designing or tuning these rules with the native controller and those settings, unchanged.
+
+- *92 never-used traces* (`scripts/fetch_new_traces.py`; the list was picked at random with seed 598 and committed
+  before download: 30 Alibaba, 30 CloudPhysics, 30 Tencent (a provider we never used), 1 MSR, 1 Meta; up to 12M
+  requests each). Persistence rule on 5% shadows: +0.78% [0.36, 1.29] at 1%, +1.62% [0.56, 2.81] at 5%, +1.58%
+  [0.66, 2.58] at 10% of ARC's misses over default S3-FIFO (sign-flip p 0.0003, 0.003, 0.0007), better/worse on
+  28/12, 48/27 and 45/23 traces, 0.7 to 1.6 switches per trace. Positive on each of the three large sources at 5%
+  and 10%. The margin rule on the same traces: +0.81% [0.38, 1.31], +1.11% [-0.39, 2.49], +0.87% [-0.06, 1.90]
+  with 1.7 to 5.4 switches; the persistence rule is not significantly better than it trace by trace (Wilcoxon p
+  0.97, 0.64, 0.054), but its intervals stay above zero at every size and it switches about a third as often.
+- *40 extra CloudPhysics traces* (w60-w99, up to 10M requests; used before only for the 3M learning curve and
+  replication, never for the long-trace rules): +0.36% [0.08, 0.70] at 1% (p 0.03), -0.06% and +0.20% at 5% and 10%
+  (not different from zero). The rule does not lose here, but most of its gain does not carry over to this group.
+- W-TinyLFU alone loses to default S3-FIFO on the new traces (-8.3%, -5.8%, -6.6%): the gains do not come from
+  one policy that is simply better.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
