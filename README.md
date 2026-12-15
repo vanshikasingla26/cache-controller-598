@@ -754,6 +754,25 @@ executed plans on windows 2-6 and 7-24 separately puts the 5% gain in the later 
 +2.54% on windows 7-24 against -0.36% and -0.23% on windows 2-6 (exact). At 10% with shadows, the persistence rule is
 the only one that does not lose in either part (+0.21% and +0.30%), while the margin rule loses -2.57% late.
 
+**Native controller in C (`native/controller.c`, `native/build.sh`, `scripts/native_bench.py`).** The controller as
+it would be deployed, on libCacheSim v0.3.5 (the version behind the Python bindings used everywhere else): the live
+cache, 17 shadows on the 5% hash sample, the margin, history or persistence rule at window ends, and carry switching,
+all in one pass with the requests held in memory. It reproduces the Python results: on the 38 traces x 3 sizes with
+the margin rule, 104/114 plans equal the Python online controller's and 97/98 deterministic plans give the same
+per-window hit rates; the rest involve CACHEUS, LHD or LeCaR, whose shadows are random. On the 12M-request traces
+with the persistence rule all 44 deterministic plans that match give identical hit rates. Cost: the controller adds
+a median of 395, 499 and 529 ns per request at 1/5/10% caches (12M traces: 378 to 469 ns) on top of 130 to 360 ns
+for the live cache alone in the simulator. Of that, about 100 ns is the per-block bookkeeping that carry needs and
+about 425 ns the 17 shadows; a smaller candidate set would cut the second part roughly in proportion. Against a
+100 us SSD read this is under 0.5% of one miss. Memory: libCacheSim's default hash tables (2^24 buckets per cache)
+take 3.7 to 3.9 GB for 18 caches; with tables sized to each cache the controller needs 255 to 370 MB against 96 MB
+for the live cache alone (3M requests; the request array is included in both).
+
+**Frozen settings and confirmation (`scripts/freeze_rules.py`, `results/real/frozen_rules.json`,
+`scripts/confirm_new_traces.py`).** Before any confirmation run, the settings of the margin, history and persistence
+rules were chosen once on all 21 long traces and committed. The confirmation replays traces that played no part in
+designing or tuning these rules with the native controller and those settings, unchanged.
+
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
    the fixed one: precision 1.00, recall 0.97, mean delay 1,667 vs 1,757 accesses, and it is on for
