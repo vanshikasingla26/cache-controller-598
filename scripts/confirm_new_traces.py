@@ -8,6 +8,9 @@ settings, unchanged:
   margin_s5   margin rule on 5% shadows                     (frozen margin)
   persist_s5  persistence-weighted history rule, 5% shadows (frozen smoother and margin)
   persist_x   the same rule on full-size shadows (exact rates)
+  model_s5    break-even rule (switch when the smoothed lead > cost * (1 - rho) / rho), 5% shadows: no tuned margin,
+              the frozen switching cost and the persistence rule's smoother. Added after the first confirmation runs,
+              so on those traces it is not a confirmation in the same sense.
 Gains are the relative miss-ratio reduction over default S3-FIFO in % of ARC's misses, windows 2..n, as elsewhere.
 A trace is replayed for up to 12M requests (24 windows of 500k); traces with fewer than 3M requests are skipped.
 Cache sizes are 1/5/10% of the unique blocks in the replayed part.
@@ -43,6 +46,7 @@ def native(trace, cap, nwin, extra, binary=BIN):
 
 
 def main():
+    global W
     ap = argparse.ArgumentParser()
     ap.add_argument("--traces", required=True, help="glob(s) of oracleGeneral .zst files, space-separated")
     ap.add_argument("--out", default="results/real")
@@ -56,7 +60,6 @@ def main():
     ap.add_argument("--allow-trained", action="store_true",
                     help="also run traces the settings were tuned on (library-version check only)")
     a = ap.parse_args()
-    global W
     W = a.window
     fz = json.load(open(os.path.join(a.out, "frozen_rules.json")))
     files = sorted(p for g in a.traces.split() for p in glob.glob(g))
@@ -91,9 +94,12 @@ def main():
                                    "--margin", str(fz["rules"][key]["persist"]["margin"])],
                     "persist_x": ["--rule", "persist", "--rate", "1", "--smoother", fx["persist"]["smoother"],
                                   "--param", str(fx["persist"]["param"]), "--margin", str(fx["persist"]["margin"])]}
+            mp = fz["rules"][key]["persist"]
+            runs["model_s5"] = ["--rule", "model", "--cost", str(fz["rules"][key]["switch_cost_points"]),
+                                "--smoother", mp["smoother"], "--param", str(mp["param"])]
             if a.no_exact:
                 runs.pop("persist_x")
-            for k in ("margin_s5", "persist_s5"):
+            for k in ("margin_s5", "persist_s5", "model_s5"):
                 runs[k] = runs[k] + ["--rate", str(a.rate)] + (["--cands", a.cands] if a.cands else [])
             if a.only:
                 runs = {k: v for k, v in runs.items() if k in a.only.split(",")}
@@ -116,7 +122,7 @@ def main():
     for f in SIZES:
         g = df[np.isclose(df["size"], f)]
         L.append(f"  cache {f:.0%} ({len(g)} traces)")
-        for k in [k for k in ("WTinyLFU", "margin_s5", "persist_s5", "persist_x") if f"{k}_w1" in g.columns]:
+        for k in [k for k in ("WTinyLFU", "margin_s5", "persist_s5", "model_s5", "persist_x") if f"{k}_w1" in g.columns]:
             v, pts = [], []
             for _, r in g.iterrows():
                 ws = range(1, int(r.nwin))
@@ -136,7 +142,7 @@ def main():
                                  - np.mean([1 - r[f"{k}_w{w + 1}"] for w in range(1, int(r.nwin))]))
                                 / np.mean([1 - r[f"ARC_w{w + 1}"] for w in range(1, int(r.nwin))]) * 100
                                 for _, r in g.iterrows()])
-        if len(gain) == 2:
+        if "persist_s5" in gain and "margin_s5" in gain:
             rng = np.random.default_rng(0)
             v = gain["persist_s5"]
             flips = rng.choice([-1, 1], size=(20000, len(v)))

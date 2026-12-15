@@ -5,7 +5,8 @@
 //   - a request whose block ID falls in the hash sample (same hash as scripts/hybrid_selector.py) also goes to one
 //     miniature shadow cache per candidate policy (17 candidates, capacity scaled by the sampling rate, floor 50);
 //   - at the end of each window the controller reads the shadows' hit rates for that window and decides with the
-//     margin rule, the history rule (EWMA / mean of the last h windows) or the persistence-weighted history rule;
+//     margin rule, the history rule (EWMA / mean of the last h windows), the persistence-weighted history rule, or
+//     the break-even rule (--rule model: switch when smoothed lead > cost * (1 - rho) / rho, no tuned margin);
 //   - on a switch it builds the new policy and carries the resident blocks over, oldest first, giving one extra
 //     access to blocks seen at least twice in the window just finished (as run_plan in scripts/s3fifo_tuning.py).
 // With --plain it runs only the live default cache, for the time baseline; --fixed NAME runs one policy alone.
@@ -131,7 +132,7 @@ int main(int argc, char **argv) {
   const char *trace = NULL, *rule = "persist", *smoother = "ewma";
   uint64_t cap = 0;
   int64_t window = 500000, nwin = 24;
-  double margin = 0.5, sparam = 0.3, rate = 0.05;
+  double margin = 0.5, sparam = 0.3, rate = 0.05, cost = 0.6;
   int plain = 0, all_fixed = 0, fixed = -1, prof_meta_only = 0, prof_shadow_only = 0;
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--trace")) trace = argv[++i];
@@ -140,6 +141,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--nwin")) nwin = atoll(argv[++i]);
     else if (!strcmp(argv[i], "--rule")) rule = argv[++i];
     else if (!strcmp(argv[i], "--margin")) margin = atof(argv[++i]);
+    else if (!strcmp(argv[i], "--cost")) cost = atof(argv[++i]);  // switching cost in hit-rate points (rule model)
     else if (!strcmp(argv[i], "--smoother")) smoother = argv[++i];
     else if (!strcmp(argv[i], "--param")) sparam = atof(argv[++i]);
     else if (!strcmp(argv[i], "--rate")) rate = atof(argv[++i]);
@@ -163,7 +165,7 @@ int main(int argc, char **argv) {
   }
   if (!trace || !cap) { fprintf(stderr, "usage: --trace F --cap N [...]\n"); return 1; }
   int ewma = !strcmp(smoother, "ewma");
-  int persist = !strcmp(rule, "persist"), use_hist = strcmp(rule, "margin") != 0;
+  int persist = !strcmp(rule, "persist"), model = !strcmp(rule, "model"), use_hist = strcmp(rule, "margin") != 0;
 
   reader_init_param_t rp = default_reader_init_params();
   rp.ignore_obj_size = true;
@@ -221,6 +223,11 @@ int main(int argc, char **argv) {
       for (int c = 1; c < NC; c++) if (USE[c] && sm[c] > sm[best]) best = c;
       double lead = (sm[best] - sm[cur]) * 100;
       if (persist) lead *= rho_est(rates, w);
+      if (model) {  // break-even rule: leads that decay geometrically with ratio rho are worth lead*rho/(1-rho);
+                    // switch when that exceeds the cost. Before 3 windows rho is taken as 0.5. No tuned margin.
+        double rho = w < 3 ? 0.5 : rho_est(rates, w);
+        margin = rho >= 0.999 ? 0 : (rho <= 0.001 ? 1e9 : cost * (1 - rho) / rho);
+      }
       if (lead > margin && best != cur) {
         cache_t *nw = make(best, cap);
         res_t *res = malloc(sizeof(res_t) * (size_t)meta.n);
