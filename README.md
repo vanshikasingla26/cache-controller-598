@@ -190,6 +190,8 @@ python scripts/freeze_rules.py --out results/real    # already committed; rerunn
 python -u scripts/native_bench.py --out results/real   # ~1 h
 python scripts/fetch_new_traces.py --download && python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --tag _new --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/cp_extra/*.zst' --out results/real
+python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --bin native/controller_master --tag _new_libmaster --out results/real
+python -u scripts/confirm_new_traces.py --traces 'data/ali/*.zst data/cp/*.zst data/msr/*.zst data/meta/*.zst' --bin native/controller_master --tag _libmaster --allow-trained --out results/real
 for w in 250000 125000; do python -u scripts/longer_traces.py --requests 3000000 --window $w --tag _3M_w$((w/1000))k --tmp /tmp/short$w --out results/real; done
 python scripts/phase_analysis.py --out results/real
 python scripts/break_even.py --out results/real && python scripts/fig_break_even.py --out results/real
@@ -789,6 +791,16 @@ designing or tuning these rules with the native controller and those settings, u
 - *40 extra CloudPhysics traces* (w60-w99, up to 10M requests; used before only for the 3M learning curve and
   replication, never for the long-trace rules): +0.36% [0.08, 0.70] at 1% (p 0.03), -0.06% and +0.20% at 5% and 10%
   (not different from zero). The rule does not lose here, but most of its gain does not carry over to this group.
+- *Library version.* libCacheSim v0.3.5, behind every other result here, has W-TinyLFU and S3-FIFO bugs fixed later
+  (W-TinyLFU sketch counting, an SLRU rounding leak, S3-FIFO frequency width). `native/build.sh master` builds the
+  controller on commit 7f5efb5 with those fixes. On the 92 new traces the persistence rule gives +0.81% [0.39,
+  1.32], +1.80% [0.85, 2.84] (better than the margin rule, Wilcoxon p 0.016) and +0.94% [-0.02, 1.96] (p 0.064)
+  at 1/5/10%: the 1% and 5% results hold, the 10% one weakens to borderline. On 35 of our own traces (all of
+  ali, cp and meta, 6 of the msr ones; up to 12M requests, the run was stopped before the last MSR traces), the
+  fixed library gives +0.84% [0.23, 1.58] at 1%, +0.44% [-0.18, 1.22] at 5% and -0.54% [-1.52, 0.27] at 10%; the
+  margin rule loses -1.51% at 10% there. So with the fixed library our own traces support the 1% claim only, and the
+  persistence rule's main value at 5% and 10% is that it loses much less than the margin rule
+  (`results/real/confirm_new_traces_new_libmaster.txt`, `results/real/confirm_new_traces_libmaster.txt`).
 - W-TinyLFU alone loses to default S3-FIFO on the new traces (-8.3%, -5.8%, -6.6%): the gains do not come from
   one policy that is simply better.
 
