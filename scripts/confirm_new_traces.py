@@ -43,15 +43,16 @@ def native(trace, cap, nwin, extra, binary=BIN):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--traces", required=True, help="glob of oracleGeneral .zst files")
+    ap.add_argument("--traces", required=True, help="glob(s) of oracleGeneral .zst files, space-separated")
     ap.add_argument("--out", default="results/real")
     ap.add_argument("--bin", default=BIN, help="controller binary (native/controller_master for the version check)")
     ap.add_argument("--tag", default="", help="suffix for the output files")
+    ap.add_argument("--no-exact", action="store_true", help="skip persist_x (full-size shadows), the slowest run")
     ap.add_argument("--allow-trained", action="store_true",
                     help="also run traces the settings were tuned on (library-version check only)")
     a = ap.parse_args()
     fz = json.load(open(os.path.join(a.out, "frozen_rules.json")))
-    files = sorted(glob.glob(a.traces))
+    files = sorted(p for g in a.traces.split() for p in glob.glob(g))
     trained = set(fz["trained_on"])
     rawp = os.path.join(a.out, f"confirm_new_traces_raw{a.tag}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
@@ -83,6 +84,8 @@ def main():
                                    "--margin", str(fz["rules"][key]["persist"]["margin"])],
                     "persist_x": ["--rule", "persist", "--rate", "1", "--smoother", fx["persist"]["smoother"],
                                   "--param", str(fx["persist"]["param"]), "--margin", str(fx["persist"]["margin"])]}
+            if a.no_exact:
+                runs.pop("persist_x")
             hp = ["--hashpower", str(max(10, int(np.ceil(np.log2(cap))) + 1))]
             for k, ex in runs.items():
                 plan, hr = native(fn, cap, nwin, ex + hp, a.bin)
@@ -102,7 +105,7 @@ def main():
     for f in SIZES:
         g = df[np.isclose(df["size"], f)]
         L.append(f"  cache {f:.0%} ({len(g)} traces)")
-        for k in ("WTinyLFU", "margin_s5", "persist_s5", "persist_x"):
+        for k in [k for k in ("WTinyLFU", "margin_s5", "persist_s5", "persist_x") if f"{k}_w1" in g.columns]:
             v, pts = [], []
             for _, r in g.iterrows():
                 ws = range(1, int(r.nwin))
