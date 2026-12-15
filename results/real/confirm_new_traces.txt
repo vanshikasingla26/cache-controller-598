@@ -1,0 +1,19 @@
+CONFIRMATION ON NEW TRACES with the frozen settings (native controller controller): 40 traces from ['cp_extra'], up to 12M requests. Gain over default S3-FIFO in % of ARC's misses, windows 2..n: mean [95% CI] | median | better/worse | switches; and hit-rate points.
+  cache 1% (40 traces)
+    WTinyLFU   -0.92% [-1.75, -0.00] | median -0.79 | 13/27 | switches 0.0 | -0.41 pts
+    margin_s5  +0.36% [-0.03, +0.86] | median +0.00 | 10/9 | switches 1.3 | +0.31 pts
+    persist_s5 +0.36% [+0.08, +0.70] | median +0.00 | 10/3 | switches 0.5 | +0.27 pts
+    persist_x  +0.34% [-0.22, +1.01] | median -0.12 | 16/22 | switches 3.5 | +0.30 pts
+      persist_s5 on cp_extra: +0.36% over 40 traces
+  cache 5% (40 traces)
+    WTinyLFU   -1.23% [-2.53, -0.03] | median -0.50 | 13/27 | switches 0.0 | -0.73 pts
+    margin_s5  -0.43% [-1.29, +0.40] | median -0.32 | 14/22 | switches 3.5 | -0.25 pts
+    persist_s5 -0.06% [-1.18, +0.91] | median +0.00 | 15/14 | switches 1.1 | -0.01 pts
+    persist_x  -0.03% [-0.91, +0.84] | median +0.00 | 13/15 | switches 1.1 | +0.01 pts
+      persist_s5 on cp_extra: -0.06% over 40 traces
+  cache 10% (40 traces)
+    WTinyLFU   -2.37% [-5.84, +0.22] | median -0.14 | 18/22 | switches 0.0 | -1.04 pts
+    margin_s5  +0.21% [-0.88, +1.48] | median +0.00 | 16/19 | switches 2.9 | +0.02 pts
+    persist_s5 +0.20% [-1.28, +2.15] | median +0.00 | 14/17 | switches 1.3 | +0.19 pts
+    persist_x  +1.04% [-0.32, +2.90] | median +0.00 | 18/14 | switches 1.6 | +0.43 pts
+      persist_s5 on cp_extra: +0.20% over 40 traces
