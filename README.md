@@ -190,7 +190,10 @@ python scripts/freeze_rules.py --out results/real    # already committed; rerunn
 python -u scripts/native_bench.py --out results/real   # ~1 h
 python scripts/fetch_new_traces.py --download && python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --tag _new --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/cp_extra/*.zst' --out results/real
-python -u scripts/native_rates.py --lib master --out results/real   # ~8 h
+python scripts/fetch_beyond_block.py --download
+python -u scripts/native_rates.py --lib master --out results/real   # ~10 h
+python -u scripts/confirm_new_traces.py --traces 'data/beyond/*/*.zst' --only default,ARC,margin_s5,persist_s5,model_s5 --bin native/controller_master --tag _beyond_libmaster --out results/real
+python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,margin_s5,history_s5,persist_s5 --bin native/controller_master --tag _ablation_libmaster --out results/real
 python scripts/native_analysis.py --out results/real && python scripts/baselines.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
 for o in '--rate 0.01 --tag _sens_rate0.01' '--rate 0.1 --tag _sens_rate0.1' '--cands ARC,LRU,LFU,WTinyLFU,Sieve --tag _sens_cands6' '--window 250000 --tag _sens_w250k' '--window 1000000 --tag _sens_w1m'; do python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,persist_s5,model_s5 --bin native/controller_master --out results/real $o; done
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --bin native/controller_master --tag _new_libmaster --out results/real
@@ -848,6 +851,23 @@ picks default S3-FIFO itself at every cache size, so "tune once" gives nothing. 
 set lose to it on the new traces: ARC -1.0%, -2.2%, -1.7%; LeCaR -5.1%, -6.1%, -5.0%; CACHEUS -4.3%, -5.5%, -5.6% at
 1/5/10%. The best single policy per trace in hindsight (not reachable) is +1.40%, +3.32%, +3.73%; the persistence rule
 gets +0.81%, +1.80%, +0.94%, i.e. about 58%, 54% and 25% of that, without knowing the trace in advance.
+
+**Ablation: what the persistence rule's gain comes from (fixed library, 92 new traces, frozen settings).** Margin rule
++0.84%, +0.53%, +0.71% at 1/5/10%; history rule alone (smoothed rates, no persistence weighting) +0.84%, +1.79%,
++0.96%; persistence rule +0.81%, +1.80%, +0.94%. The gain over the margin rule comes from deciding on smoothed rates
+(fewer switches on one-window leads: 5.4 to 1.9 switches per trace at 5%). Weighting the lead by persistence adds
+nothing measurable on top; it only cuts switches a little further (1.9 to 1.5). So persistence is the right way to
+explain when switching pays, but in these data the decision rule does not need it beyond smoothing.
+
+**Beyond block caches (`scripts/fetch_beyond_block.py`).** 26 key-value, CDN and photo traces (18 Twitter clusters,
+3 Meta CDN, 2 Meta KV, 2 Wikipedia CDN, 1 Tencent photo; picked before replay, object sizes ignored, the larger files
+cut to a 400 MB prefix). With every policy alone (25 traces; the C reader of the fixed library skips zero-size
+records of some key-value traces), the picture is the reverse of block storage: leads last (persistence 0.99, 0.86,
+0.84 at 1/5/10%) but switching has almost nothing to add (switching-only headroom +0.03, +0.04, +0.06 points). The best
+policy for such a trace is stable, which is a case for tuning once, not for switching. The rules with frozen settings
+rarely switch there (0.2 to 0.9 switches per trace) and gain +1.66%, +0.85%, +0.54% (persistence rule; only the last
+interval excludes zero), mostly from Twitter. Block storage is where switching has something to offer, and also where
+its signal is least reliable.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
