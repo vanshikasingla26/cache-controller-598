@@ -66,8 +66,12 @@ def main():
                 continue
             cap = max(1, int(uniq * f))
             hp = str(max(10, int(np.ceil(np.log2(cap))) + 1))
-            res = subprocess.run([binary, "--trace", p, "--cap", str(cap), "--window", str(W), "--nwin", str(nwin),
-                                  "--hashpower", hp, "--all-fixed"], capture_output=True, text=True, check=True).stdout
+            pr = subprocess.run([binary, "--trace", p, "--cap", str(cap), "--window", str(W), "--nwin", str(nwin),
+                                 "--hashpower", hp, "--all-fixed"], capture_output=True, text=True)
+            if pr.returncode != 0:   # a few policies abort on tiny caches (tens of blocks): skip that size
+                print(f"  skip {name} {f:.0%}: capacity {cap}, exit {pr.returncode}", flush=True)
+                continue
+            res = pr.stdout
             for line in res.splitlines():
                 if line.startswith("fixed "):
                     parts = line.split()

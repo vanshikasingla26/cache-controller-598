@@ -1,0 +1,19 @@
+HEADROOM AND LEAD PERSISTENCE ON ALL TRACES (native controller, each candidate alone, windows of 500k, up to 12M requests). Hit-rate points over default S3-FIFO, mean over traces [95% CI]; persistence = slope of next-window lead on last-window lead of the leader (1 = leads last in full).
+
+libCacheSim v035
+  study    cache 1% (2 traces): static +1.24 [+0.09, +2.38] | ceiling +1.40 | switching-only +0.16 [+0.00, +0.32] | persistence +1.05 (43 boundaries; leads >= 2 pts keep 0.93 of their size)
+  study    cache 5% (1 traces): static +0.09 [+0.09, +0.09] | ceiling +0.21 | switching-only +0.11 [+0.11, +0.11] | persistence +0.40 (23 boundaries; leads >= 2 pts keep nan of their size)
+  study    cache 10% (1 traces): static +0.24 [+0.24, +0.24] | ceiling +0.42 | switching-only +0.18 [+0.18, +0.18] | persistence +0.40 (23 boundaries; leads >= 2 pts keep 0.31 of their size)
+  all      cache 1% (2 traces): static +1.24 [+0.09, +2.38] | ceiling +1.40 | switching-only +0.16 [+0.00, +0.32] | persistence +1.05 (43 boundaries; leads >= 2 pts keep 0.93 of their size)
+  all      cache 5% (1 traces): static +0.09 [+0.09, +0.09] | ceiling +0.21 | switching-only +0.11 [+0.11, +0.11] | persistence +0.40 (23 boundaries; leads >= 2 pts keep nan of their size)
+  all      cache 10% (1 traces): static +0.24 [+0.24, +0.24] | ceiling +0.42 | switching-only +0.18 [+0.18, +0.18] | persistence +0.40 (23 boundaries; leads >= 2 pts keep 0.31 of their size)
+
+libCacheSim master
+  study    cache 1% (1 traces): static +0.15 [+0.15, +0.15] | ceiling +0.47 | switching-only +0.33 [+0.33, +0.33] | persistence +1.03 (23 boundaries; leads >= 2 pts keep nan of their size)
+  study    cache 5% (1 traces): static +0.06 [+0.06, +0.06] | ceiling +0.20 | switching-only +0.14 [+0.14, +0.14] | persistence +0.36 (23 boundaries; leads >= 2 pts keep nan of their size)
+  study    cache 10% (1 traces): static +0.22 [+0.22, +0.22] | ceiling +0.42 | switching-only +0.20 [+0.20, +0.20] | persistence +0.40 (23 boundaries; leads >= 2 pts keep 0.31 of their size)
+  all      cache 1% (1 traces): static +0.15 [+0.15, +0.15] | ceiling +0.47 | switching-only +0.33 [+0.33, +0.33] | persistence +1.03 (23 boundaries; leads >= 2 pts keep nan of their size)
+  all      cache 5% (1 traces): static +0.06 [+0.06, +0.06] | ceiling +0.20 | switching-only +0.14 [+0.14, +0.14] | persistence +0.36 (23 boundaries; leads >= 2 pts keep nan of their size)
+  all      cache 10% (1 traces): static +0.22 [+0.22, +0.22] | ceiling +0.42 | switching-only +0.20 [+0.20, +0.20] | persistence +0.40 (23 boundaries; leads >= 2 pts keep 0.31 of their size)
+
+Per-trace persistence vs the persistence rule's gain on the same trace (Spearman rho, p):
