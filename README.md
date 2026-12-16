@@ -828,8 +828,8 @@ is rho^k of the lead). On all traces the decay is slower than that after the fir
 0.20 of the lead remain after 1 to 4 windows (geometric would give 0.41, 0.17, 0.07, 0.03); at 10%, 0.30, 0.14, 0.14,
 0.15. Leads look like a lasting part plus noise that is gone after one window, so the one-window slope estimates the
 share of a lead that is real. Under that reading a switch with lead L pays rho * L * H - C over a horizon of H
-windows, which is the persistence rule (switch if rho * L > C / H, the margin playing the part of C / H); the
-break-even rule undervalues lasting leads, which may be why it switches more yet gains about the same.
+windows, which is the persistence rule (switch if rho * L > C / H, the margin playing the part of C / H). The
+break-even rule rests on the geometric assumption, which these numbers do not support, yet gains about the same.
 
 **Sensitivity on the 92 new traces (fixed library, frozen settings).** Shadow sampling 1%: +0.68% [0.27, 1.16],
 +0.40% [-1.61, 1.79], +0.52% [-0.38, 1.49]. 5% (main): +0.81%, +1.80%, +0.94%. 10%: +0.88% [0.44, 1.43], +1.72%
