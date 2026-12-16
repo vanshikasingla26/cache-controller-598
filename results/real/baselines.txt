@@ -1,0 +1,25 @@
+BASELINES ON THE 92 NEW TRACES (fixed library). Gain over default S3-FIFO in % of ARC's misses, mean [95% CI]
+  cache 1% (91 traces; tuned-once picked S3FIFO(s=0.1,t=2), +0.00% on the study traces)
+    ARC                                  -1.02% [-1.66, -0.35] | better/worse 30/61
+    LeCaR                                -5.12% [-6.93, -3.59] | better/worse 8/83
+    Cacheus                              -4.32% [-5.42, -3.23] | better/worse 15/76
+    tuned-once (S3FIFO(s=0.1,t=2))       +0.00% [+0.00, +0.00] | better/worse 0/0
+    best static (oracle)                 +1.40% [+0.92, +1.95] | better/worse 77/0
+    margin_s5                            +0.84% [+0.40, +1.38] | better/worse 35/16
+    persist_s5                           +0.81% [+0.39, +1.32] | better/worse 29/11
+  cache 5% (92 traces; tuned-once picked S3FIFO(s=0.1,t=2), +0.00% on the study traces)
+    ARC                                  -2.21% [-4.31, -0.62] | better/worse 32/60
+    LeCaR                                -6.14% [-8.63, -3.93] | better/worse 26/66
+    Cacheus                              -5.52% [-7.98, -3.48] | better/worse 24/68
+    tuned-once (S3FIFO(s=0.1,t=2))       +0.00% [+0.00, +0.00] | better/worse 0/0
+    best static (oracle)                 +3.32% [+2.45, +4.27] | better/worse 80/0
+    margin_s5                            +0.53% [-1.15, +1.98] | better/worse 47/39
+    persist_s5                           +1.80% [+0.85, +2.84] | better/worse 48/26
+  cache 10% (92 traces; tuned-once picked S3FIFO(s=0.1,t=2), +0.00% on the study traces)
+    ARC                                  -1.67% [-3.14, -0.21] | better/worse 38/54
+    LeCaR                                -4.95% [-6.89, -3.03] | better/worse 25/67
+    Cacheus                              -5.56% [-7.51, -3.60] | better/worse 23/69
+    tuned-once (S3FIFO(s=0.1,t=2))       +0.00% [+0.00, +0.00] | better/worse 0/0
+    best static (oracle)                 +3.73% [+2.76, +4.83] | better/worse 83/0
+    margin_s5                            +0.71% [-0.24, +1.73] | better/worse 39/37
+    persist_s5                           +0.94% [-0.02, +1.96] | better/worse 43/26

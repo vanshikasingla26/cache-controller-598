@@ -191,7 +191,7 @@ python -u scripts/native_bench.py --out results/real   # ~1 h
 python scripts/fetch_new_traces.py --download && python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --tag _new --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/cp_extra/*.zst' --out results/real
 python -u scripts/native_rates.py --lib master --out results/real   # ~8 h
-python scripts/native_analysis.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
+python scripts/native_analysis.py --out results/real && python scripts/baselines.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
 for o in '--rate 0.01 --tag _sens_rate0.01' '--rate 0.1 --tag _sens_rate0.1' '--cands ARC,LRU,LFU,WTinyLFU,Sieve --tag _sens_cands6' '--window 250000 --tag _sens_w250k' '--window 1000000 --tag _sens_w1m'; do python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,persist_s5,model_s5 --bin native/controller_master --out results/real $o; done
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --bin native/controller_master --tag _new_libmaster --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/ali/*.zst data/cp/*.zst data/msr/*.zst data/meta/*.zst' --bin native/controller_master --tag _libmaster --allow-trained --out results/real
@@ -842,6 +842,12 @@ traces at 5%, `scripts/native_cands_cost.py`; another job was running on the sec
 Window length (settings still the ones frozen for 500k windows): 250k windows +0.64% [0.08, 1.24], +1.66% [0.74,
 2.71], +1.09% [0.23, 2.07]; 1M windows +0.80% [0.38, 1.33], +1.54% [0.68, 2.49], +1.27% [0.33, 2.31]. The break-even
 rule with 1M windows: +0.92%, +1.77%, +1.32%, all intervals above zero.
+
+**Baselines on the new traces (`scripts/baselines.py`, fixed library).** Tuning one policy on our 38 study traces
+picks default S3-FIFO itself at every cache size, so "tune once" gives nothing. The adaptive policies in the candidate
+set lose to it on the new traces: ARC -1.0%, -2.2%, -1.7%; LeCaR -5.1%, -6.1%, -5.0%; CACHEUS -4.3%, -5.5%, -5.6% at
+1/5/10%. The best single policy per trace in hindsight (not reachable) is +1.40%, +3.32%, +3.73%; the persistence rule
+gets +0.81%, +1.80%, +0.94%, i.e. about 58%, 54% and 25% of that, without knowing the trace in advance.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
