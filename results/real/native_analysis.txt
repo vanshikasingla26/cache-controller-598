@@ -16,9 +16,9 @@ libCacheSim master
   block    cache 1% (173 traces): static +0.81 [+0.59, +1.06] | ceiling +1.04 | switching-only +0.23 [+0.18, +0.29] | persistence +0.74 (2437 boundaries; leads >= 2 pts keep 0.79 of their size)
   block    cache 5% (174 traces): static +0.99 [+0.77, +1.23] | ceiling +1.51 | switching-only +0.53 [+0.42, +0.64] | persistence +0.41 (2614 boundaries; leads >= 2 pts keep 0.42 of their size)
   block    cache 10% (174 traces): static +1.10 [+0.81, +1.46] | ceiling +1.85 | switching-only +0.75 [+0.58, +0.93] | persistence +0.30 (2693 boundaries; leads >= 2 pts keep 0.30 of their size)
-  beyond   cache 1% (25 traces): static +0.99 [+0.09, +2.73] | ceiling +1.03 | switching-only +0.03 [+0.01, +0.06] | persistence +0.99 (469 boundaries; leads >= 2 pts keep 0.96 of their size)
-  beyond   cache 5% (25 traces): static +0.40 [+0.18, +0.68] | ceiling +0.43 | switching-only +0.04 [+0.01, +0.07] | persistence +0.86 (456 boundaries; leads >= 2 pts keep 0.89 of their size)
-  beyond   cache 10% (25 traces): static +0.35 [+0.18, +0.55] | ceiling +0.41 | switching-only +0.06 [+0.03, +0.09] | persistence +0.84 (472 boundaries; leads >= 2 pts keep 0.84 of their size)
+  beyond   cache 1% (26 traces): static +0.96 [+0.09, +2.62] | ceiling +0.99 | switching-only +0.04 [+0.01, +0.06] | persistence +0.99 (484 boundaries; leads >= 2 pts keep 0.96 of their size)
+  beyond   cache 5% (26 traces): static +0.38 [+0.17, +0.65] | ceiling +0.42 | switching-only +0.04 [+0.02, +0.07] | persistence +0.86 (469 boundaries; leads >= 2 pts keep 0.89 of their size)
+  beyond   cache 10% (26 traces): static +0.34 [+0.17, +0.54] | ceiling +0.40 | switching-only +0.06 [+0.03, +0.10] | persistence +0.84 (493 boundaries; leads >= 2 pts keep 0.84 of their size)
 
 Per-trace persistence vs the persistence rule's gain on the same trace (Spearman rho, p):
   master confirm_new_libmaster cache 1% (85 traces): gain vs persistence rho +0.46 (p 1.2e-05); gain vs switching-only headroom rho -0.01 (p 0.91)

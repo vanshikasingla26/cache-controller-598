@@ -861,9 +861,9 @@ explain when switching pays, but in these data the decision rule does not need i
 
 **Beyond block caches (`scripts/fetch_beyond_block.py`).** 26 key-value, CDN and photo traces (18 Twitter clusters,
 3 Meta CDN, 2 Meta KV, 2 Wikipedia CDN, 1 Tencent photo; picked before replay, object sizes ignored, the larger files
-cut to a 400 MB prefix). With every policy alone (25 traces; the C reader of the fixed library skips zero-size
-records of some key-value traces), the picture is the reverse of block storage: leads last (persistence 0.99, 0.86,
-0.84 at 1/5/10%) but switching has almost nothing to add (switching-only headroom +0.03, +0.04, +0.06 points). The best
+cut to a 400 MB prefix). With every policy alone (all 26; the C reader of the fixed library skips zero-size records
+of some key-value traces), the picture is the reverse of block storage: leads last (persistence 0.99, 0.86,
+0.84 at 1/5/10%) but switching has almost nothing to add (switching-only headroom +0.04, +0.04, +0.06 points). The best
 policy for such a trace is stable, which is a case for tuning once, not for switching. The rules with frozen settings
 rarely switch there (0.2 to 0.9 switches per trace) and gain +1.66%, +0.85%, +0.54% (persistence rule; only the last
 interval excludes zero), mostly from Twitter. Block storage is where switching has something to offer, and also where
