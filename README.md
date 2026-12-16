@@ -190,6 +190,9 @@ python scripts/freeze_rules.py --out results/real    # already committed; rerunn
 python -u scripts/native_bench.py --out results/real   # ~1 h
 python scripts/fetch_new_traces.py --download && python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --tag _new --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/cp_extra/*.zst' --out results/real
+python -u scripts/native_rates.py --lib master --out results/real   # ~8 h
+python scripts/native_analysis.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
+for o in '--rate 0.01 --tag _sens_rate0.01' '--rate 0.1 --tag _sens_rate0.1' '--cands ARC,LRU,LFU,WTinyLFU,Sieve --tag _sens_cands6' '--window 250000 --tag _sens_w250k' '--window 1000000 --tag _sens_w1m'; do python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,persist_s5,model_s5 --bin native/controller_master --out results/real $o; done
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --bin native/controller_master --tag _new_libmaster --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/ali/*.zst data/cp/*.zst data/msr/*.zst data/meta/*.zst' --bin native/controller_master --tag _libmaster --allow-trained --out results/real
 for w in 250000 125000; do python -u scripts/longer_traces.py --requests 3000000 --window $w --tag _3M_w$((w/1000))k --tmp /tmp/short$w --out results/real; done
@@ -803,6 +806,27 @@ designing or tuning these rules with the native controller and those settings, u
   (`results/real/confirm_new_traces_new_libmaster.txt`, `results/real/confirm_new_traces_libmaster.txt`).
 - W-TinyLFU alone loses to default S3-FIFO on the new traces (-8.3%, -5.8%, -6.6%): the gains do not come from
   one policy that is simply better.
+
+**Headroom versus persistence on 174 traces (`scripts/native_rates.py`, `scripts/native_analysis.py`,
+`scripts/fig_headroom_persistence.py`).** Every candidate run alone, with the fixed library, on all traces we have
+(38 study, 4 extra MSR, 40 extra CloudPhysics, 92 new; up to 12M requests; one Tencent trace skipped at 1% because
+its 26-block cache crashes a policy). Switching-only headroom (best policy in every window minus the best single
+policy, both in hindsight) grows with cache size: +0.23, +0.53, +0.75 points at 1/5/10%. Lead persistence falls:
+0.74, 0.41, 0.30. Switching has the most to offer exactly where its signal is least reliable. Per trace, persistence
+predicts the persistence rule's gain on the new traces (Spearman rho +0.46, +0.55, +0.56, p < 2e-5) while the
+headroom does not (rho -0.01, -0.26, -0.40). Figure: `results/real/figures/fig13_headroom_persistence.png` (right
+panel: persistence clipped to [-1, 1.5]).
+
+**Break-even rule without a tuned margin (rule `model` in `native/controller.c`).** If a lead L decays by a factor
+rho per window, switching is worth L*rho/(1-rho) against a cost C, so the controller switches when the smoothed lead
+exceeds C(1-rho)/rho, with rho measured online and C the switching cost measured on the study traces. Added after the
+first confirmation runs. On the 92 new traces (fixed library): +0.95% [0.51, 1.47], +1.82% [0.83, 2.88], +0.87%
+[-0.12, 1.93] at 1/5/10%, the same as the tuned persistence rule (+0.81%, +1.80%, +0.94%), with no margin to tune.
+
+**Sensitivity on the 92 new traces (fixed library, frozen settings).** Shadow sampling 1%: +0.68% [0.27, 1.16],
++0.40% [-1.61, 1.79], +0.52% [-0.38, 1.49]. 5% (main): +0.81%, +1.80%, +0.94%. 10%: +0.88% [0.44, 1.43], +1.72%
+[0.86, 2.70], +1.14% [0.14, 2.24]. The larger caches need the larger samples; at 10% sampling every interval is
+above zero.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
