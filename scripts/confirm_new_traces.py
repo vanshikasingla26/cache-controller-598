@@ -8,6 +8,7 @@ settings, unchanged:
   margin_s5   margin rule on 5% shadows                     (frozen margin)
   persist_s5  persistence-weighted history rule, 5% shadows (frozen smoother and margin)
   persist_x   the same rule on full-size shadows (exact rates)
+  history_s5  history rule alone (no persistence weighting), 5% shadows, frozen settings (ablation)
   model_s5    break-even rule (switch when the smoothed lead > cost * (1 - rho) / rho), 5% shadows: no tuned margin,
               the frozen switching cost and the persistence rule's smoother. Added after the first confirmation runs,
               so on those traces it is not a confirmation in the same sense.
@@ -94,12 +95,15 @@ def main():
                                    "--margin", str(fz["rules"][key]["persist"]["margin"])],
                     "persist_x": ["--rule", "persist", "--rate", "1", "--smoother", fx["persist"]["smoother"],
                                   "--param", str(fx["persist"]["param"]), "--margin", str(fx["persist"]["margin"])]}
+            hh = fz["rules"][key]["history"]
+            runs["history_s5"] = ["--rule", "history", "--smoother", hh["smoother"], "--param", str(hh["param"]),
+                                  "--margin", str(hh["margin"])]
             mp = fz["rules"][key]["persist"]
             runs["model_s5"] = ["--rule", "model", "--cost", str(fz["rules"][key]["switch_cost_points"]),
                                 "--smoother", mp["smoother"], "--param", str(mp["param"])]
             if a.no_exact:
                 runs.pop("persist_x")
-            for k in ("margin_s5", "persist_s5", "model_s5"):
+            for k in ("margin_s5", "history_s5", "persist_s5", "model_s5"):
                 runs[k] = runs[k] + ["--rate", str(a.rate)] + (["--cands", a.cands] if a.cands else [])
             if a.only:
                 runs = {k: v for k, v in runs.items() if k in a.only.split(",")}
@@ -122,7 +126,7 @@ def main():
     for f in SIZES:
         g = df[np.isclose(df["size"], f)]
         L.append(f"  cache {f:.0%} ({len(g)} traces)")
-        for k in [k for k in ("WTinyLFU", "margin_s5", "persist_s5", "model_s5", "persist_x") if f"{k}_w1" in g.columns]:
+        for k in [k for k in ("WTinyLFU", "margin_s5", "history_s5", "persist_s5", "model_s5", "persist_x") if f"{k}_w1" in g.columns]:
             v, pts = [], []
             for _, r in g.iterrows():
                 ws = range(1, int(r.nwin))
