@@ -1,0 +1,1 @@
+CONTROLLER COST, 17 vs 6 candidates (native, fixed library, 38 traces, 5% cache, 3M requests, no switches): live cache alone 267 ns/request; controller adds 430 ns with 17 candidates and 156 ns with 6 (median); peak memory 96 / 283 / 200 MB (median)
