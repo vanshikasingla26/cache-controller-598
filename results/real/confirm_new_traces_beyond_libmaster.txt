@@ -1,0 +1,31 @@
+CONFIRMATION ON NEW TRACES with the frozen settings (native controller controller_master): 26 traces from ['metaCDN', 'metaKV', 'tencentPhoto', 'twitter', 'wiki'], up to 12M requests. Gain over default S3-FIFO in % of ARC's misses, windows 2..n: mean [95% CI] | median | better/worse | switches; and hit-rate points.
+  cache 1% (26 traces)
+    margin_s5  +1.65% [-0.02, +4.95] | median +0.00 | 3/3 | switches 0.4 | +0.81 pts
+    persist_s5 +1.66% [-0.01, +4.95] | median +0.00 | 3/1 | switches 0.2 | +0.81 pts
+    model_s5   +1.70% [-0.04, +5.08] | median +0.00 | 10/6 | switches 3.0 | +0.82 pts
+    persist_s5 > 0: sign-flip permutation p 0.2505; persist_s5 minus margin_s5 +0.01 (2/1), Wilcoxon p nan
+      persist_s5 on metaCDN: +0.17% over 3 traces
+      persist_s5 on metaKV: +0.00% over 2 traces
+      persist_s5 on tencentPhoto: -0.21% over 1 traces
+      persist_s5 on twitter: +2.38% over 18 traces
+      persist_s5 on wiki: +0.00% over 2 traces
+  cache 5% (26 traces)
+    margin_s5  +0.95% [-0.01, +2.39] | median +0.00 | 11/4 | switches 1.2 | +0.18 pts
+    persist_s5 +0.85% [-0.11, +2.29] | median +0.00 | 8/5 | switches 0.9 | +0.14 pts
+    model_s5   +0.87% [-0.09, +2.30] | median +0.00 | 11/8 | switches 2.2 | +0.14 pts
+    persist_s5 > 0: sign-flip permutation p 0.2276; persist_s5 minus margin_s5 -0.10 (3/9), Wilcoxon p 0.176
+      persist_s5 on metaCDN: +0.10% over 3 traces
+      persist_s5 on metaKV: +0.00% over 2 traces
+      persist_s5 on tencentPhoto: +0.84% over 1 traces
+      persist_s5 on twitter: +1.25% over 18 traces
+      persist_s5 on wiki: -0.76% over 2 traces
+  cache 10% (26 traces)
+    margin_s5  +0.52% [+0.03, +1.11] | median +0.00 | 8/3 | switches 0.6 | +0.12 pts
+    persist_s5 +0.54% [+0.05, +1.12] | median +0.00 | 9/3 | switches 0.6 | +0.13 pts
+    model_s5   +0.26% [-0.34, +0.93] | median +0.00 | 11/9 | switches 2.5 | +0.04 pts
+    persist_s5 > 0: sign-flip permutation p 0.0643; persist_s5 minus margin_s5 +0.02 (4/3), Wilcoxon p 0.469
+      persist_s5 on metaCDN: +0.39% over 3 traces
+      persist_s5 on metaKV: +0.00% over 2 traces
+      persist_s5 on tencentPhoto: +0.77% over 1 traces
+      persist_s5 on twitter: +0.78% over 18 traces
+      persist_s5 on wiki: -1.04% over 2 traces
