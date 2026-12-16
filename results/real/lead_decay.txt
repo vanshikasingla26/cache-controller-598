@@ -1,0 +1,4 @@
+LEAD DECAY (fixed library, all traces): slope through the origin of the leader's lead k windows later on its lead when it led, vs rho^k from k = 1
+  cache 1%: k=1 0.73 (rho^k 0.73) | k=2 0.56 (rho^k 0.53) | k=3 0.48 (rho^k 0.39) | k=4 0.44 (rho^k 0.29)
+  cache 5%: k=1 0.41 (rho^k 0.41) | k=2 0.35 (rho^k 0.17) | k=3 0.27 (rho^k 0.07) | k=4 0.20 (rho^k 0.03)
+  cache 10%: k=1 0.30 (rho^k 0.30) | k=2 0.14 (rho^k 0.09) | k=3 0.14 (rho^k 0.03) | k=4 0.15 (rho^k 0.01)
