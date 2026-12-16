@@ -839,6 +839,9 @@ Six candidates instead of 17 (default S3-FIFO, ARC, LRU, LFU, W-TinyLFU, SIEVE; 
 randomized policy): +0.71% [0.30, 1.24], +1.50% [0.62, 2.50], +1.20% [0.26, 2.21], about the same as with all 17,
 for about a third of the shadow work: the controller adds 156 ns per request instead of 430 (median, 38 study
 traces at 5%, `scripts/native_cands_cost.py`; another job was running on the second core during this measurement).
+Window length (settings still the ones frozen for 500k windows): 250k windows +0.64% [0.08, 1.24], +1.66% [0.74,
+2.71], +1.09% [0.23, 2.07]; 1M windows +0.80% [0.38, 1.33], +1.54% [0.68, 2.49], +1.27% [0.33, 2.31]. The break-even
+rule with 1M windows: +0.92%, +1.77%, +1.32%, all intervals above zero.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
