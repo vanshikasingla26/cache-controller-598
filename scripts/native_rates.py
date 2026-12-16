@@ -4,7 +4,8 @@ This is the input of the headroom and lead-persistence analyses (scripts/native_
 traces than the Python study and with two libCacheSim versions:
   --lib v035     native/controller         (v0.3.5, the version of the Python bindings; reproduces them exactly)
   --lib master   native/controller_master  (commit 7f5efb5, with the later W-TinyLFU and S3-FIFO fixes)
-Trace sets: study (our 38 traces), cp_extra (CloudPhysics w60-w99), new (the 92 traces of new_traces_manifest.csv).
+Trace sets: study (our 38 traces), cp_extra (CloudPhysics w60-w99), new (the 92 traces of new_traces_manifest.csv),
+beyond (key-value, CDN and photo caches of beyond_block_manifest.csv).
 Each trace is replayed for up to 12M requests in 500k windows (at least 6 windows, else skipped); cache sizes are
 1/5/10% of the unique blocks in the replayed part. CACHEUS, LHD and LeCaR are a single run here.
 
@@ -37,13 +38,16 @@ def trace_list():
     for p in sorted(glob.glob("data/new/*/*.zst")):
         src = os.path.basename(os.path.dirname(p))
         out.append(("new", src, name_of(p, src), p))
+    for p in sorted(glob.glob("data/beyond/*/*.zst")):   # key-value, CDN and photo caches (fetch_beyond_block.py)
+        src = os.path.basename(os.path.dirname(p))
+        out.append(("beyond", src, name_of(p, src), p))
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lib", choices=list(BINS), required=True)
-    ap.add_argument("--sets", default="study,cp_extra,new")
+    ap.add_argument("--sets", default="study,cp_extra,new,beyond")
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     binary = os.path.join(os.path.dirname(__file__), "..", BINS[a.lib])

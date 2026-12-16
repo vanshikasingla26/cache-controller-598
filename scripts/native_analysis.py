@@ -63,8 +63,8 @@ def main():
         study = set(pd.read_csv(os.path.join(o, "s3fifo_tuning_raw_avg_f0.01.csv")).trace)
         df.loc[(df.set == "study") & ~df.trace.isin(study), "set"] = "msr_extra"
         L.append(f"\nlibCacheSim {lib}")
-        for st in ("study", "msr_extra", "cp_extra", "new", "all"):
-            sub = df if st == "all" else df[df.set == st]
+        for st in ("study", "msr_extra", "cp_extra", "new", "block", "beyond"):
+            sub = df[df.set != "beyond"] if st == "block" else df[df.set == st]
             if not len(sub):
                 continue
             for f in SIZES:
@@ -84,7 +84,7 @@ def main():
                          f"{s_m[2]:+.2f}] | ceiling {c_m[0]:+.2f} | switching-only {w_m[0]:+.2f} [{w_m[1]:+.2f}, "
                          f"{w_m[2]:+.2f}] | persistence {slope:+.2f} ({len(x)} boundaries; leads >= 2 pts keep "
                          f"{y[big].mean() / x[big].mean() if big.any() else np.nan:.2f} of their size)")
-                if st != "all":
+                if st != "block":
                     for q in pts:
                         xs, ys = np.array(q["x"]), np.array(q["y"])
                         rows.append({"lib": lib, "set": st, "source": q["source"], "trace": q["trace"], "size": f,

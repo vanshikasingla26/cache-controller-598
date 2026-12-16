@@ -27,7 +27,7 @@ def main():
     plt.rcParams.update({"font.size": 8.5, "axes.spines.top": False, "axes.spines.right": False})
     txt = open(os.path.join(a.out, "native_analysis.txt")).read().split("libCacheSim master")[1]
     sizes, head, lo, hi, pers = [], [], [], [], []
-    for m in re.finditer(r"all\s+cache (\d+)% \(\d+ traces\).*?switching-only ([+-][\d.]+) \[([+-][\d.]+), ([+-][\d.]+)\]"
+    for m in re.finditer(r"block\s+cache (\d+)% \(\d+ traces\).*?switching-only ([+-][\d.]+) \[([+-][\d.]+), ([+-][\d.]+)\]"
                          r" \| persistence ([+-][\d.]+)", txt):
         sizes.append(f"{m.group(1)}%")
         head.append(float(m.group(2))); lo.append(float(m.group(3))); hi.append(float(m.group(4)))

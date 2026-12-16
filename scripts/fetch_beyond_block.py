@@ -3,8 +3,9 @@
 Same bucket as fetch_new_traces.py. Picked before any replay (no random choice needed: everything eligible):
   twitter        every Twitter key-value cluster trace (10% sample files) of 20 MB to 1.5 GB
   metaCDN        all three Meta CDN traces
-  metaKV, wiki, tencentPhoto   the larger files are tens of GB: only their first 400 MB is downloaded (a prefix of
-                 the request stream; zstd decompresses a prefix), one or two per set
+  metaKV, wiki, tencentPhoto   the two (one) smallest files of each set
+Of any file over 400 MB only the first 400 MB is downloaded: a prefix of the request stream (zstd decompresses a
+prefix), enough for the 12M requests replayed (disk space).
 Object sizes are ignored here as everywhere else in the study (every object counts as one block), so these results
 are about the policy-switching mechanism, not about byte hit rates of these caches. Writes
 results/real/beyond_block_manifest.csv, downloads to data/beyond/<source>/.
@@ -36,9 +37,9 @@ def main():
         rows = []
         for k, s in list_prefix(ROOT + "2020_twitter/"):
             if 20e6 <= s <= 1.5e9:
-                rows.append({"source": "twitter", "key": k, "bytes": s, "partial": False})
+                rows.append({"source": "twitter", "key": k, "bytes": min(s, PREFIX_BYTES), "partial": s > PREFIX_BYTES})
         for k, s in list_prefix(ROOT + "2022_metaCDN/"):
-            rows.append({"source": "metaCDN", "key": k, "bytes": s, "partial": False})
+            rows.append({"source": "metaCDN", "key": k, "bytes": min(s, PREFIX_BYTES), "partial": s > PREFIX_BYTES})
         for src, (pre, n) in PARTIAL.items():
             ks = sorted(list_prefix(ROOT + pre), key=lambda x: x[1])[:n]   # the smallest files of the set
             rows += [{"source": src, "key": k, "bytes": min(s, PREFIX_BYTES), "partial": s > PREFIX_BYTES} for k, s in ks]
