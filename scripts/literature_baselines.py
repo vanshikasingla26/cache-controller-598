@@ -7,7 +7,7 @@ requests, 500k windows, 1/5/10% of unique blocks). Results are read together wit
 gap from default S3-FIFO to Belady each closes.
 
   python -u scripts/literature_baselines.py --sizes 0.01,0.05 --out results/real
-  python -u scripts/literature_baselines.py --ml --out results/real      # GL-Cache, LRB, 3L-Cache
+  python -u scripts/literature_baselines.py --ml --sizes 0.05 --subset 8 --out results/real   # GL-Cache, LRB, 3L-Cache
   python scripts/literature_baselines.py --summary --out results/real
 """
 import argparse
@@ -36,6 +36,9 @@ def main():
     ap.add_argument("--sizes", default="0.01,0.05,0.1")
     ap.add_argument("--summary", action="store_true", help="only write the summary")
     ap.add_argument("--ml", action="store_true", help="run the learned policies (separate raw file)")
+    ap.add_argument("--subset", type=int, default=0,
+                    help="only this many traces per large source, picked at random with seed 598 (the learned "
+                         "policies take about 15 minutes per trace and size)")
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     cf = pd.read_csv(os.path.join(a.out, "confirm_new_traces_raw_new_libmaster.csv"))
@@ -43,8 +46,17 @@ def main():
     names, binary = (ML, BIN_ML) if a.ml else (NAMES, BIN)
     T0 = time.time()
     if not a.summary:
+        keep = None
+        if a.subset:
+            files = cf.drop_duplicates("file")
+            keep = set()
+            for src, g in files.groupby("source"):
+                if len(g) >= 10:
+                    keep |= set(g.file.sample(n=a.subset, random_state=598))
         for f in [float(x) for x in a.sizes.split(",")]:
             for _, r in cf[np.isclose(cf["size"], f)].iterrows():
+                if keep is not None and r.file not in keep:
+                    continue
                 rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
                 if any(x["file"] == r.file and np.isclose(x["size"], f) for x in rows):
                     continue

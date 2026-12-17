@@ -27,3 +27,10 @@ gcc -O3 -march=native $DEF -o $OUT.tmp controller.c \
   $(pkg-config --cflags glib-2.0) "$LIB" $(pkg-config --libs glib-2.0) $EXTRA -lzstd -lm -lpthread -ldl -lstdc++
 mv -f $OUT.tmp $OUT   # atomic replace: runs in progress keep working
 echo built native/$OUT
+# in-place adaptive S3-FIFO (adaptive_s3fifo.c), on the fixed library's trace reader
+if [ "$1" = master ]; then
+  gcc -O3 -march=native -DLCS_MASTER -o adaptive_s3fifo.tmp adaptive_s3fifo.c -IlibCacheSim-src/libCacheSim/include -I$INC \
+    $(pkg-config --cflags glib-2.0) "$LIB" $(pkg-config --libs glib-2.0) -lzstd -lm -lpthread -ldl -lstdc++
+  mv -f adaptive_s3fifo.tmp adaptive_s3fifo
+  echo built native/adaptive_s3fifo
+fi
