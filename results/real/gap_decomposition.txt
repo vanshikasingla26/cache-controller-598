@@ -1,0 +1,7 @@
+GAP DECOMPOSITION ON THE 92 NEW TRACES (fixed library). Gain over default S3-FIFO in % of ARC's misses, mean [95% CI]: ceiling | best static (hindsight) | free switching | rule as run
+  cache 1% (91 traces): ceiling +1.78 [+1.27, +2.36] | best static +1.40 [+0.92, +1.95] | free switching +1.35 [+0.86, +1.92] | rule +0.81 [+0.38, +1.31]
+    lost to prediction 0.43; to switching cost, sampling and caution 0.54
+  cache 5% (92 traces): ceiling +4.48 [+3.56, +5.46] | best static +3.32 [+2.45, +4.27] | free switching +2.79 [+1.88, +3.79] | rule +1.80 [+0.85, +2.84]
+    lost to prediction 1.69; to switching cost, sampling and caution 0.99
+  cache 10% (92 traces): ceiling +5.37 [+4.40, +6.47] | best static +3.73 [+2.76, +4.83] | free switching +2.92 [+1.90, +4.05] | rule +0.94 [-0.02, +1.96]
+    lost to prediction 2.46; to switching cost, sampling and caution 1.98
