@@ -135,12 +135,175 @@ static inline int sampled(uint64_t id, double rate) {
   return (h % 10000ULL) < (uint64_t)(rate * 10000);
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// --hybrid: in-place S3-FIFO tuning plus switching to another policy family when its lead is persistent.
+// The live cache is either this file's S3-FIFO (re-tuned in place as above) or one of 8 other policies from
+// libCacheSim. Shadows: the 8 S3-FIFO settings (this implementation) and the 8 other policies, on the same sample.
+// At each window end: within S3-FIFO the best smoothed setting is taken in place (EWMA weight --alpha); across
+// families the persistence rule of the controller decides (EWMA --palpha on the shadow rates, lead over the current
+// policy weighted by the persistence slope rho, switch if above --pmargin), and a switch carries the resident blocks
+// over oldest first, with one extra access for blocks seen at least twice in the window just finished.
+#define NO 8
+static const char *ONAME[NO] = {"LRU", "LFU", "ARC", "LeCaR", "Cacheus", "Sieve", "WTinyLFU", "LHD"};
+static int HP = 24;
+static cache_t *make_other(int c, uint64_t cap) {
+  common_cache_params_t p = {.cache_size = cap, .default_ttl = 86400 * 300, .hashpower = HP,
+                             .consider_obj_metadata = false
+#ifdef LCS_MASTER
+                             , .n_total_req = 0
+#endif
+  };
+  switch (c) {
+    case 0: return LRU_init(p, NULL);
+    case 1: return LFU_init(p, NULL);
+    case 2: return ARC_init(p, NULL);
+    case 3: return LeCaR_init(p, NULL);
+    case 4: return Cacheus_init(p, NULL);
+    case 5: return Sieve_init(p, NULL);
+    case 6: return WTinyLFU_init(p, "main-cache=SLRU, window-size=0.01");
+    case 7: return LHD_init(p, NULL);
+  }
+  return NULL;
+}
+typedef struct { int64_t last; int32_t cnt_prev, cnt_cur; } hm_t;
+typedef struct { uint64_t id; int64_t last; } res_t;
+static int by_last(const void *a, const void *b) {
+  int64_t x = ((const res_t *)a)->last, y = ((const res_t *)b)->last;
+  return (x > y) - (x < y);
+}
+#define NA (NS + NO)  // all shadows: 0..7 S3-FIFO settings, 8..15 other policies; default is S3-FIFO (0.1, 2) = 3
+static double rho_all(double r[][NA], int upto) {
+  if (upto < 3) return 1.0;
+  double sxy = 0, sxx = 0;
+  for (int c = 0; c < NA; c++) {
+    if (c == 3) continue;
+    for (int w = 0; w + 1 < upto; w++) {
+      double x = r[w][c] - r[w][3], y = r[w + 1][c] - r[w + 1][3];
+      sxy += x * y; sxx += x * x;
+    }
+  }
+  if (sxx <= 0) return 1.0;
+  double v = sxy / sxx;
+  return v < 0 ? 0 : (v > 1 ? 1 : v);
+}
+static int hybrid_main(uint64_t *ids, int64_t n, int64_t window, int64_t nwin, uint64_t cap, double rate,
+                       double alpha, double palpha, double pmargin) {
+  request_t *req = new_request();
+  req->obj_size = 1;
+  double eff = rate < 50.0 / cap ? 50.0 / cap : rate;
+  uint64_t mcap = (uint64_t)(cap * eff + 0.5); if (mcap < 50) mcap = 50;
+  s3_t s3sh[NS]; cache_t *osh[NO];
+  for (int k = 0; k < NS; k++) s3_init(&s3sh[k], mcap, SS[k], TT[k]);
+  for (int k = 0; k < NO; k++) osh[k] = make_other(k, mcap);
+  s3_t *s3 = malloc(sizeof(s3_t)); s3_init(s3, cap, 0.1, 2);
+  cache_t *other = NULL;
+  int cur = 3;  // 0..7: S3-FIFO setting (live = s3), 8..15: other policy (live = other)
+  double (*rates)[NA] = calloc(nwin, sizeof(double[NA]));
+  double smA[NA] = {0}, smP[NA] = {0};
+  int *plan = calloc(nwin, sizeof(int));
+  double *hr = calloc(nwin, sizeof(double));
+  // per-block bookkeeping for carry (simple open-addressing map from this file: id -> slot in a side array)
+  map_t mi; map_init(&mi, 1 << 20);
+  hm_t *meta = malloc(sizeof(hm_t) * (1 << 20)); int64_t mcapn = 1 << 20, mn = 0;
+  uint64_t *mid = malloc(8 * (1 << 20));
+  struct timespec a0, a1;
+  clock_gettime(CLOCK_MONOTONIC, &a0);
+  int switches = 0;
+  for (int64_t w = 0; w < nwin; w++) {
+    plan[w] = cur;
+    int64_t h = 0, ns = 0, sh_h[NA] = {0};
+    for (int64_t i = w * window; i < (w + 1) * window; i++) {
+      uint64_t id = ids[i];
+      if (cur < NS) h += s3_get(s3, id);
+      else { req->obj_id = id; h += other->get(other, req); }
+      int32_t j = map_get(&mi, id);
+      if (j < 0) {
+        if (mn == mcapn) { mcapn *= 2; meta = realloc(meta, sizeof(hm_t) * mcapn); mid = realloc(mid, 8 * mcapn); }
+        j = (int32_t)mn++; meta[j] = (hm_t){0, 0, 0}; mid[j] = id; map_put(&mi, id, j);
+      }
+      meta[j].last = i; meta[j].cnt_cur++;
+      if (sampled(id, eff)) {
+        ns++;
+        for (int k = 0; k < NS; k++) sh_h[k] += s3_get(&s3sh[k], id);
+        req->obj_id = id;
+        for (int k = 0; k < NO; k++) sh_h[NS + k] += osh[k]->get(osh[k], req);
+      }
+    }
+    hr[w] = (double)h / window;
+    for (int64_t j = 0; j < mn; j++) { meta[j].cnt_prev = meta[j].cnt_cur; meta[j].cnt_cur = 0; }
+    if (!ns) continue;
+    for (int k = 0; k < NA; k++) {
+      double r = (double)sh_h[k] / ns;
+      rates[w][k] = r;
+      smA[k] = w == 0 ? r : alpha * r + (1 - alpha) * smA[k];
+      smP[k] = w == 0 ? r : palpha * r + (1 - palpha) * smP[k];
+    }
+    if (w + 1 >= nwin) break;
+    // the policy-level decision (persistence rule over all 16)
+    int best = 0;
+    for (int k = 1; k < NA; k++) if (smP[k] > smP[best]) best = k;
+    double lead = (smP[best] - smP[cur]) * 100 * rho_all(rates, (int)w + 1);
+    int target = cur;
+    int best_fam_s3 = best < NS, cur_fam_s3 = cur < NS;
+    if (lead > pmargin && best_fam_s3 != cur_fam_s3) target = best;          // change of family
+    else if (!cur_fam_s3 && !best_fam_s3 && best != cur && lead > pmargin) target = best;  // other -> other
+    if (cur_fam_s3 && target == cur) {  // stay in S3-FIFO: re-tune in place with the S3-FIFO smoothing
+      int b = cur;
+      for (int k = 0; k < NS; k++) if (smA[k] > smA[b]) b = k;
+      cur = b; s3->s = SS[cur]; s3->t = TT[cur];
+      continue;
+    }
+    if (target == cur) continue;
+    // switch with carry: resident blocks of the live cache, oldest first
+    res_t *res = malloc(sizeof(res_t) * (mn + 1)); int64_t nr = 0;
+    for (int64_t j = 0; j < mn; j++) {
+      int in;
+      if (cur < NS) in = map_get(&s3->idx, mid[j]) >= 0;
+      else { req->obj_id = mid[j]; in = other->find(other, req, false) != NULL; }
+      if (in) res[nr++] = (res_t){mid[j], meta[j].last};
+    }
+    qsort(res, nr, sizeof(res_t), by_last);
+    if (target < NS) {
+      s3_t *n2 = malloc(sizeof(s3_t)); s3_init(n2, cap, SS[target], TT[target]);
+      for (int64_t q = 0; q < nr; q++) {
+        s3_get(n2, res[q].id);
+        if (meta[map_get(&mi, res[q].id)].cnt_prev >= 2) s3_get(n2, res[q].id);
+      }
+      if (other) { other->cache_free(other); other = NULL; }
+      s3 = n2;
+    } else {
+      cache_t *n2 = make_other(target - NS, cap);
+      for (int64_t q = 0; q < nr; q++) {
+        req->obj_id = res[q].id;
+        n2->insert(n2, req);
+        if (meta[map_get(&mi, res[q].id)].cnt_prev >= 2) n2->get(n2, req);
+      }
+      if (other) other->cache_free(other);
+      other = n2;
+    }
+    free(res);
+    cur = target; switches++;
+  }
+  clock_gettime(CLOCK_MONOTONIC, &a1);
+  printf("plan");
+  for (int64_t w = 0; w < nwin; w++) {
+    if (plan[w] < NS) printf("%cS3FIFO(%g,%d)", w ? '>' : ' ', SS[plan[w]], TT[plan[w]]);
+    else printf("%c%s", w ? '>' : ' ', ONAME[plan[w] - NS]);
+  }
+  printf("\nhr");
+  for (int64_t w = 0; w < nwin; w++) printf(" %.10f", hr[w]);
+  printf("\ntime_s %.4f\nreq %ld\nfamily_switches %d\n", (a1.tv_sec - a0.tv_sec) + (a1.tv_nsec - a0.tv_nsec) / 1e9,
+         (long)n, switches);
+  return 0;
+}
+
 int main(int argc, char **argv) {
   const char *trace = NULL;
   uint64_t cap = 0;
   int64_t window = 500000, nwin = 24;
   double rate = 0.05, alpha = 0.3, margin = 0.0, s0 = 0.1;
-  int t0 = 2, stat = 0;
+  int t0 = 2, stat = 0, hybrid = 0;
+  double palpha = 0.3, pmargin = 0.5;
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--trace")) trace = argv[++i];
     else if (!strcmp(argv[i], "--cap")) cap = strtoull(argv[++i], NULL, 10);
@@ -150,6 +313,10 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--alpha")) alpha = atof(argv[++i]);
     else if (!strcmp(argv[i], "--margin")) margin = atof(argv[++i]);
     else if (!strcmp(argv[i], "--static")) { stat = 1; s0 = atof(argv[++i]); t0 = atoi(argv[++i]); }
+    else if (!strcmp(argv[i], "--hybrid")) hybrid = 1;
+    else if (!strcmp(argv[i], "--palpha")) palpha = atof(argv[++i]);
+    else if (!strcmp(argv[i], "--pmargin")) pmargin = atof(argv[++i]);
+    else if (!strcmp(argv[i], "--hashpower")) HP = atoi(argv[++i]);
   }
   if (!trace || !cap) { fprintf(stderr, "usage: --trace F --cap N [--static s t]\n"); return 1; }
   reader_init_param_t rp = default_reader_init_params();
@@ -162,6 +329,7 @@ int main(int argc, char **argv) {
   while (got < n && read_one_req(rd, req) == 0) ids[got++] = req->obj_id;
   close_trace(rd);
   n = got; nwin = n / window;
+  if (hybrid) return hybrid_main(ids, n, window, nwin, cap, rate, alpha, palpha, pmargin);
 
   s3_t live; s3_init(&live, cap, s0, t0);
   int cur = 3;  // index of (0.1, 2)
