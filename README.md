@@ -909,8 +909,8 @@ sizes. Belady, the offline optimum, is +16%, +26% and +27%: every online method 
 small part of that gap. The learned policies were run on 24 of the traces at a 5% cache (they take minutes per run):
 GL-Cache -8.9%, LRB +1.4% [-0.7, 3.7], 3L-Cache +2.1% [0.0, 4.5]; on the same traces the wide adaptive S3-FIFO gives
 +2.1% [0.9, 3.6], better on 21 and worse on 3 (3L-Cache 14 and 10), switching whole policies +1.0%. Run time for one
-12M-request replay (3 traces, single thread, including reading the trace): LRB 360 to 720 s, 3L-Cache 14 to 30 s,
-adaptive S3-FIFO 2 to 4 s, static S3-FIFO 1.6 to 3 s (`results/real/learned_cost.txt`).
+12M-request replay (median of 3 traces, single thread, including reading the trace): LRB 717 s, 3L-Cache 30 s,
+adaptive S3-FIFO 3.7 s, static S3-FIFO 2.7 s (`results/real/learned_cost.txt`).
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
