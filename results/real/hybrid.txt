@@ -1,0 +1,19 @@
+HYBRID CONTROLLER (in-place S3-FIFO tuning + persistent family switches), 92 new traces, fixed library, frozen settings. Gain over static S3-FIFO in % of ARC's misses, mean [95% CI] | better/worse | losses over 1%
+  cache 1% (92 traces; family switches per trace 0.46)
+    hybrid     +0.93% [+0.47, +1.47] | 60/29 | 7
+    adaptive   +0.73% [+0.42, +1.12] | 60/29 | 0
+    switching  +0.81% [+0.39, +1.32] | 29/11 | 1
+    hybrid minus adaptive: +0.20 (12/12, Wilcoxon p 0.527)
+    hybrid minus switching: +0.12 (57/32, Wilcoxon p 0.015)
+  cache 5% (92 traces; family switches per trace 1.12)
+    hybrid     +1.66% [+0.56, +2.84] | 58/33 | 15
+    adaptive   +1.56% [+0.95, +2.26] | 67/24 | 5
+    switching  +1.80% [+0.85, +2.84] | 48/26 | 17
+    hybrid minus adaptive: +0.10 (30/29, Wilcoxon p 0.839)
+    hybrid minus switching: -0.15 (45/47, Wilcoxon p 0.697)
+  cache 10% (92 traces; family switches per trace 1.11)
+    hybrid     +0.93% [+0.04, +1.89] | 54/38 | 22
+    adaptive   +1.47% [+0.88, +2.16] | 67/25 | 7
+    switching  +0.94% [-0.02, +1.96] | 43/26 | 15
+    hybrid minus adaptive: -0.54 (21/30, Wilcoxon p 0.122)
+    hybrid minus switching: -0.00 (41/51, Wilcoxon p 0.572)

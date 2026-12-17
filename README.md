@@ -194,7 +194,7 @@ python scripts/fetch_beyond_block.py --download
 python -u scripts/native_rates.py --lib master --out results/real   # ~10 h
 python -u scripts/confirm_new_traces.py --traces 'data/beyond/*/*.zst' --only default,ARC,margin_s5,persist_s5,model_s5 --bin native/controller_master --tag _beyond_libmaster --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,margin_s5,history_s5,persist_s5 --bin native/controller_master --tag _ablation_libmaster --out results/real
-python -u scripts/adaptive_s3fifo_eval.py --phase tune --out results/real && python -u scripts/adaptive_s3fifo_eval.py --phase test --out results/real && python scripts/adaptive_vs_switching.py --out results/real
+python -u scripts/adaptive_s3fifo_eval.py --phase tune --out results/real && python -u scripts/adaptive_s3fifo_eval.py --phase test --out results/real && python scripts/adaptive_vs_switching.py --out results/real && python -u scripts/hybrid_eval.py --out results/real
 python scripts/native_analysis.py --out results/real && python scripts/baselines.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
 for o in '--rate 0.01 --tag _sens_rate0.01' '--rate 0.1 --tag _sens_rate0.1' '--cands ARC,LRU,LFU,WTinyLFU,Sieve --tag _sens_cands6' '--window 250000 --tag _sens_w250k' '--window 1000000 --tag _sens_w1m'; do python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,persist_s5,model_s5 --bin native/controller_master --out results/real $o; done
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --bin native/controller_master --tag _new_libmaster --out results/real
@@ -883,6 +883,15 @@ margin 0) and frozen before the test. On the 92 new traces: +0.73% [0.42, 1.12],
 safer: it loses more than 1% of ARC's misses on 0, 5 and 7 traces against 1, 17 and 15 for switching, and at 10% its
 interval is clear of zero where switching's is not. The two win on different traces: the better of the two per
 trace would give +1.05%, +2.53%, +2.26%.
+
+**Hybrid: in-place tuning plus family switches (`adaptive_s3fifo --hybrid`, `scripts/hybrid_eval.py`).** Since
+in-place tuning and switching whole policies win on different traces, the hybrid keeps S3-FIFO re-tuned in place and
+moves to another family (LRU, LFU, ARC, LeCaR, CACHEUS, SIEVE, W-TinyLFU, LHD) only when the persistence rule finds a
+lasting lead, all with settings frozen before (no tuning on these traces). On the 92 new traces it makes 0.5 to 1.1
+family switches per trace and gains +0.93%, +1.66%, +0.93% at 1/5/10%: no better than in-place tuning alone
+(+0.20, +0.10, -0.54; p 0.53, 0.84, 0.12) and with more losing traces (losses over 1%: 7, 15, 22 against 0, 5, 7).
+The family switches bring back the risk that in-place tuning removed. The practical recommendation from these data:
+tune S3-FIFO in place, do not switch families.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
