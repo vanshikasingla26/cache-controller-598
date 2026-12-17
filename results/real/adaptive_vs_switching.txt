@@ -1,0 +1,4 @@
+ADAPTIVE S3-FIFO VS SWITCHING POLICIES (persistence rule), 92 new traces, fixed library; gains in % of ARC's misses
+  cache 1% (92 traces): adaptive +0.73% | switching +0.81% | adaptive minus switching -0.08 [-0.36, +0.15] (51/38, Wilcoxon p 0.070) | per-trace best of the two +1.05% | adaptive loses more than 1% on 0 traces, switching on 1
+  cache 5% (92 traces): adaptive +1.56% | switching +1.80% | adaptive minus switching -0.25 [-0.83, +0.35] (48/44, Wilcoxon p 0.984) | per-trace best of the two +2.53% | adaptive loses more than 1% on 5 traces, switching on 17
+  cache 10% (92 traces): adaptive +1.47% | switching +0.94% | adaptive minus switching +0.54 [-0.13, +1.24] (53/39, Wilcoxon p 0.115) | per-trace best of the two +2.26% | adaptive loses more than 1% on 7 traces, switching on 15

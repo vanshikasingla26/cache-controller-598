@@ -194,6 +194,7 @@ python scripts/fetch_beyond_block.py --download
 python -u scripts/native_rates.py --lib master --out results/real   # ~10 h
 python -u scripts/confirm_new_traces.py --traces 'data/beyond/*/*.zst' --only default,ARC,margin_s5,persist_s5,model_s5 --bin native/controller_master --tag _beyond_libmaster --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,margin_s5,history_s5,persist_s5 --bin native/controller_master --tag _ablation_libmaster --out results/real
+python -u scripts/adaptive_s3fifo_eval.py --phase tune --out results/real && python -u scripts/adaptive_s3fifo_eval.py --phase test --out results/real && python scripts/adaptive_vs_switching.py --out results/real
 python scripts/native_analysis.py --out results/real && python scripts/baselines.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
 for o in '--rate 0.01 --tag _sens_rate0.01' '--rate 0.1 --tag _sens_rate0.1' '--cands ARC,LRU,LFU,WTinyLFU,Sieve --tag _sens_cands6' '--window 250000 --tag _sens_w250k' '--window 1000000 --tag _sens_w1m'; do python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,persist_s5,model_s5 --bin native/controller_master --out results/real $o; done
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --bin native/controller_master --tag _new_libmaster --out results/real
@@ -868,6 +869,20 @@ policy for such a trace is stable, which is a case for tuning once, not for swit
 rarely switch there (0.2 to 0.9 switches per trace) and gain +1.66%, +0.85%, +0.54% (persistence rule; only the last
 interval excludes zero), mostly from Twitter. Block storage is where switching has something to offer, and also where
 its signal is least reliable.
+
+**Adaptive S3-FIFO: re-tuning in place instead of switching (`native/adaptive_s3fifo.c`,
+`scripts/adaptive_s3fifo_eval.py`).** The gap decomposition says switching cost takes up to 2 points at a 10% cache.
+Within S3-FIFO the small-queue share s and the promotion threshold t can be changed on the running cache without
+rebuilding it, so a change costs nothing beyond the policy's own adjustment. The program has its own S3-FIFO (within
+0.03 hit-rate points of libCacheSim's on spot checks; both sides of every comparison use it), 8 miniature shadows
+of the study's (s, t) settings on the 5% sample, and takes the setting with the best EWMA-smoothed shadow rate at
+each window end. EWMA weight and margin were chosen on the 38 study traces (weight 0.3 at 1% and 10%, none at 5%;
+margin 0) and frozen before the test. On the 92 new traces: +0.73% [0.42, 1.12], +1.56% [0.95, 2.26], +1.47%
+[0.88, 2.16] at 1/5/10%, better on 60/67/67 traces and worse on 29/24/25. Against switching whole policies
+(`scripts/adaptive_vs_switching.py`) the means are not different (p 0.07, 0.98, 0.12), but in-place tuning is much
+safer: it loses more than 1% of ARC's misses on 0, 5 and 7 traces against 1, 17 and 15 for switching, and at 10% its
+interval is clear of zero where switching's is not. The two win on different traces: the better of the two per
+trace would give +1.05%, +2.53%, +2.26%.
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
