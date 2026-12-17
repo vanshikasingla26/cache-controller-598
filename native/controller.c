@@ -62,6 +62,38 @@ static cache_t *make(int c, uint64_t cap) {
   return NULL;
 }
 
+// baselines from the literature, run alone with --baseline NAME (fixed library build only)
+#ifdef LCS_MASTER
+#ifdef LCS_ML
+#define NB 12
+#else
+#define NB 9
+#endif
+static const char *BNAME[] = {"LIRS", "TwoQ", "ClockPro", "Hyperbolic", "CAR", "SLRU", "QDLP", "S3LRU", "Belady",
+                              "GLCache", "LRB", "ThreeLCache"};
+static cache_t *make_baseline(int b, uint64_t cap) {
+  common_cache_params_t p = {.cache_size = cap, .default_ttl = 86400 * 300, .hashpower = HASHPOWER,
+                             .consider_obj_metadata = false, .n_total_req = 0};
+  switch (b) {
+    case 0: return LIRS_init(p, NULL);
+    case 1: return TwoQ_init(p, NULL);
+    case 2: return ClockPro_init(p, NULL);
+    case 3: return Hyperbolic_init(p, NULL);
+    case 4: return CAR_init(p, NULL);
+    case 5: return SLRU_init(p, NULL);
+    case 6: return QDLP_init(p, NULL);
+    case 7: return S3LRU_init(p, NULL);
+    case 8: return Belady_init(p, NULL);
+#ifdef LCS_ML
+    case 9: return GLCache_init(p, NULL);
+    case 10: return LRB_init(p, NULL);
+    case 11: return ThreeLCache_init(p, NULL);
+#endif
+  }
+  return NULL;
+}
+#endif
+
 static inline int sampled(uint64_t id, double rate) {
   uint64_t h = (id * 0x9E3779B97F4A7C15ULL) >> 40;
   return (h % 10000ULL) < (uint64_t)(rate * 10000);
@@ -133,7 +165,7 @@ int main(int argc, char **argv) {
   uint64_t cap = 0;
   int64_t window = 500000, nwin = 24;
   double margin = 0.5, sparam = 0.3, rate = 0.05, cost = 0.6;
-  int plain = 0, all_fixed = 0, fixed = -1, prof_meta_only = 0, prof_shadow_only = 0;
+  int plain = 0, all_fixed = 0, fixed = -1, baseline = -1, prof_meta_only = 0, prof_shadow_only = 0;
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--trace")) trace = argv[++i];
     else if (!strcmp(argv[i], "--cap")) cap = strtoull(argv[++i], NULL, 10);
@@ -156,6 +188,13 @@ int main(int argc, char **argv) {
     }  // every candidate alone, one after another
     else if (!strcmp(argv[i], "--profile-meta-only")) prof_meta_only = 1;     // cost breakdown: bookkeeping only
     else if (!strcmp(argv[i], "--profile-shadows-only")) prof_shadow_only = 1; // cost breakdown: shadows only
+#ifdef LCS_MASTER
+    else if (!strcmp(argv[i], "--baseline")) {  // a policy from the literature alone (or Belady, the offline optimum)
+      const char *nm = argv[++i];
+      for (int b = 0; b < NB; b++) if (!strcmp(nm, BNAME[b])) baseline = b;
+      if (baseline < 0) { fprintf(stderr, "unknown baseline %s\n", nm); return 1; }
+    }
+#endif
     else if (!strcmp(argv[i], "--fixed")) {  // run one policy alone, no controller
       const char *nm = argv[++i];
       for (int c = 0; c < NC; c++) if (!strcmp(nm, CNAME[c])) fixed = c;
@@ -174,13 +213,39 @@ int main(int argc, char **argv) {
   // read the requests into memory first, so that timing covers the caches and the controller only
   int64_t n = window * nwin;
   uint64_t *ids = malloc(sizeof(uint64_t) * n);
+  int64_t *nexts = malloc(sizeof(int64_t) * n);  // next access time from the oracle trace (Belady only)
+  int64_t *clocks = malloc(sizeof(int64_t) * n); // wall-clock time of each request (learned baselines only)
   request_t *req = new_request();
   int64_t got = 0;
-  while (got < n && read_one_req(rd, req) == 0) ids[got++] = req->obj_id;
+  while (got < n && read_one_req(rd, req) == 0) {
+    nexts[got] = req->next_access_vtime; clocks[got] = req->clock_time; ids[got++] = req->obj_id;
+  }
   close_trace(rd);
   n = got;
   nwin = n / window;
 
+#ifdef LCS_MASTER
+  if (baseline >= 0) {
+    // the learned policies work in bytes and train on wall-clock intervals: give every block 4 KB (the same as unit
+    // sizes for every other policy) and pass the trace's timestamps
+    int bytes = baseline >= 9;
+    req->obj_size = bytes ? 4096 : 1;
+    cache_t *cc = make_baseline(baseline, bytes ? cap * 4096 : cap);
+    printf("hr");
+    for (int64_t w = 0; w < nwin; w++) {
+      int64_t h = 0;
+      for (int64_t i = w * window; i < (w + 1) * window; i++) {
+        req->obj_id = ids[i];
+        req->next_access_vtime = nexts[i] < 0 ? INT64_MAX : nexts[i];
+        req->clock_time = clocks[i];
+        h += cc->get(cc, req);
+      }
+      printf(" %.10f", (double)h / window);
+    }
+    printf("\nreq %ld\n", (long)n);
+    return 0;
+  }
+#endif
   if (all_fixed) {  // per-window hit rates of each candidate running alone (the "continuous" rates)
     req->obj_size = 1;
     for (int c = 0; c < NC; c++) {
