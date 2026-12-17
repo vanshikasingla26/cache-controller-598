@@ -88,7 +88,7 @@ def main():
         if not len(g):
             continue
         L.append(f"  cache {f:.0%} ({len(g)} traces)")
-        for k in NAMES + ML + ["ARC", "persist_s5"]:
+        for k in [x for x in NAMES if x != "ClockPro"] + ML + ["ARC", "persist_s5"]:
             v, gap = [], []
             for _, r in g.iterrows():
                 ws = range(1, int(r.nwin))
@@ -107,6 +107,9 @@ def main():
             mm, lo, hi = boot(v)
             L.append(f"    {k:<11} {mm:+7.2f}% [{lo:+.2f}, {hi:+.2f}] | {int((v > 1e-9).sum())}/{int((v < -1e-9).sum())} | "
                      f"gap closed {np.median(gap):+.1f}%")
+    L.append("  CLOCK-Pro is run but left out: libCacheSim's implementation gives hit rates far below LRU here (0.03 against "
+             "0.18 on alibabaBlock_109 at 20k blocks), which points to a problem with it at unit object sizes, not to "
+             "the policy")
     txt = "\n".join(L)
     print(txt)
     open(os.path.join(a.out, "literature_baselines.txt"), "w").write(txt + "\n")

@@ -1,0 +1,17 @@
+ADAPTIVE S3-FIFO (tune phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (38 traces)
+    a1_m0      +1.40% [+0.70, +2.26] | better/worse 29/9 | changes per trace 7.8
+    a1_m0.5    +1.31% [+0.63, +2.15] | better/worse 23/7 | changes per trace 2.3
+    a0.3_m0    +1.50% [+0.83, +2.35] | better/worse 31/7 | changes per trace 4.3
+    a0.3_m0.5  +1.23% [+0.58, +2.02] | better/worse 19/3 | changes per trace 0.8
+  cache 5% (38 traces)
+    a1_m0      +1.22% [+0.58, +1.95] | better/worse 29/9 | changes per trace 9.2
+    a1_m0.5    +1.00% [+0.42, +1.68] | better/worse 28/7 | changes per trace 2.9
+    a0.3_m0    +1.23% [+0.60, +1.97] | better/worse 28/10 | changes per trace 5.4
+    a0.3_m0.5  +0.86% [+0.35, +1.44] | better/worse 23/10 | changes per trace 1.5
+  cache 10% (38 traces)
+    a1_m0      +0.47% [-0.14, +1.02] | better/worse 27/11 | changes per trace 8.0
+    a1_m0.5    +0.28% [-0.43, +0.89] | better/worse 24/13 | changes per trace 3.6
+    a0.3_m0    +0.67% [+0.03, +1.23] | better/worse 29/9 | changes per trace 5.3
+    a0.3_m0.5  +0.37% [-0.23, +0.85] | better/worse 27/5 | changes per trace 1.4
+  frozen: {'0.01': {'alpha': 0.3, 'margin': 0.0}, '0.05': {'alpha': 0.3, 'margin': 0.0}, '0.1': {'alpha': 0.3, 'margin': 0.0}}
