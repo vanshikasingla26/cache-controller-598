@@ -27,7 +27,7 @@ from scripts.cost_aware_switcher import paths  # noqa: E402
 from scripts.policy_selection_headroom import boot  # noqa: E402
 
 BIN = os.path.join(os.path.dirname(__file__), "..", "native", "adaptive_s3fifo")
-GRID = [(1.0, 0.0), (1.0, 0.5), (0.3, 0.0), (0.3, 0.5)]
+GRID = [(1.0, 0.0), (1.0, 0.5), (0.3, 0.0), (0.3, 0.5)]  # --wide uses the same grid
 SIZES = (0.01, 0.05, 0.1)
 
 
@@ -41,9 +41,12 @@ def run(p, cap, nwin, extra):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["tune", "test"], required=True)
+    ap.add_argument("--wide", action="store_true", help="15 settings: s in {0.01,0.05,0.1,0.2,0.4} x t in {1,2,3}")
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     o = a.out
+    sx = "_wide" if a.wide else ""
+    W = ["--wide"] if a.wide else []
     if a.phase == "tune":
         nr = pd.read_csv(os.path.join(o, "native_rates_master.csv"))
         study = set(pd.read_csv(os.path.join(o, "s3fifo_tuning_raw_avg_f0.01.csv")).trace)
@@ -51,14 +54,14 @@ def main():
         P = paths()
         jobs = [(t, f, g.capacity.iloc[0], g.nwin.iloc[0], g.set_index("cand").loc["ARC"]) for (t, f), g in
                 nr.groupby(["trace", "size"])]
-        configs = [("static", ["--static", "0.1", "2"])] + [(f"a{al:g}_m{m:g}", ["--alpha", str(al), "--margin", str(m)])
+        configs = [("static", ["--static", "0.1", "2"])] + [(f"a{al:g}_m{m:g}", ["--alpha", str(al), "--margin", str(m)] + W)
                                                             for al, m in GRID]
-        rawp = os.path.join(o, "adaptive_s3fifo_tune_raw.csv")
+        rawp = os.path.join(o, f"adaptive_s3fifo_tune_raw{sx}.csv")
     else:
-        fz = json.load(open(os.path.join(o, "adaptive_s3fifo_frozen.json")))
+        fz = json.load(open(os.path.join(o, f"adaptive_s3fifo_frozen{sx}.json")))
         cf = pd.read_csv(os.path.join(o, "confirm_new_traces_raw_new_libmaster.csv"))
         jobs = [(r.file, r["size"], r.capacity, r.nwin, r) for _, r in cf.iterrows()]
-        rawp = os.path.join(o, "adaptive_s3fifo_test_raw.csv")
+        rawp = os.path.join(o, f"adaptive_s3fifo_test_raw{sx}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], round(r["size"], 4)) for r in rows}
     T0 = time.time()
@@ -70,7 +73,7 @@ def main():
                                                      for w in range(int(nwin))}}
         cfgs = configs if a.phase == "tune" else [
             ("static", ["--static", "0.1", "2"]),
-            ("adaptive", ["--alpha", str(fz[f"{f:g}"]["alpha"]), "--margin", str(fz[f"{f:g}"]["margin"])])]
+            ("adaptive", ["--alpha", str(fz[f"{f:g}"]["alpha"]), "--margin", str(fz[f"{f:g}"]["margin"])] + W)]
         for name, ex in cfgs:
             plan, hr = run(p, cap, nwin, ex)
             r[f"{name}_plan"] = plan
@@ -104,11 +107,11 @@ def main():
             al, mg = best[0][1:].split("_m")
             frozen[f"{f:g}"] = {"alpha": float(al), "margin": float(mg)}
     if a.phase == "tune":
-        json.dump(frozen, open(os.path.join(o, "adaptive_s3fifo_frozen.json"), "w"), indent=1)
+        json.dump(frozen, open(os.path.join(o, f"adaptive_s3fifo_frozen{sx}.json"), "w"), indent=1)
         L.append(f"  frozen: {frozen}")
     txt = "\n".join(L)
     print(txt)
-    open(os.path.join(o, f"adaptive_s3fifo_{a.phase}.txt"), "w").write(txt + "\n")
+    open(os.path.join(o, f"adaptive_s3fifo_{a.phase}{sx}.txt"), "w").write(txt + "\n")
 
 
 if __name__ == "__main__":

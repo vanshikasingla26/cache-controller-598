@@ -128,8 +128,10 @@ static int s3_get(s3_t *c, uint64_t id) {
 }
 
 #define NS 8
-static const double SS[NS] = {0.02, 0.02, 0.1, 0.1, 0.25, 0.25, 0.5, 0.5};
-static const int TT[NS] = {1, 2, 1, 2, 1, 2, 1, 2};
+#define NSMAX 32
+static double SS[NSMAX] = {0.02, 0.02, 0.1, 0.1, 0.25, 0.25, 0.5, 0.5};
+static int TT[NSMAX] = {1, 2, 1, 2, 1, 2, 1, 2};
+static int NSET = NS;  // --wide: 15 settings, s in {0.01, 0.05, 0.1, 0.2, 0.4} x t in {1, 2, 3} (in-place mode only)
 static inline int sampled(uint64_t id, double rate) {
   uint64_t h = (id * 0x9E3779B97F4A7C15ULL) >> 40;
   return (h % 10000ULL) < (uint64_t)(rate * 10000);
@@ -314,6 +316,11 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--margin")) margin = atof(argv[++i]);
     else if (!strcmp(argv[i], "--static")) { stat = 1; s0 = atof(argv[++i]); t0 = atoi(argv[++i]); }
     else if (!strcmp(argv[i], "--hybrid")) hybrid = 1;
+    else if (!strcmp(argv[i], "--wide")) {
+      const double sv[5] = {0.01, 0.05, 0.1, 0.2, 0.4};
+      NSET = 0;
+      for (int a = 0; a < 5; a++) for (int b = 1; b <= 3; b++) { SS[NSET] = sv[a]; TT[NSET] = b; NSET++; }
+    }
     else if (!strcmp(argv[i], "--palpha")) palpha = atof(argv[++i]);
     else if (!strcmp(argv[i], "--pmargin")) pmargin = atof(argv[++i]);
     else if (!strcmp(argv[i], "--hashpower")) HP = atoi(argv[++i]);
@@ -332,34 +339,35 @@ int main(int argc, char **argv) {
   if (hybrid) return hybrid_main(ids, n, window, nwin, cap, rate, alpha, palpha, pmargin);
 
   s3_t live; s3_init(&live, cap, s0, t0);
-  int cur = 3;  // index of (0.1, 2)
+  int cur = 0;  // index of (0.1, 2)
+  for (int k = 0; k < NSET; k++) if (SS[k] == 0.1 && TT[k] == 2) cur = k;
   double eff = rate < 50.0 / cap ? 50.0 / cap : rate;
   uint64_t mcap = (uint64_t)(cap * eff + 0.5); if (mcap < 50) mcap = 50;
-  s3_t sh[NS];
-  if (!stat) for (int k = 0; k < NS; k++) s3_init(&sh[k], mcap, SS[k], TT[k]);
-  double sm[NS] = {0};
+  s3_t sh[NSMAX];
+  if (!stat) for (int k = 0; k < NSET; k++) s3_init(&sh[k], mcap, SS[k], TT[k]);
+  double sm[NSMAX] = {0};
   int *plan = calloc(nwin, sizeof(int));
   double *hr = calloc(nwin, sizeof(double));
   struct timespec a0, a1;
   clock_gettime(CLOCK_MONOTONIC, &a0);
   for (int64_t w = 0; w < nwin; w++) {
     plan[w] = cur;
-    int64_t h = 0, ns = 0, sh_h[NS] = {0};
+    int64_t h = 0, ns = 0, sh_h[NSMAX] = {0};
     for (int64_t i = w * window; i < (w + 1) * window; i++) {
       h += s3_get(&live, ids[i]);
       if (!stat && sampled(ids[i], eff)) {
         ns++;
-        for (int k = 0; k < NS; k++) sh_h[k] += s3_get(&sh[k], ids[i]);
+        for (int k = 0; k < NSET; k++) sh_h[k] += s3_get(&sh[k], ids[i]);
       }
     }
     hr[w] = (double)h / window;
     if (!stat && ns) {
       int best = cur;
-      for (int k = 0; k < NS; k++) {
+      for (int k = 0; k < NSET; k++) {
         double r = (double)sh_h[k] / ns;
         sm[k] = w == 0 ? r : alpha * r + (1 - alpha) * sm[k];
       }
-      for (int k = 0; k < NS; k++) if (sm[k] > sm[best]) best = k;
+      for (int k = 0; k < NSET; k++) if (sm[k] > sm[best]) best = k;
       if ((sm[best] - sm[cur]) * 100 > margin) { cur = best; live.s = SS[cur]; live.t = TT[cur]; }  // in place
     }
   }
