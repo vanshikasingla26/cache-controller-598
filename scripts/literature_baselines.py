@@ -107,6 +107,29 @@ def main():
             mm, lo, hi = boot(v)
             L.append(f"    {k:<11} {mm:+7.2f}% [{lo:+.2f}, {hi:+.2f}] | {int((v > 1e-9).sum())}/{int((v < -1e-9).sum())} | "
                      f"gap closed {np.median(gap):+.1f}%")
+    # the learned policies ran on a subset (5% cache): compare on exactly those traces
+    if os.path.exists(mlp):
+        ad = pd.read_csv(os.path.join(a.out, "adaptive_s3fifo_test_raw.csv"))
+        g = m[np.isclose(m["size"], 0.05) & m["LRB_w2"].notna()]
+        g = g.merge(ad[np.isclose(ad["size"], 0.05)][["trace"] + [c for c in ad.columns if c.startswith(("static_w", "adaptive_w"))]],
+                    left_on="file", right_on="trace", how="left", suffixes=("", "_ad"))
+        wp = os.path.join(a.out, "adaptive_s3fifo_test_raw_wide.csv")
+        if os.path.exists(wp):
+            aw = pd.read_csv(wp)
+            aw = aw[np.isclose(aw["size"], 0.05)][["trace"] + [c for c in aw.columns if c.startswith(("static_w", "adaptive_w"))]]
+            aw.columns = ["trace"] + [c.replace("static_w", "staticwide_w").replace("adaptive_w", "adaptivewide_w") for c in aw.columns[1:]]
+            g = g.merge(aw, left_on="file", right_on="trace", how="left", suffixes=("", "_aw"))
+        L.append(f"  same {len(g)} traces as the learned policies (5% cache, 8 per large source picked with seed 598):")
+        for k in ML + ["persist_s5", "adaptive"] + (["adaptivewide"] if "adaptivewide_w2" in g.columns else []):
+            v = []
+            for _, r in g.iterrows():
+                ws = range(1, int(r.nwin))
+                am = np.mean([1 - r[f"ARC_w{w + 1}"] for w in ws])
+                base = {"adaptive": "static", "adaptivewide": "staticwide"}.get(k, "default")
+                v.append((np.mean([1 - r[f"{base}_w{w + 1}"] for w in ws]) - np.mean([1 - r[f"{k}_w{w + 1}"] for w in ws])) / am * 100)
+            v = np.array(v)
+            mm, lo, hi = boot(v)
+            L.append(f"    {k:<11} {mm:+7.2f}% [{lo:+.2f}, {hi:+.2f}] | {int((v > 1e-9).sum())}/{int((v < -1e-9).sum())}")
     L.append("  CLOCK-Pro is run but left out: libCacheSim's implementation gives hit rates far below LRU here (0.03 against "
              "0.18 on alibabaBlock_109 at 20k blocks), which points to a problem with it at unit object sizes, not to "
              "the policy")

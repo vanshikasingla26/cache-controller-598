@@ -195,6 +195,8 @@ python -u scripts/native_rates.py --lib master --out results/real   # ~10 h
 python -u scripts/confirm_new_traces.py --traces 'data/beyond/*/*.zst' --only default,ARC,margin_s5,persist_s5,model_s5 --bin native/controller_master --tag _beyond_libmaster --out results/real
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,margin_s5,history_s5,persist_s5 --bin native/controller_master --tag _ablation_libmaster --out results/real
 python -u scripts/adaptive_s3fifo_eval.py --phase tune --out results/real && python -u scripts/adaptive_s3fifo_eval.py --phase test --out results/real && python scripts/adaptive_vs_switching.py --out results/real && python -u scripts/hybrid_eval.py --out results/real
+python -u scripts/adaptive_s3fifo_eval.py --phase tune --wide --out results/real && python -u scripts/adaptive_s3fifo_eval.py --phase test --wide --out results/real
+bash native/build.sh ml && python -u scripts/literature_baselines.py --out results/real && python -u scripts/literature_baselines.py --ml --sizes 0.05 --subset 8 --out results/real && python scripts/literature_baselines.py --summary --out results/real
 python scripts/native_analysis.py --out results/real && python scripts/baselines.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
 for o in '--rate 0.01 --tag _sens_rate0.01' '--rate 0.1 --tag _sens_rate0.1' '--cands ARC,LRU,LFU,WTinyLFU,Sieve --tag _sens_cands6' '--window 250000 --tag _sens_w250k' '--window 1000000 --tag _sens_w1m'; do python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,persist_s5,model_s5 --bin native/controller_master --out results/real $o; done
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --no-exact --bin native/controller_master --tag _new_libmaster --out results/real
@@ -892,6 +894,23 @@ family switches per trace and gains +0.93%, +1.66%, +0.93% at 1/5/10%: no better
 (+0.20, +0.10, -0.54; p 0.53, 0.84, 0.12) and with more losing traces (losses over 1%: 7, 15, 22 against 0, 5, 7).
 The family switches bring back the risk that in-place tuning removed. The practical recommendation from these data:
 tune S3-FIFO in place, do not switch families.
+
+**Wider in-place grid (`adaptive_s3fifo --wide`).** 15 settings (s in {0.01, 0.05, 0.1, 0.2, 0.4} x t in {1, 2, 3})
+instead of 8, tuned on the 38 study traces (EWMA 0.3, margin 0 at every size; study gains +1.50%, +1.23%, +0.67%) and
+frozen. On the 92 new traces: +0.82% [0.51, 1.23], +2.09% [1.46, 2.80], +1.72% [1.10, 2.42] at 1/5/10%, better on
+71, 75 and 66 traces and worse on 21, 17 and 26. This is the strongest result of the project: larger and far more
+consistent than switching whole policies (+0.81%, +1.80%, +0.94%, better on 29/48/43 traces).
+
+**Policies from the literature and the offline optimum (`scripts/literature_baselines.py`).** On the 92 new traces,
+every policy from the literature we could run loses to default S3-FIFO at every size: LIRS (-3.4%, -1.2%, -2.1%), 2Q
+(-1.1%, -1.2%, -1.1%), Hyperbolic, CAR, SLRU (-4% to -13%), QD-LP (-0.7%, -0.8%, -0.7%), S3-LRU (-1.5%, -1.4%, -1.2%)
+and ARC (-1.2%, -2.2%, -1.7%). CLOCK-Pro is left out: libCacheSim's version gives hit rates far below LRU at unit
+sizes. Belady, the offline optimum, is +16%, +26% and +27%: every online method here, ours included, closes only a
+small part of that gap. The learned policies were run on 24 of the traces at a 5% cache (they take minutes per run):
+GL-Cache -8.9%, LRB +1.4% [-0.7, 3.7], 3L-Cache +2.1% [0.0, 4.5]; on the same traces the wide adaptive S3-FIFO gives
++2.1% [0.9, 3.6], better on 21 and worse on 3 (3L-Cache 14 and 10), switching whole policies +1.0%. Run time for one
+12M-request replay (3 traces, single thread, including reading the trace): LRB 360 to 720 s, 3L-Cache 14 to 30 s,
+adaptive S3-FIFO 2 to 4 s, static S3-FIFO 1.6 to 3 s (`results/real/learned_cost.txt`).
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches

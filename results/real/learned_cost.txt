@@ -1,0 +1,1 @@
+CPU TIME FOR ONE RUN (seconds, single thread, includes reading the trace; 5% cache, up to 12M requests), median of 3 new traces: ThreeLCache 30.4, LRB 716.7, adaptive 3.7, S3FIFO 2.7
