@@ -2,3 +2,4 @@ libCacheSim-src
 controller
 controller_master
 adaptive_s3fifo
+controller_ml
