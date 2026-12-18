@@ -43,6 +43,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["tune", "test"], required=True)
     ap.add_argument("--wide", action="store_true", help="15 settings: s in {0.01,0.05,0.1,0.2,0.4} x t in {1,2,3}")
+    ap.add_argument("--wider", action="store_true", help="32 settings: s in {0.005,...,0.6} x t in {1,2,3,4}")
     ap.add_argument("--on", default="new", choices=["new", "beyond", "cp_extra"],
                     help="test traces: the 92 new block traces, or the 26 key-value/CDN/photo traces")
     ap.add_argument("--rate", type=float, default=0.05, help="shadow sampling rate (sensitivity)")
@@ -50,8 +51,8 @@ def main():
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     o = a.out
-    sx = "_wide" if a.wide else ""
-    W = (["--wide"] if a.wide else []) + (["--rate", str(a.rate)] if a.rate != 0.05 else [])
+    sx = "_wider" if a.wider else ("_wide" if a.wide else "")
+    W = (["--wider"] if a.wider else ["--wide"] if a.wide else []) + (["--rate", str(a.rate)] if a.rate != 0.05 else [])
     global WIN
     WIN = a.window
     tx = sx + ({"beyond": "_beyond", "cp_extra": "_cpextra"}.get(a.on, "")) + (f"_r{a.rate:g}" if a.rate != 0.05 else "") + \

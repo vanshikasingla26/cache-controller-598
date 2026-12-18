@@ -932,7 +932,9 @@ static S3-FIFO in our implementation (+99 ns, median; another job ran on the sec
 the median (96 MB including the 24 MB request array).
 
 **In-place tuning on the 40 extra CloudPhysics traces, and which settings it picks.** On w60-w99 (fixed library, ARC
-from `native_rates_master.csv`, frozen settings): see `results/real/adaptive_s3fifo_test_wide_cpextra.txt`. Over
+from `native_rates_master.csv`, frozen settings): +0.30% [0.08, 0.54], +0.55% [0.09, 1.03], +0.86% [0.31, 1.35] at
+1/5/10%, better on 30, 28 and 33 of 40 traces. Smaller than on the new traces, but positive at every size (the
+switching rules gained about nothing on this group). Over
 the new traces the chosen settings move away from the default most of the time: at 5% and 10% caches the smallest
 small queue (1%) is chosen in 42% and 47% of windows and a promotion threshold of 1 in 55% and 56%; at 1% the choices
 spread over all small-queue sizes. The default (s=0.1, t=2) is the choice only a small share of the time, and the

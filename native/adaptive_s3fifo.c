@@ -317,6 +317,11 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--margin")) margin = atof(argv[++i]);
     else if (!strcmp(argv[i], "--static")) { stat = 1; s0 = atof(argv[++i]); t0 = atoi(argv[++i]); }
     else if (!strcmp(argv[i], "--hybrid")) hybrid = 1;
+    else if (!strcmp(argv[i], "--wider")) {  // 32 settings: s in {0.005,...,0.6} x t in {1,2,3,4}; frequencies stop at 3, so t = 4 never promotes from the small queue (only ghost hits reach the main queue)
+      const double sv[8] = {0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6};
+      NSET = 0;
+      for (int a = 0; a < 8; a++) for (int b = 1; b <= 4; b++) { SS[NSET] = sv[a]; TT[NSET] = b; NSET++; }
+    }
     else if (!strcmp(argv[i], "--wide")) {
       const double sv[5] = {0.01, 0.05, 0.1, 0.2, 0.4};
       NSET = 0;
