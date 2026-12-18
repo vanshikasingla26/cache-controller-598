@@ -196,6 +196,9 @@ python -u scripts/confirm_new_traces.py --traces 'data/beyond/*/*.zst' --only de
 python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,margin_s5,history_s5,persist_s5 --bin native/controller_master --tag _ablation_libmaster --out results/real
 python -u scripts/adaptive_s3fifo_eval.py --phase tune --out results/real && python -u scripts/adaptive_s3fifo_eval.py --phase test --out results/real && python scripts/adaptive_vs_switching.py --out results/real && python -u scripts/hybrid_eval.py --out results/real
 python -u scripts/adaptive_s3fifo_eval.py --phase tune --wide --out results/real && python -u scripts/adaptive_s3fifo_eval.py --phase test --wide --out results/real
+for x in study new; do python -u scripts/s3fifo_static_grid.py --set $x --out results/real; done && python scripts/s3fifo_static_grid.py --summary --out results/real
+python -u scripts/adaptive_s3fifo_eval.py --phase test --wide --on beyond --out results/real
+for r in 0.01 0.1; do python -u scripts/adaptive_s3fifo_eval.py --phase test --wide --rate $r --out results/real; done && python scripts/adaptive_cost.py --out results/real
 bash native/build.sh ml && python -u scripts/literature_baselines.py --out results/real && python -u scripts/literature_baselines.py --ml --sizes 0.05 --subset 8 --out results/real && python scripts/literature_baselines.py --summary --out results/real
 python scripts/native_analysis.py --out results/real && python scripts/baselines.py --out results/real && python scripts/fig_headroom_persistence.py --out results/real
 for o in '--rate 0.01 --tag _sens_rate0.01' '--rate 0.1 --tag _sens_rate0.1' '--cands ARC,LRU,LFU,WTinyLFU,Sieve --tag _sens_cands6' '--window 250000 --tag _sens_w250k' '--window 1000000 --tag _sens_w1m'; do python -u scripts/confirm_new_traces.py --traces 'data/new/*/*.zst' --only default,ARC,persist_s5,model_s5 --bin native/controller_master --out results/real $o; done
@@ -911,6 +914,22 @@ GL-Cache -8.9%, LRB +1.4% [-0.7, 3.7], 3L-Cache +2.1% [0.0, 4.5]; on the same tr
 +2.1% [0.9, 3.6], better on 21 and worse on 3 (3L-Cache 14 and 10), switching whole policies +1.0%. Run time for one
 12M-request replay (median of 3 traces, single thread, including reading the trace): LRB 717 s, 3L-Cache 30 s,
 adaptive S3-FIFO 3.7 s, static S3-FIFO 2.7 s (`results/real/learned_cost.txt`).
+
+**In-place tuning against fixed settings (`scripts/s3fifo_static_grid.py`).** Every one of the 15 settings run as a
+fixed S3-FIFO on the study and new traces. Picking the best fixed setting on the study traces (s=0.1, t=3 at 1% and
+5%, s=0.05, t=3 at 10%) and using it on the new traces gives only +0.10%, +0.27%, +0.28%. The best fixed setting per
+trace in hindsight gives +1.04%, +2.50%, +2.71%; in-place tuning gets +0.82%, +2.09%, +1.72%, i.e. 79%, 84% and 63% of
+that without knowing the trace. The gain comes from adapting, not from a better default.
+
+**In-place tuning on key-value, CDN and photo traces.** On the 26 traces of `fetch_beyond_block.py` (frozen
+settings): +1.91% [0.20, 5.16], +1.13% [0.36, 2.14], +0.77% [0.28, 1.37], better on 18, 18 and 16 traces and worse on
+2, 2 and 5. Unlike switching whole policies, it helps there too.
+
+**Sampling and cost.** With 1% shadow sampling: +0.80%, +2.00%, +1.67%; with 10%: +0.84%, +2.08%, +1.76% (5%:
++0.82%, +2.09%, +1.72%). In-place tuning hardly depends on the sampling rate, unlike switching whole policies.
+Cost (`scripts/adaptive_cost.py`, 38 study traces, 5% cache, 3M requests): 214 against 103 ns per request for the
+static S3-FIFO in our implementation (+99 ns, median; another job ran on the second core), peak memory unchanged at
+the median (96 MB including the 24 MB request array).
 
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches

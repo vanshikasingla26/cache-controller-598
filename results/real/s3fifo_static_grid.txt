@@ -1,0 +1,13 @@
+FIXED S3-FIFO SETTINGS VS IN-PLACE TUNING (15-setting grid, own S3-FIFO). Gain over S3-FIFO(0.1,2) in % of ARC's misses, mean [95% CI] | better/worse
+  cache 1% (92 new traces; on the study traces s0.1_t3 was best at +0.52%)
+    tuned once (s0.1_t3)         +0.10% [+0.02, +0.21] | 46/46
+    best fixed (hindsight)       +1.04% [+0.72, +1.44] | 90/0
+    adaptive (in place)          +0.82% [+0.51, +1.23] | 71/21
+  cache 5% (92 new traces; on the study traces s0.1_t3 was best at +0.59%)
+    tuned once (s0.1_t3)         +0.27% [+0.04, +0.57] | 47/45
+    best fixed (hindsight)       +2.50% [+1.88, +3.22] | 90/0
+    adaptive (in place)          +2.09% [+1.46, +2.80] | 75/17
+  cache 10% (92 new traces; on the study traces s0.05_t3 was best at +0.49%)
+    tuned once (s0.05_t3)        +0.28% [-0.25, +0.83] | 41/51
+    best fixed (hindsight)       +2.71% [+2.11, +3.40] | 87/0
+    adaptive (in place)          +1.72% [+1.10, +2.42] | 66/26
