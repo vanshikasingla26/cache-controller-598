@@ -931,6 +931,13 @@ Cost (`scripts/adaptive_cost.py`, 38 study traces, 5% cache, 3M requests): 214 a
 static S3-FIFO in our implementation (+99 ns, median; another job ran on the second core), peak memory unchanged at
 the median (96 MB including the 24 MB request array).
 
+**In-place tuning on the 40 extra CloudPhysics traces, and which settings it picks.** On w60-w99 (fixed library, ARC
+from `native_rates_master.csv`, frozen settings): see `results/real/adaptive_s3fifo_test_wide_cpextra.txt`. Over
+the new traces the chosen settings move away from the default most of the time: at 5% and 10% caches the smallest
+small queue (1%) is chosen in 42% and 47% of windows and a promotion threshold of 1 in 55% and 56%; at 1% the choices
+spread over all small-queue sizes. The default (s=0.1, t=2) is the choice only a small share of the time, and the
+grid's edges are used often, so a wider grid may help further.
+
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
    the fixed one: precision 1.00, recall 0.97, mean delay 1,667 vs 1,757 accesses, and it is on for

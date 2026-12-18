@@ -43,7 +43,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["tune", "test"], required=True)
     ap.add_argument("--wide", action="store_true", help="15 settings: s in {0.01,0.05,0.1,0.2,0.4} x t in {1,2,3}")
-    ap.add_argument("--on", default="new", choices=["new", "beyond"],
+    ap.add_argument("--on", default="new", choices=["new", "beyond", "cp_extra"],
                     help="test traces: the 92 new block traces, or the 26 key-value/CDN/photo traces")
     ap.add_argument("--rate", type=float, default=0.05, help="shadow sampling rate (sensitivity)")
     ap.add_argument("--window", type=int, default=500000, help="window length (sensitivity)")
@@ -54,7 +54,7 @@ def main():
     W = (["--wide"] if a.wide else []) + (["--rate", str(a.rate)] if a.rate != 0.05 else [])
     global WIN
     WIN = a.window
-    tx = sx + ("_beyond" if a.on == "beyond" else "") + (f"_r{a.rate:g}" if a.rate != 0.05 else "") + \
+    tx = sx + ({"beyond": "_beyond", "cp_extra": "_cpextra"}.get(a.on, "")) + (f"_r{a.rate:g}" if a.rate != 0.05 else "") + \
         (f"_w{a.window // 1000}k" if a.window != 500000 else "")
     if a.phase == "tune":
         nr = pd.read_csv(os.path.join(o, "native_rates_master.csv"))
@@ -68,9 +68,21 @@ def main():
         rawp = os.path.join(o, f"adaptive_s3fifo_tune_raw{sx}.csv")
     else:
         fz = json.load(open(os.path.join(o, f"adaptive_s3fifo_frozen{sx}.json")))
-        cf = pd.read_csv(os.path.join(o, "confirm_new_traces_raw_new_libmaster.csv" if a.on == "new"
-                                      else "confirm_new_traces_raw_beyond_libmaster.csv"))
-        jobs = [(r.file, r["size"], r.capacity, r.nwin, r) for _, r in cf.iterrows()]
+        if a.on == "cp_extra":   # ARC and capacities from the fixed-library rates of native_rates.py
+            import glob
+            from scripts.policy_selection_headroom import name_of
+            files = {name_of(p_, "cp"): p_ for p_ in glob.glob("data/cp_extra/*.zst")}
+            nr = pd.read_csv(os.path.join(o, "native_rates_master.csv"))
+            nr = nr[nr.set == "cp_extra"]
+            jobs = []
+            for (t, f), g in nr.groupby(["trace", "size"]):
+                arc = g.set_index("cand").loc["ARC"]
+                jobs.append((files[t], f, g.capacity.iloc[0], g.nwin.iloc[0],
+                             pd.Series({f"ARC_w{w + 1}": arc[f"w{w + 1}"] for w in range(int(g.nwin.iloc[0]))})))
+        else:
+            cf = pd.read_csv(os.path.join(o, "confirm_new_traces_raw_new_libmaster.csv" if a.on == "new"
+                                          else "confirm_new_traces_raw_beyond_libmaster.csv"))
+            jobs = [(r.file, r["size"], r.capacity, r.nwin, r) for _, r in cf.iterrows()]
         rawp = os.path.join(o, f"adaptive_s3fifo_test_raw{tx}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], round(r["size"], 4)) for r in rows}
