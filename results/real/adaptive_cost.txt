@@ -1,0 +1,1 @@
+ADAPTIVE S3-FIFO COST (38 study traces, 5% cache, 3M requests, single thread; another job ran on the second core): static S3-FIFO 103 ns/request, adaptive 214 ns/request (median; +99 ns); peak memory 96 vs 96 MB (median, including the 24 MB request array)

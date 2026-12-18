@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <time.h>
 
 typedef struct {
@@ -376,6 +377,9 @@ int main(int argc, char **argv) {
   for (int64_t w = 0; w < nwin; w++) printf("%c%g,%d", w ? '>' : ' ', stat ? s0 : SS[plan[w]], stat ? t0 : TT[plan[w]]);
   printf("\nhr");
   for (int64_t w = 0; w < nwin; w++) printf(" %.10f", hr[w]);
-  printf("\ntime_s %.4f\nreq %ld\n", (a1.tv_sec - a0.tv_sec) + (a1.tv_nsec - a0.tv_nsec) / 1e9, (long)n);
+  struct rusage ru;
+  getrusage(RUSAGE_SELF, &ru);
+  printf("\ntime_s %.4f\nreq %ld\nmaxrss_kb %ld\n", (a1.tv_sec - a0.tv_sec) + (a1.tv_nsec - a0.tv_nsec) / 1e9, (long)n,
+         ru.ru_maxrss);
   return 0;
 }
