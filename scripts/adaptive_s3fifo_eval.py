@@ -27,12 +27,13 @@ from scripts.cost_aware_switcher import paths  # noqa: E402
 from scripts.policy_selection_headroom import boot  # noqa: E402
 
 BIN = os.path.join(os.path.dirname(__file__), "..", "native", "adaptive_s3fifo")
+WIN = 500000
 GRID = [(1.0, 0.0), (1.0, 0.5), (0.3, 0.0), (0.3, 0.5)]  # --wide uses the same grid
 SIZES = (0.01, 0.05, 0.1)
 
 
 def run(p, cap, nwin, extra):
-    out = subprocess.run([BIN, "--trace", p, "--cap", str(int(cap)), "--window", "500000", "--nwin", str(int(nwin))]
+    out = subprocess.run([BIN, "--trace", p, "--cap", str(int(cap)), "--window", str(WIN), "--nwin", str(int(nwin))]
                          + extra, capture_output=True, text=True, check=True).stdout
     d = dict(line.split(" ", 1) for line in out.splitlines())
     return d["plan"], np.array([float(x) for x in d["hr"].split()])
@@ -42,11 +43,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["tune", "test"], required=True)
     ap.add_argument("--wide", action="store_true", help="15 settings: s in {0.01,0.05,0.1,0.2,0.4} x t in {1,2,3}")
+    ap.add_argument("--on", default="new", choices=["new", "beyond"],
+                    help="test traces: the 92 new block traces, or the 26 key-value/CDN/photo traces")
+    ap.add_argument("--rate", type=float, default=0.05, help="shadow sampling rate (sensitivity)")
+    ap.add_argument("--window", type=int, default=500000, help="window length (sensitivity)")
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     o = a.out
     sx = "_wide" if a.wide else ""
-    W = ["--wide"] if a.wide else []
+    W = (["--wide"] if a.wide else []) + (["--rate", str(a.rate)] if a.rate != 0.05 else [])
+    global WIN
+    WIN = a.window
+    tx = sx + ("_beyond" if a.on == "beyond" else "") + (f"_r{a.rate:g}" if a.rate != 0.05 else "") + \
+        (f"_w{a.window // 1000}k" if a.window != 500000 else "")
     if a.phase == "tune":
         nr = pd.read_csv(os.path.join(o, "native_rates_master.csv"))
         study = set(pd.read_csv(os.path.join(o, "s3fifo_tuning_raw_avg_f0.01.csv")).trace)
@@ -59,9 +68,10 @@ def main():
         rawp = os.path.join(o, f"adaptive_s3fifo_tune_raw{sx}.csv")
     else:
         fz = json.load(open(os.path.join(o, f"adaptive_s3fifo_frozen{sx}.json")))
-        cf = pd.read_csv(os.path.join(o, "confirm_new_traces_raw_new_libmaster.csv"))
+        cf = pd.read_csv(os.path.join(o, "confirm_new_traces_raw_new_libmaster.csv" if a.on == "new"
+                                      else "confirm_new_traces_raw_beyond_libmaster.csv"))
         jobs = [(r.file, r["size"], r.capacity, r.nwin, r) for _, r in cf.iterrows()]
-        rawp = os.path.join(o, f"adaptive_s3fifo_test_raw{sx}.csv")
+        rawp = os.path.join(o, f"adaptive_s3fifo_test_raw{tx}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], round(r["size"], 4)) for r in rows}
     T0 = time.time()
@@ -111,7 +121,7 @@ def main():
         L.append(f"  frozen: {frozen}")
     txt = "\n".join(L)
     print(txt)
-    open(os.path.join(o, f"adaptive_s3fifo_{a.phase}{sx}.txt"), "w").write(txt + "\n")
+    open(os.path.join(o, f"adaptive_s3fifo_{a.phase}{tx if a.phase == 'test' else sx}.txt"), "w").write(txt + "\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,19 @@
+IN-PLACE S3-FIFO TUNING, variant beyond (wide grid, frozen settings). Gain over static S3-FIFO(0.1,2), % of ARC's misses, mean [95% CI] | better/worse | losses over 1% | changes per trace
+  cache 1% (26 traces): +1.91% [+0.20, +5.16] | 18/2 | 0 | 4.0
+      metaCDN: +0.45% over 3 traces
+      metaKV: +0.53% over 2 traces
+      tencentPhoto: +0.03% over 1 traces
+      twitter: +2.60% over 18 traces
+      wiki: +0.23% over 2 traces
+  cache 5% (26 traces): +1.13% [+0.36, +2.14] | 18/2 | 0 | 3.3
+      metaCDN: +0.48% over 3 traces
+      metaKV: +0.03% over 2 traces
+      tencentPhoto: +1.44% over 1 traces
+      twitter: +1.37% over 18 traces
+      wiki: +0.86% over 2 traces
+  cache 10% (26 traces): +0.77% [+0.28, +1.37] | 16/5 | 0 | 3.3
+      metaCDN: +0.38% over 3 traces
+      metaKV: -0.04% over 2 traces
+      tencentPhoto: +0.80% over 1 traces
+      twitter: +0.86% over 18 traces
+      wiki: +1.31% over 2 traces
