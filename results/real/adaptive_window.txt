@@ -1,0 +1,16 @@
+IN-PLACE TUNING, DECISION WINDOW LENGTH (92 new traces, wide grid, settings frozen for 500k). Gain over static S3-FIFO over requests 1M..end, % of ARC's misses, mean [95% CI] | better/worse
+  cache 1% (92 traces)
+    window  125k  +0.90% [+0.58, +1.30] | 73/19
+    window  250k  +0.88% [+0.56, +1.29] | 69/23
+    window  500k  +0.84% [+0.53, +1.25] | 71/21
+    window 1000k  +0.65% [+0.27, +1.09] | 64/28
+  cache 5% (92 traces)
+    window  125k  +2.24% [+1.60, +2.96] | 80/12
+    window  250k  +2.21% [+1.56, +2.94] | 78/14
+    window  500k  +2.21% [+1.56, +2.94] | 77/15
+    window 1000k  +1.81% [+1.10, +2.60] | 71/21
+  cache 10% (92 traces)
+    window  125k  +2.23% [+1.59, +2.97] | 76/16
+    window  250k  +2.05% [+1.38, +2.81] | 71/21
+    window  500k  +1.79% [+1.12, +2.54] | 64/28
+    window 1000k  +1.21% [+0.45, +2.02] | 57/35

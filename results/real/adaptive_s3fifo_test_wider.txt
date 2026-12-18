@@ -1,0 +1,7 @@
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (92 traces)
+    adaptive   +0.90% [+0.52, +1.35] | better/worse 70/22 | changes per trace 5.9
+  cache 5% (92 traces)
+    adaptive   +2.37% [+1.67, +3.14] | better/worse 81/11 | changes per trace 6.3
+  cache 10% (92 traces)
+    adaptive   +1.67% [+0.90, +2.47] | better/worse 71/21 | changes per trace 6.5

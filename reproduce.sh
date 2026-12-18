@@ -157,3 +157,6 @@ for f in results/real/*.txt; do
   g=$OUT/$(basename "$f")
   if [[ ! -f $g ]]; then echo "  missing  $(basename "$f")"; elif ! cmp -s "$f" "$g"; then echo "  differs  $(basename "$f")"; fi
 done
+python scripts/adaptive_window.py --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase tune --wider --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --wider --out results/real

@@ -940,6 +940,49 @@ small queue (1%) is chosen in 42% and 47% of windows and a promotion threshold o
 spread over all small-queue sizes. The default (s=0.1, t=2) is the choice only a small share of the time, and the
 grid's edges are used often, so a wider grid may help further.
 
+## In-place tuning: decision window length and a 32-setting grid
+
+Shorter decision windows help in-place tuning, mostly at 10% caches. Rule settings stay frozen for 500k windows; gains are measured over requests 1M..end so all window lengths cover the same requests.
+
+```
+IN-PLACE TUNING, DECISION WINDOW LENGTH (92 new traces, wide grid, settings frozen for 500k). Gain over static S3-FIFO over requests 1M..end, % of ARC's misses, mean [95% CI] | better/worse
+  cache 1% (92 traces)
+    window  125k  +0.90% [+0.58, +1.30] | 73/19
+    window  250k  +0.88% [+0.56, +1.29] | 69/23
+    window  500k  +0.84% [+0.53, +1.25] | 71/21
+    window 1000k  +0.65% [+0.27, +1.09] | 64/28
+  cache 5% (92 traces)
+    window  125k  +2.24% [+1.60, +2.96] | 80/12
+    window  250k  +2.21% [+1.56, +2.94] | 78/14
+    window  500k  +2.21% [+1.56, +2.94] | 77/15
+    window 1000k  +1.81% [+1.10, +2.60] | 71/21
+  cache 10% (92 traces)
+    window  125k  +2.23% [+1.59, +2.97] | 76/16
+    window  250k  +2.05% [+1.38, +2.81] | 71/21
+    window  500k  +1.79% [+1.12, +2.54] | 64/28
+    window 1000k  +1.21% [+0.45, +2.02] | 57/35
+```
+
+A wider grid (s in {0.005,0.01,0.02,0.05,0.1,0.2,0.4,0.6} x t in {1,2,3,4}), tuned on the study traces the same way (frozen: EWMA weight 0.3, margin 0 at every size). On the study traces it gave +0.85/+1.33/+0.58 against +1.50/+1.23/+0.67 for the 15-setting grid, so we kept the 15-setting grid as the main method. On the new traces:
+
+```
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (92 traces)
+    adaptive   +0.90% [+0.52, +1.35] | better/worse 70/22 | changes per trace 5.9
+  cache 5% (92 traces)
+    adaptive   +2.37% [+1.67, +3.14] | better/worse 81/11 | changes per trace 6.3
+  cache 10% (92 traces)
+    adaptive   +1.67% [+0.90, +2.47] | better/worse 71/21 | changes per trace 6.5
+```
+
+Reproduce:
+
+```
+python scripts/adaptive_window.py --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase tune --wider --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --wider --out results/real
+```
+
 ## Earlier findings (synthetic and the small CloudPhysics sample)
 1. **Synthetic, 8 held-out servers.** Adaptive detector (tuned on the 8 train servers only) matches
    the fixed one: precision 1.00, recall 0.97, mean delay 1,667 vs 1,757 accesses, and it is on for
