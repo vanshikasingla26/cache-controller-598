@@ -43,20 +43,25 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["tune", "test"], required=True)
     ap.add_argument("--wide", action="store_true", help="15 settings: s in {0.01,0.05,0.1,0.2,0.4} x t in {1,2,3}")
+    ap.add_argument("--climb", action="store_true", help="hill climbing over continuous s and t in {1,2,3}, 5 shadows")
     ap.add_argument("--wider", action="store_true", help="32 settings: s in {0.005,...,0.6} x t in {1,2,3,4}")
     ap.add_argument("--on", default="new", choices=["new", "beyond", "cp_extra"],
                     help="test traces: the 92 new block traces, or the 26 key-value/CDN/photo traces")
     ap.add_argument("--rate", type=float, default=0.05, help="shadow sampling rate (sensitivity)")
     ap.add_argument("--window", type=int, default=500000, help="window length (sensitivity)")
+    ap.add_argument("--compat", type=int, default=0,
+                    help="S3_COMPAT bits passed to adaptive_s3fifo; 7 matches libCacheSim's S3-FIFO (outputs get _lcs)")
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     o = a.out
-    sx = "_wider" if a.wider else ("_wide" if a.wide else "")
-    W = (["--wider"] if a.wider else ["--wide"] if a.wide else []) + (["--rate", str(a.rate)] if a.rate != 0.05 else [])
+    sx = "_climb" if a.climb else "_wider" if a.wider else ("_wide" if a.wide else "")
+    W = (["--climb"] if a.climb else ["--wider"] if a.wider else ["--wide"] if a.wide else []) + (["--rate", str(a.rate)] if a.rate != 0.05 else [])
+    C = ["--compat", str(a.compat)] if a.compat else []
+    cx = "_lcs" if a.compat else ""
     global WIN
     WIN = a.window
     tx = sx + ({"beyond": "_beyond", "cp_extra": "_cpextra"}.get(a.on, "")) + (f"_r{a.rate:g}" if a.rate != 0.05 else "") + \
-        (f"_w{a.window // 1000}k" if a.window != 500000 else "")
+        (f"_w{a.window // 1000}k" if a.window != 500000 else "") + cx
     if a.phase == "tune":
         nr = pd.read_csv(os.path.join(o, "native_rates_master.csv"))
         study = set(pd.read_csv(os.path.join(o, "s3fifo_tuning_raw_avg_f0.01.csv")).trace)
@@ -66,9 +71,13 @@ def main():
                 nr.groupby(["trace", "size"])]
         configs = [("static", ["--static", "0.1", "2"])] + [(f"a{al:g}_m{m:g}", ["--alpha", str(al), "--margin", str(m)] + W)
                                                             for al, m in GRID]
-        rawp = os.path.join(o, f"adaptive_s3fifo_tune_raw{sx}.csv")
+        rawp = os.path.join(o, f"adaptive_s3fifo_tune_raw{sx}{cx}.csv")
     else:
-        fz = json.load(open(os.path.join(o, f"adaptive_s3fifo_frozen{sx}.json")))
+        fzp = os.path.join(o, f"adaptive_s3fifo_frozen{sx}{cx}.json")
+        if not os.path.exists(fzp):
+            fzp = os.path.join(o, f"adaptive_s3fifo_frozen{sx}.json")
+        print("frozen settings from", fzp, flush=True)
+        fz = json.load(open(fzp))
         if a.on == "cp_extra":   # ARC and capacities from the fixed-library rates of native_rates.py
             import glob
             from scripts.policy_selection_headroom import name_of
@@ -98,7 +107,7 @@ def main():
             ("static", ["--static", "0.1", "2"]),
             ("adaptive", ["--alpha", str(fz[f"{f:g}"]["alpha"]), "--margin", str(fz[f"{f:g}"]["margin"])] + W)]
         for name, ex in cfgs:
-            plan, hr = run(p, cap, nwin, ex)
+            plan, hr = run(p, cap, nwin, ex + C)
             r[f"{name}_plan"] = plan
             r.update({f"{name}_w{w + 1}": hr[w] for w in range(int(nwin))})
         rows.append(r)
@@ -130,11 +139,11 @@ def main():
             al, mg = best[0][1:].split("_m")
             frozen[f"{f:g}"] = {"alpha": float(al), "margin": float(mg)}
     if a.phase == "tune":
-        json.dump(frozen, open(os.path.join(o, f"adaptive_s3fifo_frozen{sx}.json"), "w"), indent=1)
+        json.dump(frozen, open(os.path.join(o, f"adaptive_s3fifo_frozen{sx}{cx}.json"), "w"), indent=1)
         L.append(f"  frozen: {frozen}")
     txt = "\n".join(L)
     print(txt)
-    open(os.path.join(o, f"adaptive_s3fifo_{a.phase}{tx if a.phase == 'test' else sx}.txt"), "w").write(txt + "\n")
+    open(os.path.join(o, f"adaptive_s3fifo_{a.phase}{tx if a.phase == 'test' else sx + cx}.txt"), "w").write(txt + "\n")
 
 
 if __name__ == "__main__":

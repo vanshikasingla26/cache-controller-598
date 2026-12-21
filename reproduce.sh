@@ -160,3 +160,6 @@ done
 python scripts/adaptive_window.py --out results/real
 python scripts/adaptive_s3fifo_eval.py --phase tune --wider --out results/real
 python scripts/adaptive_s3fifo_eval.py --phase test --wider --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase tune --wide --compat 7 --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --out results/real
+python scripts/standalone_and_check.py

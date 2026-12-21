@@ -940,6 +940,56 @@ small queue (1%) is chosen in 42% and 47% of windows and a promotion threshold o
 spread over all small-queue sizes. The default (s=0.1, t=2) is the choice only a small share of the time, and the
 grid's edges are used often, so a wider grid may help further.
 
+## Checking our S3-FIFO against libCacheSim, and SIEVE and W-TinyLFU on their own
+
+In-place tuning needs an S3-FIFO whose settings can change while it runs, so `native/adaptive_s3fifo.c` has its
+own. Compared with libCacheSim's S3-FIFO at the default setting on every window of the 92 new traces, it was
+close on most traces but more than 1 point of hit rate apart on 27 of 272 trace-size pairs, and 19.6 points
+apart on CloudPhysics w50 at a 5% cache. The cause is the first fill of an empty cache: libCacheSim puts new
+blocks straight into the main queue once the small queue is full and nothing has been evicted yet, while ours
+always went through the small queue. On traces whose first blocks stay hot, that difference lasts for the
+whole run. `--compat 7` adds libCacheSim's three behaviours (bit 1: that warm-up rule, which alone explains
+the w50 gap; bit 2: a ghost of 0.9 times the cache without duplicate IDs; bit 4: libCacheSim's order of
+eviction between the two queues). With it the two agree closely:
+
+```
+C S3-FIFO, first version, vs libCacheSim S3-FIFO (s=0.1, t=2), new traces: 272 trace-sizes, 5328 windows
+  per-window |hit-rate difference|: median 0.079, 95th pct 2.813, max 40.948 points
+  per-trace mean over windows 2..n: median 0.076, max 19.623 points; over 1 point on 27
+
+C S3-FIFO, with libCacheSim's warm-up, ghost and eviction order (--compat 7), vs libCacheSim S3-FIFO (s=0.1, t=2), new traces: 272 trace-sizes, 5328 windows
+  per-window |hit-rate difference|: median 0.016, 95th pct 0.415, max 13.410 points
+  per-trace mean over windows 2..n: median 0.021, max 2.116 points; over 1 point on 1
+
+Standalone policies vs default S3-FIFO, new traces (% of ARC's misses, windows 2..n)
+  1%:  Sieve -14.80 [-23.26, -8.47] better 1/91  WTinyLFU -11.66 [-14.64, -8.81] better 7/91  ARC -1.02 [-1.66, -0.35] better 30/91
+  5%:  Sieve -14.02 [-21.34, -8.84] better 9/92  WTinyLFU -16.59 [-22.41, -11.54] better 16/92  ARC -2.21 [-4.31, -0.62] better 32/92
+  10%:  Sieve -11.79 [-18.34, -7.24] better 13/92  WTinyLFU -21.55 [-28.40, -15.68] better 15/92  ARC -1.67 [-3.14, -0.21] better 38/92
+```
+
+In-place tuning, re-run with `--compat 7` for the live cache, the static baseline and the shadows (rule
+settings re-tuned on the study traces the same way; they came out the same, EWMA weight 0.3 and margin 0):
+
+```
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (92 traces)
+    adaptive   +0.93% [+0.61, +1.33] | better/worse 74/18 | changes per trace 5.2
+  cache 5% (92 traces)
+    adaptive   +2.14% [+1.44, +2.92] | better/worse 66/26 | changes per trace 5.8
+  cache 10% (92 traces)
+    adaptive   +1.86% [+1.20, +2.62] | better/worse 66/26 | changes per trace 6.0
+```
+
+The first version's numbers (+0.82 / +2.09 / +1.72) were slightly lower; the conclusions do not change.
+
+Reproduce:
+
+```
+python scripts/adaptive_s3fifo_eval.py --phase tune --wide --compat 7 --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --out results/real
+python scripts/standalone_and_check.py
+```
+
 ## In-place tuning: decision window length and a 32-setting grid
 
 Shorter decision windows help in-place tuning, mostly at 10% caches. Rule settings stay frozen for 500k windows; gains are measured over requests 1M..end so all window lengths cover the same requests.

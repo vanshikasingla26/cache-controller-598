@@ -1,0 +1,12 @@
+C S3-FIFO, first version, vs libCacheSim S3-FIFO (s=0.1, t=2), new traces: 272 trace-sizes, 5328 windows
+  per-window |hit-rate difference|: median 0.079, 95th pct 2.813, max 40.948 points
+  per-trace mean over windows 2..n: median 0.076, max 19.623 points; over 1 point on 27
+
+C S3-FIFO, with libCacheSim's warm-up, ghost and eviction order (--compat 7), vs libCacheSim S3-FIFO (s=0.1, t=2), new traces: 272 trace-sizes, 5328 windows
+  per-window |hit-rate difference|: median 0.016, 95th pct 0.415, max 13.410 points
+  per-trace mean over windows 2..n: median 0.021, max 2.116 points; over 1 point on 1
+
+Standalone policies vs default S3-FIFO, new traces (% of ARC's misses, windows 2..n)
+  1%:  Sieve -14.80 [-23.26, -8.47] better 1/91  WTinyLFU -11.66 [-14.64, -8.81] better 7/91  ARC -1.02 [-1.66, -0.35] better 30/91
+  5%:  Sieve -14.02 [-21.34, -8.84] better 9/92  WTinyLFU -16.59 [-22.41, -11.54] better 16/92  ARC -2.21 [-4.31, -0.62] better 32/92
+  10%:  Sieve -11.79 [-18.34, -7.24] better 13/92  WTinyLFU -21.55 [-28.40, -15.68] better 15/92  ARC -1.67 [-3.14, -0.21] better 38/92
