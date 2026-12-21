@@ -990,6 +990,60 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --out resu
 python scripts/standalone_and_check.py
 ```
 
+## Decision window length with `--compat 7`
+
+`scripts/adaptive_window.py` re-run with the libCacheSim-compatible S3-FIFO (`S3_COMPAT=7`). With it, windows
+shorter than 500k add little; 1M windows lose part of the gain. (The first version showed a larger benefit from
+short windows at a 10% cache: 2.23 vs 1.79.)
+
+```
+IN-PLACE TUNING, DECISION WINDOW LENGTH (92 new traces, wide grid, settings frozen for 500k). Gain over static S3-FIFO over requests 1M..end, % of ARC's misses, mean [95% CI] | better/worse
+  cache 1% (92 traces)
+    window  125k  +1.00% [+0.68, +1.39] | 76/16
+    window  250k  +1.00% [+0.67, +1.40] | 75/17
+    window  500k  +0.96% [+0.63, +1.35] | 74/18
+    window 1000k  +0.71% [+0.32, +1.16] | 60/32
+  cache 5% (92 traces)
+    window  125k  +2.21% [+1.53, +2.98] | 68/24
+    window  250k  +2.20% [+1.50, +2.98] | 70/22
+    window  500k  +2.21% [+1.50, +2.99] | 68/24
+    window 1000k  +1.91% [+1.15, +2.76] | 64/28
+  cache 10% (92 traces)
+    window  125k  +2.07% [+1.39, +2.87] | 63/29
+    window  250k  +2.03% [+1.34, +2.82] | 66/26
+    window  500k  +1.93% [+1.24, +2.72] | 63/29
+    window 1000k  +1.54% [+0.71, +2.42] | 61/31
+```
+
+## Early lead persistence as a gate for whole-policy switching (`scripts/early_persistence.py`)
+
+Persistence measured on the first 6 windows (3M requests) of each trace, from the 17 candidates' per-window rates,
+against the persistence rule's gain on windows 7..n. The gate allows switching only above a threshold picked on
+the study traces (only 24-25 of them have more than 8 windows).
+
+```
+EARLY PERSISTENCE (first 6 windows) AS A GATE FOR WHOLE-POLICY SWITCHING. Persistence rule's gain over default S3-FIFO on windows 7..n, % of ARC's misses. Threshold picked on the study traces, applied to the new ones.
+  cache 1%: study 25 traces, new 82 traces; early persistence vs later gain on new: rho +0.27 (p 0.015)
+    threshold +0.31 (switching allowed on 45 of 82 new traces)
+    always switch +0.93% [+0.39, +1.57] | losses > 1%: 2
+    gated         +0.78% [+0.27, +1.43] | losses > 1%: 2
+  cache 5%: study 24 traces, new 83 traces; early persistence vs later gain on new: rho +0.57 (p 2.1e-08)
+    threshold +0.53 (switching allowed on 28 of 83 new traces)
+    always switch +2.10% [+1.08, +3.19] | losses > 1%: 10
+    gated         +1.88% [+1.02, +2.86] | losses > 1%: 2
+  cache 10%: study 24 traces, new 83 traces; early persistence vs later gain on new: rho +0.48 (p 4e-06)
+    threshold -0.11 (switching allowed on 62 of 83 new traces)
+    always switch +1.19% [+0.01, +2.49] | losses > 1%: 18
+    gated         +1.62% [+0.55, +2.81] | losses > 1%: 11
+```
+
+Reproduce:
+
+```
+S3_COMPAT=7 python scripts/adaptive_window.py --out results/lcs   # a copy of results/real; outputs copied back with _lcs
+python scripts/early_persistence.py
+```
+
 ## Hill climbing instead of a fixed grid (`--climb`)
 
 The 15-setting grid's edges are chosen often, so instead of a grid the climber keeps five shadows around the

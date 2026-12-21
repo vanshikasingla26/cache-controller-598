@@ -169,3 +169,5 @@ python scripts/climb_cost.py
 python scripts/switching_window.py
 python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on beyond --out results/real
 python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on cp_extra --out results/real
+S3_COMPAT=7 python scripts/adaptive_window.py --out results/lcs
+python scripts/early_persistence.py
