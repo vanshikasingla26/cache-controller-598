@@ -163,3 +163,9 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wider --out results/real
 python scripts/adaptive_s3fifo_eval.py --phase tune --wide --compat 7 --out results/real
 python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --out results/real
 python scripts/standalone_and_check.py
+python scripts/adaptive_s3fifo_eval.py --phase tune --climb --compat 7 --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --climb --compat 7 --out results/real
+python scripts/climb_cost.py
+python scripts/switching_window.py
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on beyond --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on cp_extra --out results/real

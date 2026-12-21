@@ -1,0 +1,4 @@
+S3-FIFO variants, 5% cache, 6 new traces, --compat 7: median ns per request | median peak MB
+  fixed                   169 ns | 225 MB
+  grid (15 shadows)       282 ns | 224 MB
+  climber (5 shadows)     216 ns | 225 MB

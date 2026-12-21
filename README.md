@@ -990,6 +990,106 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --out resu
 python scripts/standalone_and_check.py
 ```
 
+## Hill climbing instead of a fixed grid (`--climb`)
+
+The 15-setting grid's edges are chosen often, so instead of a grid the climber keeps five shadows around the
+live setting: (s, t), (2s, t), (s/2, t), (s, t-1) and (s, t+1), with s kept in [0.005, 0.6] and t in {1, 2, 3}.
+At each window end it moves the live cache and all five shadows to the best neighbour if it leads the centre
+(smoothed, no margin). Shadows are re-pointed in place, never rebuilt. The step (a factor of 2 in s) was fixed
+before any run; smoothing and margin were tuned on the study traces with the same grid as before. All runs use
+`--compat 7`.
+
+```
+ADAPTIVE S3-FIFO (tune phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (38 traces)
+    a1_m0      +1.49% [+0.79, +2.33] | better/worse 27/11 | changes per trace 8.6
+    a1_m0.5    +1.10% [+0.49, +1.80] | better/worse 17/7 | changes per trace 2.0
+    a0.3_m0    +1.48% [+0.77, +2.31] | better/worse 27/11 | changes per trace 8.2
+    a0.3_m0.5  +0.98% [+0.42, +1.64] | better/worse 16/4 | changes per trace 1.1
+  cache 5% (38 traces)
+    a1_m0      +1.22% [+0.49, +2.08] | better/worse 30/8 | changes per trace 8.9
+    a1_m0.5    +0.84% [+0.28, +1.45] | better/worse 23/8 | changes per trace 2.8
+    a0.3_m0    +1.22% [+0.49, +2.08] | better/worse 30/8 | changes per trace 8.8
+    a0.3_m0.5  +0.67% [+0.26, +1.16] | better/worse 19/5 | changes per trace 1.3
+  cache 10% (38 traces)
+    a1_m0      +0.48% [-0.47, +1.28] | better/worse 28/10 | changes per trace 9.4
+    a1_m0.5    +0.10% [-0.53, +0.61] | better/worse 21/13 | changes per trace 3.8
+    a0.3_m0    +0.52% [-0.35, +1.29] | better/worse 29/9 | changes per trace 8.9
+    a0.3_m0.5  +0.08% [-0.29, +0.41] | better/worse 16/6 | changes per trace 1.6
+  frozen: {'0.01': {'alpha': 1.0, 'margin': 0.0}, '0.05': {'alpha': 1.0, 'margin': 0.0}, '0.1': {'alpha': 0.3, 'margin': 0.0}}
+```
+
+New traces:
+
+```
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (92 traces)
+    adaptive   +0.96% [+0.60, +1.38] | better/worse 72/20 | changes per trace 10.2
+  cache 5% (92 traces)
+    adaptive   +2.02% [+1.37, +2.74] | better/worse 70/22 | changes per trace 11.0
+  cache 10% (92 traces)
+    adaptive   +1.72% [+1.07, +2.48] | better/worse 67/25 | changes per trace 10.8
+1%: climber minus grid +0.02 (Wilcoxon p 0.27), climber better on 40/92; s chosen: below 0.01 in 7% of windows, above 0.4 in 10%, median 0.1
+5%: climber minus grid -0.12 (Wilcoxon p 0.17), climber better on 42/92; s chosen: below 0.01 in 7% of windows, above 0.4 in 7%, median 0.1
+10%: climber minus grid -0.14 (Wilcoxon p 0.44), climber better on 43/92; s chosen: below 0.01 in 8% of windows, above 0.4 in 8%, median 0.1
+```
+
+It is as good as the grid (no paired difference is significant) with a third of the shadows, and cheaper:
+
+```
+S3-FIFO variants, 5% cache, 6 new traces, --compat 7: median ns per request | median peak MB
+  fixed                   169 ns | 225 MB
+  grid (15 shadows)       282 ns | 224 MB
+  climber (5 shadows)     216 ns | 225 MB
+```
+
+## Decision window length: in-place tuning vs whole-policy switching
+
+`scripts/switching_window.py` scores the persistence rule's runs with 250k, 500k and 1M windows over the same
+requests (1M..end), like `scripts/adaptive_window.py` does for in-place tuning. For switching, window length
+makes no consistent difference; for in-place tuning, shorter windows help at 5 and 10% caches.
+
+```
+Persistence rule (frozen settings) with different decision windows, new traces. Gain over default S3-FIFO
+over requests 1M..end, % of ARC's misses over the same requests: mean [95% CI] | better/worse | switches
+  cache 1%:  250k +0.68 [+0.10, +1.30] 31/19 sw 1.2  500k +0.83 [+0.40, +1.35] 29/11 sw 0.7  1000k +0.80 [+0.38, +1.33] 24/9 sw 0.5
+  cache 5%:  250k +1.74 [+0.79, +2.81] 47/31 sw 2.5  500k +1.85 [+0.86, +2.91] 48/26 sw 1.5  1000k +1.55 [+0.68, +2.51] 39/19 sw 1.0
+  cache 10%:  250k +1.17 [+0.24, +2.20] 46/33 sw 2.5  500k +0.96 [-0.03, +2.00] 41/28 sw 1.6  1000k +1.27 [+0.32, +2.31] 38/19 sw 1.0
+```
+
+## In-place tuning with `--compat 7` on the other trace sets
+
+```
+key-value, CDN and photo traces:
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (26 traces)
+    adaptive   +2.00% [+0.23, +5.39] | better/worse 19/1 | changes per trace 3.8
+  cache 5% (26 traces)
+    adaptive   +1.23% [+0.40, +2.32] | better/worse 16/5 | changes per trace 4.2
+  cache 10% (26 traces)
+    adaptive   +1.00% [+0.45, +1.63] | better/worse 17/4 | changes per trace 3.8
+
+40 extra CloudPhysics traces:
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (40 traces)
+    adaptive   +0.35% [+0.16, +0.57] | better/worse 29/11 | changes per trace 3.4
+  cache 5% (40 traces)
+    adaptive   +0.76% [+0.27, +1.27] | better/worse 32/8 | changes per trace 3.8
+  cache 10% (40 traces)
+    adaptive   +1.29% [-0.01, +3.42] | better/worse 26/14 | changes per trace 4.0
+```
+
+Reproduce:
+
+```
+python scripts/adaptive_s3fifo_eval.py --phase tune --climb --compat 7 --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --climb --compat 7 --out results/real
+python scripts/climb_cost.py
+python scripts/switching_window.py
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on beyond --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on cp_extra --out results/real
+```
+
 ## In-place tuning: decision window length and a 32-setting grid
 
 Shorter decision windows help in-place tuning, mostly at 10% caches. Rule settings stay frozen for 500k windows; gains are measured over requests 1M..end so all window lengths cover the same requests.

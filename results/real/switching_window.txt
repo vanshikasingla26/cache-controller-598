@@ -1,0 +1,5 @@
+Persistence rule (frozen settings) with different decision windows, new traces. Gain over default S3-FIFO
+over requests 1M..end, % of ARC's misses over the same requests: mean [95% CI] | better/worse | switches
+  cache 1%:  250k +0.68 [+0.10, +1.30] 31/19 sw 1.2  500k +0.83 [+0.40, +1.35] 29/11 sw 0.7  1000k +0.80 [+0.38, +1.33] 24/9 sw 0.5
+  cache 5%:  250k +1.74 [+0.79, +2.81] 47/31 sw 2.5  500k +1.85 [+0.86, +2.91] 48/26 sw 1.5  1000k +1.55 [+0.68, +2.51] 39/19 sw 1.0
+  cache 10%:  250k +1.17 [+0.24, +2.20] 46/33 sw 2.5  500k +0.96 [-0.03, +2.00] 41/28 sw 1.6  1000k +1.27 [+0.32, +2.31] 38/19 sw 1.0
