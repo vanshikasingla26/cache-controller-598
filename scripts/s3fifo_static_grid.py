@@ -31,6 +31,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", choices=["study", "new"])
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--shard", default="0/1", help="i/n: run every n-th job starting at i (raw file gets _i)")
     ap.add_argument("--out", default="results/real")
     a = ap.parse_args()
     o = a.out
@@ -43,7 +44,9 @@ def main():
             tr = pd.read_csv(os.path.join(o, "confirm_new_traces_raw_new_libmaster.csv"))
             jobs = [(r.file, r.file, r["size"], r.nwin) for _, r in tr.iterrows()]
             caps = tr.set_index(["file", "size"]).capacity
-        rawp = os.path.join(o, f"s3fifo_static_grid_{a.set}.csv")
+        si, sn = map(int, a.shard.split("/"))
+        jobs = jobs[si::sn]
+        rawp = os.path.join(o, f"s3fifo_static_grid_{a.set}.csv" if sn == 1 else f"s3fifo_static_grid_{a.set}_{si}.csv")
         rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
         done = {(r["trace"], round(r["size"], 4)) for r in rows}
         T0 = time.time()
@@ -52,17 +55,21 @@ def main():
                 continue
             cap = int(caps.loc[(key, f)])
             r = {"trace": key, "size": f, "nwin": nw}
+            out = subprocess.run([BIN, "--trace", p, "--cap", str(cap), "--window", "500000", "--nwin", str(int(nw)),
+                                  "--static-wide"], capture_output=True, text=True, check=True).stdout  # all 15 in one pass
+            d = dict(line.split(" ", 1) for line in out.splitlines())
             for s, t in GRID:
-                out = subprocess.run([BIN, "--trace", p, "--cap", str(cap), "--window", "500000", "--nwin", str(int(nw)),
-                                      "--static", str(s), str(t)], capture_output=True, text=True, check=True).stdout
-                hr = [float(x) for x in dict(line.split(" ", 1) for line in out.splitlines())["hr"].split()]
+                hr = [float(x) for x in d[f"hr_{s:g},{t}"].split()]
                 r.update({f"s{s:g}_t{t}_w{w + 1}": v for w, v in enumerate(hr)})
             rows.append(r)
             pd.DataFrame(rows).to_csv(rawp, index=False)
             print(f"  {key} {f:.0%} ({(time.time() - T0) / 60:.1f} min)", flush=True)
     if a.summary:
-        st = pd.read_csv(os.path.join(o, "s3fifo_static_grid_study.csv"))
-        nw_ = pd.read_csv(os.path.join(o, "s3fifo_static_grid_new.csv"))
+        def load(name):
+            parts = [os.path.join(o, x) for x in sorted(os.listdir(o)) if x.startswith(f"s3fifo_static_grid_{name}") and x.endswith(".csv")]
+            return pd.concat([pd.read_csv(x) for x in parts]).drop_duplicates(["trace", "size"])
+        st = load("study")
+        nw_ = load("new")
         tune_s = pd.read_csv(os.path.join(o, "adaptive_s3fifo_tune_raw_wide.csv"))
         test = pd.read_csv(os.path.join(o, "adaptive_s3fifo_test_raw_wide.csv"))
 

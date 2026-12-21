@@ -392,11 +392,11 @@ int main(int argc, char **argv) {
   int64_t window = 500000, nwin = 24;
   double rate = 0.05, alpha = 0.3, margin = 0.0, s0 = 0.1;
   int t0 = 2, stat = 0, hybrid = 0;
-  int climb = 0; double step = 2.0;
+  int climb = 0; double step = 2.0; int compat_set = 0; int static_wide = 0;
   double palpha = 0.3, pmargin = 0.5;
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--trace")) trace = argv[++i];
-    else if (!strcmp(argv[i], "--compat")) COMPAT = atoi(argv[++i]);
+    else if (!strcmp(argv[i], "--compat")) { COMPAT = atoi(argv[++i]); compat_set = 1; }
     else if (!strcmp(argv[i], "--cap")) cap = strtoull(argv[++i], NULL, 10);
     else if (!strcmp(argv[i], "--window")) window = atoll(argv[++i]);
     else if (!strcmp(argv[i], "--nwin")) nwin = atoll(argv[++i]);
@@ -406,6 +406,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--static")) { stat = 1; s0 = atof(argv[++i]); t0 = atoi(argv[++i]); }
     else if (!strcmp(argv[i], "--hybrid")) hybrid = 1;
     else if (!strcmp(argv[i], "--climb")) climb = 1;
+    else if (!strcmp(argv[i], "--static-wide")) static_wide = 1;
     else if (!strcmp(argv[i], "--step")) step = atof(argv[++i]);
     else if (!strcmp(argv[i], "--wider")) {  // 32 settings: s in {0.005,...,0.6} x t in {1,2,3,4}; frequencies stop at 3, so t = 4 never promotes from the small queue (only ghost hits reach the main queue)
       const double sv[8] = {0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6};
@@ -422,6 +423,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--hashpower")) HP = atoi(argv[++i]);
   }
   if (!trace || !cap) { fprintf(stderr, "usage: --trace F --cap N [--static s t]\n"); return 1; }
+  if (getenv("S3_COMPAT") && !compat_set) COMPAT = atoi(getenv("S3_COMPAT"));  // lets scripts run in libCacheSim-compatible mode
   reader_init_param_t rp = default_reader_init_params();
   rp.ignore_obj_size = true;
   rp.cap_at_n_req = window * nwin;
@@ -433,6 +435,24 @@ int main(int argc, char **argv) {
   close_trace(rd);
   n = got; nwin = n / window;
   if (hybrid) return hybrid_main(ids, n, window, nwin, cap, rate, alpha, palpha, pmargin);
+  if (static_wide) {  // every setting of the 15-setting grid as a fixed S3-FIFO, in one pass over the trace
+    const double sv[5] = {0.01, 0.05, 0.1, 0.2, 0.4};
+    s3_t *cs = malloc(sizeof(s3_t) * 15);
+    for (int a = 0; a < 5; a++) for (int b = 1; b <= 3; b++) s3_init(&cs[a * 3 + b - 1], cap, sv[a], b);
+    double *hw = calloc(15 * nwin, sizeof(double));
+    for (int64_t w = 0; w < nwin; w++) {
+      int64_t h[15] = {0};
+      for (int64_t i = w * window; i < (w + 1) * window; i++)
+        for (int k = 0; k < 15; k++) h[k] += s3_get(&cs[k], ids[i]);
+      for (int k = 0; k < 15; k++) hw[k * nwin + w] = (double)h[k] / window;
+    }
+    for (int k = 0; k < 15; k++) {
+      printf("hr_%g,%d", sv[k / 3], k % 3 + 1);
+      for (int64_t w = 0; w < nwin; w++) printf(" %.10f", hw[k * nwin + w]);
+      printf("\n");
+    }
+    return 0;
+  }
   if (climb) return climb_main(ids, n, window, nwin, cap, rate, alpha, margin, step);
 
   s3_t live; s3_init(&live, cap, s0, t0);

@@ -225,3 +225,4 @@ data/
 # output of reproduce.sh
 results/repro*/
 results/real/logs/
+results/lcs/

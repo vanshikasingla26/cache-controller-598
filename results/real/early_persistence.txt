@@ -1,0 +1,13 @@
+EARLY PERSISTENCE (first 6 windows) AS A GATE FOR WHOLE-POLICY SWITCHING. Persistence rule's gain over default S3-FIFO on windows 7..n, % of ARC's misses. Threshold picked on the study traces, applied to the new ones.
+  cache 1%: study 25 traces, new 82 traces; early persistence vs later gain on new: rho +0.27 (p 0.015)
+    threshold +0.31 (switching allowed on 45 of 82 new traces)
+    always switch +0.93% [+0.39, +1.57] | losses > 1%: 2
+    gated         +0.78% [+0.27, +1.43] | losses > 1%: 2
+  cache 5%: study 24 traces, new 83 traces; early persistence vs later gain on new: rho +0.57 (p 2.1e-08)
+    threshold +0.53 (switching allowed on 28 of 83 new traces)
+    always switch +2.10% [+1.08, +3.19] | losses > 1%: 10
+    gated         +1.88% [+1.02, +2.86] | losses > 1%: 2
+  cache 10%: study 24 traces, new 83 traces; early persistence vs later gain on new: rho +0.48 (p 4e-06)
+    threshold -0.11 (switching allowed on 62 of 83 new traces)
+    always switch +1.19% [+0.01, +2.49] | losses > 1%: 18
+    gated         +1.62% [+0.55, +2.81] | losses > 1%: 11
