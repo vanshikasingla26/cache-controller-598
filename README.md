@@ -990,6 +990,84 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --out resu
 python scripts/standalone_and_check.py
 ```
 
+## Fixed settings, sampling rate and the hybrid with `--compat 7`
+
+The remaining in-place checks re-run with the libCacheSim-compatible S3-FIFO. `results/lcs` is a copy of
+`results/real` in which the `_lcs` files take the place of the first-version ones; outputs were copied back here
+with an `_lcs` suffix.
+
+```
+FIXED S3-FIFO SETTINGS VS IN-PLACE TUNING (15-setting grid, own S3-FIFO). Gain over S3-FIFO(0.1,2) in % of ARC's misses, mean [95% CI] | better/worse
+  cache 1% (92 new traces; on the study traces s0.1_t3 was best at +0.43%)
+    tuned once (s0.1_t3)         +0.11% [+0.03, +0.22] | 51/40
+    best fixed (hindsight)       +1.09% [+0.78, +1.48] | 91/0
+    adaptive (in place)          +0.93% [+0.62, +1.33] | 74/18
+  cache 5% (92 new traces; on the study traces s0.1_t3 was best at +0.82%)
+    tuned once (s0.1_t3)         +0.34% [+0.09, +0.66] | 43/49
+    best fixed (hindsight)       +2.64% [+1.98, +3.40] | 89/0
+    adaptive (in place)          +2.14% [+1.45, +2.93] | 66/26
+  cache 10% (92 new traces; on the study traces s0.05_t3 was best at +0.75%)
+    tuned once (s0.05_t3)        +0.20% [-0.39, +0.78] | 53/39
+    best fixed (hindsight)       +2.66% [+2.04, +3.39] | 88/0
+    adaptive (in place)          +1.86% [+1.21, +2.61] | 66/26
+```
+
+```
+1% shadows:
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (92 traces)
+    adaptive   +0.92% [+0.60, +1.30] | better/worse 71/21 | changes per trace 5.8
+  cache 5% (92 traces)
+    adaptive   +2.12% [+1.44, +2.91] | better/worse 71/21 | changes per trace 6.0
+  cache 10% (92 traces)
+    adaptive   +1.84% [+1.18, +2.60] | better/worse 63/29 | changes per trace 6.4
+
+10% shadows:
+ADAPTIVE S3-FIFO (test phase). Gain over static S3-FIFO(0.1,2), same implementation, % of ARC's misses
+  cache 1% (92 traces)
+    adaptive   +0.95% [+0.63, +1.34] | better/worse 76/16 | changes per trace 4.8
+  cache 5% (92 traces)
+    adaptive   +2.15% [+1.46, +2.92] | better/worse 68/24 | changes per trace 5.4
+  cache 10% (92 traces)
+    adaptive   +1.85% [+1.20, +2.61] | better/worse 66/26 | changes per trace 6.0
+```
+
+```
+HYBRID CONTROLLER (in-place S3-FIFO tuning + persistent family switches), 92 new traces, fixed library, frozen settings. Gain over static S3-FIFO in % of ARC's misses, mean [95% CI] | better/worse | losses over 1%
+  cache 1% (92 traces; family switches per trace 0.33)
+    hybrid     +0.92% [+0.50, +1.43] | 62/30 | 2
+    adaptive   +0.73% [+0.42, +1.12] | 60/29 | 0
+    switching  +0.81% [+0.39, +1.32] | 29/11 | 1
+    hybrid minus adaptive: +0.20 (39/53, Wilcoxon p 0.626)
+    hybrid minus switching: +0.12 (56/36, Wilcoxon p 0.033)
+  cache 5% (92 traces; family switches per trace 0.92)
+    hybrid     +2.07% [+1.11, +3.15] | 61/31 | 14
+    adaptive   +1.56% [+0.95, +2.26] | 67/24 | 5
+    switching  +1.80% [+0.85, +2.84] | 48/26 | 17
+    hybrid minus adaptive: +0.51 (47/45, Wilcoxon p 0.409)
+    hybrid minus switching: +0.26 (53/39, Wilcoxon p 0.237)
+  cache 10% (92 traces; family switches per trace 0.89)
+    hybrid     +1.74% [+0.92, +2.64] | 65/27 | 14
+    adaptive   +1.47% [+0.88, +2.16] | 67/25 | 7
+    switching  +0.94% [-0.02, +1.96] | 43/26 | 15
+    hybrid minus adaptive: +0.27 (51/41, Wilcoxon p 0.146)
+    hybrid minus switching: +0.81 (54/38, Wilcoxon p 0.002)
+```
+("adaptive" in the hybrid table is the first, 8-setting version from the first implementation, kept as it was.)
+
+Reproduce:
+
+```
+cp -r results/real results/lcs   # then copy each *_lcs file over its first-version name
+S3_COMPAT=7 python scripts/s3fifo_static_grid.py --set study --out results/lcs
+S3_COMPAT=7 python scripts/s3fifo_static_grid.py --set new --shard 0/2 --out results/lcs
+S3_COMPAT=7 python scripts/s3fifo_static_grid.py --set new --shard 1/2 --out results/lcs
+S3_COMPAT=7 python scripts/s3fifo_static_grid.py --summary --out results/lcs
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --rate 0.01 --out results/real
+python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --rate 0.1 --out results/real
+S3_COMPAT=7 python scripts/hybrid_eval.py --out results/lcs
+```
+
 ## Decision window length with `--compat 7`
 
 `scripts/adaptive_window.py` re-run with the libCacheSim-compatible S3-FIFO (`S3_COMPAT=7`). With it, windows
