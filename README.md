@@ -1163,6 +1163,60 @@ S3_COMPAT=7 python scripts/adaptive_window.py --out results/lcs   # a copy of re
 python scripts/early_persistence.py
 ```
 
+## Predicting from the start of a trace whether switching will pay (`scripts/persistence_prediction.py`)
+
+Early lead persistence against cheap workload features (`native/trace_features.c`, one pass over the first 3M
+requests: unique ratio, one-hit share, popularity skew, sequential share, first-access share, overlap between
+consecutive windows, reuse-gap histogram and how these move between windows), with a gradient-boosted model.
+The behavioural signal predicts best on its own; the model on features plus early persistence is most useful as a
+gate, cutting large losses without lowering the mean. Needs the study traces (`python scripts/fetch_study_traces.py`).
+
+```
+PREDICTING WHETHER SWITCHING PAYS, from the first 6 windows. 321 trace-size pairs (108 traces). Target: persistence rule's gain on windows 7..n, % of ARC's misses.
+  A. leave-one-source-out, Spearman rho between predicted and actual gain:
+    early persistence  1% +0.34 (p 0.00041)  5% +0.56 (p 4e-10)  10% +0.50 (p 5.4e-08)  | all +0.47
+    features           1% +0.09 (p 0.37)  5% +0.31 (p 0.0013)  10% +0.17 (p 0.087)  | all +0.19
+    features + early   1% +0.19 (p 0.049)  5% +0.46 (p 7.3e-07)  10% +0.30 (p 0.0016)  | all +0.33
+  B. trained on the study traces (73 pairs), switching allowed on new traces where the predicted gain > 0:
+    features           1%: allowed on 69/82 | gated +0.85 [+0.31, +1.49] losses>1% 2 | always +0.93 losses>1% 2
+    features           5%: allowed on 67/83 | gated +2.12 [+1.11, +3.21] losses>1% 6 | always +2.10 losses>1% 10
+    features           10%: allowed on 29/83 | gated +0.64 [+0.13, +1.21] losses>1% 3 | always +1.19 losses>1% 18
+    features + early   1%: allowed on 66/82 | gated +0.92 [+0.39, +1.57] losses>1% 2 | always +0.93 losses>1% 2
+    features + early   5%: allowed on 59/83 | gated +2.07 [+1.19, +3.07] losses>1% 4 | always +2.10 losses>1% 10
+    features + early   10%: allowed on 32/83 | gated +1.19 [+0.53, +1.96] losses>1% 5 | always +1.19 losses>1% 18
+  most used inputs (all data): early 0.29, gap17 0.07, sd_overlap_prev 0.07, gap5 0.06, size 0.06, overlap_prev 0.06
+```
+
+## Gating the hybrid with the early prediction (`scripts/gated_hybrid.py`)
+
+Per trace, after the first 6 windows: run the hybrid (in-place tuning plus family switches) if the model trained on
+the study traces predicts that switching pays, otherwise in-place tuning alone. Scored on windows 7..n only. The gate
+removes most of the hybrid's large losses, but the result is not clearly better than in-place tuning alone.
+
+```
+GATED HYBRID on the new traces (83 traces with all runs and more than 8 windows), windows 7..n. Gain over static S3-FIFO in % of ARC's misses: mean [95% CI] | losses over 1%
+  cache 1% (82 traces; gate picks the hybrid on 66)
+    in-place only  +1.09 [+0.68, +1.63] | 0
+    hybrid always  +1.15 [+0.63, +1.78] | 0
+    gated          +1.20 [+0.68, +1.83] | 0
+  cache 5% (83 traces; gate picks the hybrid on 59)
+    in-place only  +2.36 [+1.62, +3.18] | 1
+    hybrid always  +2.08 [+1.12, +3.11] | 8
+    gated          +2.30 [+1.45, +3.25] | 6
+  cache 10% (83 traces; gate picks the hybrid on 32)
+    in-place only  +2.18 [+1.37, +3.12] | 7
+    hybrid always  +1.63 [+0.52, +2.87] | 15
+    gated          +2.33 [+1.48, +3.31] | 7
+```
+
+Reproduce:
+
+```
+python scripts/fetch_study_traces.py
+python scripts/persistence_prediction.py
+python scripts/gated_hybrid.py
+```
+
 ## Hill climbing instead of a fixed grid (`--climb`)
 
 The 15-setting grid's edges are chosen often, so instead of a grid the climber keeps five shadows around the

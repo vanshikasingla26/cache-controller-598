@@ -174,3 +174,6 @@ python scripts/early_persistence.py
 python -u scripts/wtinylfu_eval.py --shard 0/2
 python -u scripts/wtinylfu_eval.py --shard 1/2
 python scripts/wtinylfu_eval.py --summary
+python scripts/fetch_study_traces.py
+python scripts/persistence_prediction.py
+python scripts/gated_hybrid.py
