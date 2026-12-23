@@ -1,0 +1,22 @@
+IN-PLACE TUNING OF W-TINYLFU'S WINDOW, new traces. % of ARC's misses, windows 2..n: mean [95% CI] | better/worse
+  cache 1% (90 traces)
+    shadows vs fixed W-TinyLFU             +4.11 [+3.13, +5.16] | 76/14
+    climb vs fixed W-TinyLFU               +2.48 [+1.60, +3.40] | 58/32
+    fixed W-TinyLFU vs default S3-FIFO     -4.20 [-5.24, -3.15] | 9/81
+    shadows W-TinyLFU vs default S3-FIFO   -0.09 [-0.71, +0.56] | 32/58
+    in-place S3-FIFO vs default S3-FIFO    +0.92 [+0.59, +1.34] | 72/18
+    windows chosen by the shadows: median 0.2, at 1% or less in 12% of decisions, at 20% or more in 55%
+  cache 5% (91 traces)
+    shadows vs fixed W-TinyLFU             +4.97 [+3.26, +6.98] | 71/19
+    climb vs fixed W-TinyLFU               +1.38 [+0.29, +2.60] | 56/35
+    fixed W-TinyLFU vs default S3-FIFO     -5.09 [-7.14, -3.17] | 21/70
+    shadows W-TinyLFU vs default S3-FIFO   -0.12 [-1.27, +1.05] | 42/49
+    in-place S3-FIFO vs default S3-FIFO    +2.10 [+1.41, +2.89] | 65/26
+    windows chosen by the shadows: median 0.1, at 1% or less in 20% of decisions, at 20% or more in 42%
+  cache 10% (91 traces)
+    shadows vs fixed W-TinyLFU             +5.69 [+3.50, +8.21] | 57/34
+    climb vs fixed W-TinyLFU               +2.42 [+1.02, +4.00] | 51/40
+    fixed W-TinyLFU vs default S3-FIFO     -6.53 [-8.68, -4.50] | 20/71
+    shadows W-TinyLFU vs default S3-FIFO   -0.83 [-2.04, +0.42] | 39/52
+    in-place S3-FIFO vs default S3-FIFO    +1.84 [+1.16, +2.59] | 65/26
+    windows chosen by the shadows: median 0.1, at 1% or less in 24% of decisions, at 20% or more in 48%

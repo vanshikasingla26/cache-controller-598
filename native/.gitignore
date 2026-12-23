@@ -3,3 +3,9 @@ controller
 controller_master
 adaptive_s3fifo
 controller_ml
+s3fifo_bytes
+lcs_bytes
+blockcache
+blockcache_mt
+trace_features
+adaptive_wtinylfu

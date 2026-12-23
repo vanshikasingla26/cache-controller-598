@@ -171,3 +171,6 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on beyon
 python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --on cp_extra --out results/real
 S3_COMPAT=7 python scripts/adaptive_window.py --out results/lcs
 python scripts/early_persistence.py
+python -u scripts/wtinylfu_eval.py --shard 0/2
+python -u scripts/wtinylfu_eval.py --shard 1/2
+python scripts/wtinylfu_eval.py --summary
