@@ -1,0 +1,7 @@
+MULTI-THREADED LIVE BLOCK CACHE (4 traces, 5% cache, first 3M requests, one lock, disk reads outside it). Median over traces.
+  threads | fixed req/s | tuned req/s | tuned/fixed | fixed p99 us | tuned p99 us | hit fixed | hit tuned
+        1 |       35354 |       35402 |       1.010 |          158 |          158 | 0.3355 | 0.3554
+        2 |       56616 |       56246 |       0.993 |          185 |          185 | 0.3355 | 0.3554
+        4 |       85711 |       85305 |       1.000 |          224 |          262 | 0.3355 | 0.3554
+        8 |      130258 |      118525 |       0.939 |          316 |          371 | 0.3355 | 0.3554
+       16 |      160680 |      151424 |       0.967 |          524 |          524 | 0.3355 | 0.3554

@@ -1094,6 +1094,39 @@ dd if=/dev/urandom of=/home/claude/backing.bin bs=1M count=1024
 python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 12000000
 ```
 
+With only the first 3M requests (6 windows, most of them warm-up) the gains are smaller:
+
+```
+LIVE BLOCK CACHE (12 new traces, 5% cache, first 3M requests, 4 KB blocks, O_DIRECT reads from a 1 GB file). Tuned in place vs fixed S3-FIFO(0.1,2): mean [95% CI] | tuned better/worse
+  disk reads saved (%)         +2.34 [-0.92, +6.96] | 7/5
+  throughput change (%)        +4.55 [+0.13, +9.97] | 8/4
+  hit ratio change (points)    +0.48 [-0.63, +1.74] | 7/5
+  p50 latency change (us)      -0.01 [-0.02, +0.00] | 1/0
+  p99 latency change (us)      +0.94 [-6.79, +9.60] | 1/1
+  time in shadows and decisions: median 151 ns per request; fixed cache median 57755 req/s, p50 1.0 us
+```
+
+With many threads (`native/blockcache_mt.c`: one lock over the cache metadata and the shadows, disk reads outside it,
+a block being read is never evicted and other threads wait for it). On this machine the disk was fast enough for the
+single lock to matter at 8 and 16 threads, where tuning cost 3 to 6% of throughput; at 1 to 4 threads it cost nothing
+measurable. (On an earlier, slower disk the ratio stayed between 0.98 and 1.08 at every thread count.) Taking the
+shadow updates out of the lock, or sharding the cache, are the obvious fixes.
+
+```
+MULTI-THREADED LIVE BLOCK CACHE (4 traces, 5% cache, first 3M requests, one lock, disk reads outside it). Median over traces.
+  threads | fixed req/s | tuned req/s | tuned/fixed | fixed p99 us | tuned p99 us | hit fixed | hit tuned
+        1 |       35354 |       35402 |       1.010 |          158 |          158 | 0.3355 | 0.3554
+        2 |       56616 |       56246 |       0.993 |          185 |          185 | 0.3355 | 0.3554
+        4 |       85711 |       85305 |       1.000 |          224 |          262 | 0.3355 | 0.3554
+        8 |      130258 |      118525 |       0.939 |          316 |          371 | 0.3355 | 0.3554
+       16 |      160680 |      151424 |       0.967 |          524 |          524 | 0.3355 | 0.3554
+```
+
+```
+python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 3000000
+python -u scripts/blockcache_mt_eval.py --backing /home/claude/backing.bin
+```
+
 ## Real object sizes and byte hit ratio (`native/s3fifo_bytes.c`, `scripts/bytes_eval.py`)
 
 A byte-size version of our S3-FIFO with in-place tuning (`native/s3fifo_bytes.c`), checked against libCacheSim's
