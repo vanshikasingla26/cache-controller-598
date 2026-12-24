@@ -180,3 +180,6 @@ python scripts/gated_hybrid.py
 python -u scripts/bytes_eval.py --set beyond --shard 0/2
 python -u scripts/bytes_eval.py --set beyond --shard 1/2
 python scripts/bytes_eval.py --summary --set beyond
+python -u scripts/bytes_eval.py --set new --shard 0/2
+python -u scripts/bytes_eval.py --set new --shard 1/2
+python scripts/bytes_eval.py --summary --set new
