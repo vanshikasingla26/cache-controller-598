@@ -177,3 +177,6 @@ python scripts/wtinylfu_eval.py --summary
 python scripts/fetch_study_traces.py
 python scripts/persistence_prediction.py
 python scripts/gated_hybrid.py
+python -u scripts/bytes_eval.py --set beyond --shard 0/2
+python -u scripts/bytes_eval.py --set beyond --shard 1/2
+python scripts/bytes_eval.py --summary --set beyond

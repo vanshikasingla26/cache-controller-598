@@ -1068,6 +1068,38 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --rate 0.1
 S3_COMPAT=7 python scripts/hybrid_eval.py --out results/lcs
 ```
 
+## Real object sizes and byte hit ratio (`native/s3fifo_bytes.c`, `scripts/bytes_eval.py`)
+
+A byte-size version of our S3-FIFO with in-place tuning (`native/s3fifo_bytes.c`), checked against libCacheSim's
+S3-FIFO with object sizes through a small reference runner (`native/lcs_bytes.c`). Caches are 1, 5 and 10% of the
+unique bytes in the replayed part. The tuner's settings are the ones frozen for unit sizes (15-setting grid, EWMA
+0.3, margin 0); the shadows compare either request hit ratio (`adapt_req`) or byte hit ratio (`adapt_byte`).
+Gains are over our S3-FIFO(0.1,2) in % of ARC's misses, for request misses and for byte misses.
+
+```
+REAL OBJECT SIZES, beyond traces: gain over our S3-FIFO(0.1,2) in % of ARC's misses (request misses | byte misses), windows 2..n, mean [95% CI] | better/worse
+  cache 1% of unique bytes (26 traces); our S3-FIFO vs libCacheSim byte hit ratio: median diff 0.000, max 0.000 points
+    ARC         request -0.81 [-4.37, +4.20] 3/23  |  byte -1.30 [-5.33, +4.14] 4/22
+    adapt_req   request +2.64 [+0.12, +6.17] 15/6  |  byte +1.96 [-1.07, +6.03] 13/8
+    adapt_byte  request +2.49 [-0.05, +6.00] 16/5  |  byte +2.77 [+0.06, +6.67] 17/4
+  cache 5% of unique bytes (26 traces); our S3-FIFO vs libCacheSim byte hit ratio: median diff 0.000, max 0.000 points
+    ARC         request -1.90 [-3.93, +0.83] 4/22  |  byte -2.49 [-4.88, +0.63] 5/21
+    adapt_req   request +1.23 [-0.37, +3.50] 14/7  |  byte +1.19 [-0.44, +3.70] 14/7
+    adapt_byte  request +1.48 [+0.15, +3.59] 15/6  |  byte +1.68 [+0.25, +4.03] 17/4
+  cache 10% of unique bytes (26 traces); our S3-FIFO vs libCacheSim byte hit ratio: median diff 0.000, max 0.000 points
+    ARC         request -1.83 [-3.33, -0.25] 5/18  |  byte -2.42 [-4.27, -0.33] 5/18
+    adapt_req   request +1.11 [+0.18, +2.20] 17/4  |  byte +1.18 [-0.01, +2.67] 16/5
+    adapt_byte  request +1.20 [+0.42, +2.18] 18/3  |  byte +1.56 [+0.46, +3.00] 17/4
+```
+
+Reproduce:
+
+```
+bash native/build.sh master
+python -u scripts/bytes_eval.py --set beyond --shard 0/2   # and --shard 1/2
+python scripts/bytes_eval.py --summary --set beyond
+```
+
 ## In-place tuning on a second policy: W-TinyLFU's window (`native/adaptive_wtinylfu.c`, `scripts/wtinylfu_eval.py`)
 
 Our W-TinyLFU (window LRU, main SLRU with an 80% protected segment, 4-row count-min sketch with 4-bit counters halved
