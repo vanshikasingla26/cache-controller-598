@@ -1,0 +1,7 @@
+LIVE BLOCK CACHE (12 new traces, 5% cache, first 12M requests, 4 KB blocks, O_DIRECT reads from a 1 GB file). Tuned in place vs fixed S3-FIFO(0.1,2): mean [95% CI] | tuned better/worse
+  disk reads saved (%)         +3.04 [+0.81, +6.00] | 9/3
+  throughput change (%)        +2.69 [+0.49, +5.58] | 9/3
+  hit ratio change (points)    +1.00 [+0.17, +1.95] | 9/3
+  p50 latency change (us)      +0.00 [+0.00, +0.00] | 0/0
+  p99 latency change (us)      -6.40 [-16.00, +0.00] | 2/0
+  time in shadows and decisions: median 179 ns per request; fixed cache median 61107 req/s, p50 1.0 us

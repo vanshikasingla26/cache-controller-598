@@ -1068,6 +1068,32 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --rate 0.1
 S3_COMPAT=7 python scripts/hybrid_eval.py --out results/lcs
 ```
 
+## In-place tuning on a live data path (`native/blockcache.c`, `scripts/blockcache_eval.py`)
+
+A block cache with real data: 4 KB buffers in memory, misses read from a 1 GB file of random bytes with `O_DIRECT`
+(no page cache), hits copied out of the cache. Eviction is our S3-FIFO with libCacheSim's behaviour; `--tune` adds the
+15 shadows and the in-place rule exactly as in the simulator. Trace block IDs are hashed onto the file and every
+request is a read. 12 new traces (seed 598, 4 per source), 5% cache, fixed vs tuned run alternately on an otherwise
+idle machine, single thread. Hit ratios and disk reads are deterministic; throughput depends on a shared virtual disk
+and moves between runs (an earlier run of the same experiment gave +1.37% [-2.58, +6.29]).
+
+```
+LIVE BLOCK CACHE (12 new traces, 5% cache, first 12M requests, 4 KB blocks, O_DIRECT reads from a 1 GB file). Tuned in place vs fixed S3-FIFO(0.1,2): mean [95% CI] | tuned better/worse
+  disk reads saved (%)         +3.04 [+0.81, +6.00] | 9/3
+  throughput change (%)        +2.69 [+0.49, +5.58] | 9/3
+  hit ratio change (points)    +1.00 [+0.17, +1.95] | 9/3
+  p50 latency change (us)      +0.00 [+0.00, +0.00] | 0/0
+  p99 latency change (us)      -6.40 [-16.00, +0.00] | 2/0
+  time in shadows and decisions: median 179 ns per request; fixed cache median 61107 req/s, p50 1.0 us
+```
+
+Reproduce:
+
+```
+dd if=/dev/urandom of=/home/claude/backing.bin bs=1M count=1024
+python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 12000000
+```
+
 ## Real object sizes and byte hit ratio (`native/s3fifo_bytes.c`, `scripts/bytes_eval.py`)
 
 A byte-size version of our S3-FIFO with in-place tuning (`native/s3fifo_bytes.c`), checked against libCacheSim's

@@ -183,3 +183,4 @@ python scripts/bytes_eval.py --summary --set beyond
 python -u scripts/bytes_eval.py --set new --shard 0/2
 python -u scripts/bytes_eval.py --set new --shard 1/2
 python scripts/bytes_eval.py --summary --set new
+python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 12000000
