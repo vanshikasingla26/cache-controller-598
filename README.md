@@ -1191,6 +1191,41 @@ REAL OBJECT SIZES, new traces: gain over our S3-FIFO(0.1,2) in % of ARC's misses
     adapt_byte  request +1.32 [+0.75, +1.95] 72/20  |  byte +1.65 [+0.93, +2.43] 63/29
 ```
 
+## In-place tuning on a third policy: 2Q's Kin and Kout (`native/adaptive_2q.c`, `scripts/twoq_eval.py`)
+
+Our 2Q (A1in FIFO of Kin x cache, A1out ghost of Kout x cache IDs, Am LRU) matches libCacheSim's TwoQ exactly at the
+paper's defaults (Kin 0.25, Kout 0.5) on the traces we checked. `--shadows` tunes both in place from 18 miniature
+shadows (Kin 0.01..0.6 x Kout 0.25, 0.5, 1.0) with the settings frozen for S3-FIFO.
+
+```
+IN-PLACE TUNING OF 2Q's KIN AND KOUT, new traces. % of ARC's misses, windows 2..n: mean [95% CI] | better/worse
+  cache 1% (90 traces)
+    shadows vs fixed 2Q                    +1.87 [+1.21, +2.90] | 88/2
+    fixed 2Q vs default S3-FIFO            -1.01 [-1.73, -0.43] | 29/61
+    shadows 2Q vs default S3-FIFO          +0.87 [+0.46, +1.35] | 59/31
+    in-place S3-FIFO vs default S3-FIFO    +0.92 [+0.59, +1.33] | 72/18
+    chosen by the shadows: Kin median 0.1 (0.25 in 21% of decisions), Kout 1.0 in 89%
+  cache 5% (91 traces)
+    shadows vs fixed 2Q                    +3.24 [+2.25, +4.60] | 83/8
+    fixed 2Q vs default S3-FIFO            -1.24 [-2.37, -0.22] | 31/60
+    shadows 2Q vs default S3-FIFO          +2.00 [+0.88, +3.14] | 61/30
+    in-place S3-FIFO vs default S3-FIFO    +2.10 [+1.40, +2.88] | 65/26
+    chosen by the shadows: Kin median 0.05 (0.25 in 10% of decisions), Kout 1.0 in 74%
+  cache 10% (91 traces)
+    shadows vs fixed 2Q                    +1.97 [+1.18, +2.92] | 74/17
+    fixed 2Q vs default S3-FIFO            -1.16 [-2.14, -0.12] | 29/62
+    shadows 2Q vs default S3-FIFO          +0.81 [-0.34, +2.03] | 42/49
+    in-place S3-FIFO vs default S3-FIFO    +1.84 [+1.18, +2.61] | 65/26
+    chosen by the shadows: Kin median 0.05 (0.25 in 19% of decisions), Kout 1.0 in 66%
+```
+
+Reproduce:
+
+```
+python -u scripts/twoq_eval.py --shard 0/2   # and --shard 1/2
+python scripts/twoq_eval.py --summary
+```
+
 ## In-place tuning on a second policy: W-TinyLFU's window (`native/adaptive_wtinylfu.c`, `scripts/wtinylfu_eval.py`)
 
 Our W-TinyLFU (window LRU, main SLRU with an 80% protected segment, 4-row count-min sketch with 4-bit counters halved

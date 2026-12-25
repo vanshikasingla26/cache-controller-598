@@ -186,3 +186,6 @@ python scripts/bytes_eval.py --summary --set new
 python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 12000000
 python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 3000000
 python -u scripts/blockcache_mt_eval.py --backing /home/claude/backing.bin
+python -u scripts/twoq_eval.py --shard 0/2
+python -u scripts/twoq_eval.py --shard 1/2
+python scripts/twoq_eval.py --summary
