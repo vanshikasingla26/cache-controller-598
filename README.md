@@ -1106,11 +1106,25 @@ LIVE BLOCK CACHE (12 new traces, 5% cache, first 3M requests, 4 KB blocks, O_DIR
   time in shadows and decisions: median 151 ns per request; fixed cache median 57755 req/s, p50 1.0 us
 ```
 
-With many threads (`native/blockcache_mt.c`: one lock over the cache metadata and the shadows, disk reads outside it,
-a block being read is never evicted and other threads wait for it). On this machine the disk was fast enough for the
-single lock to matter at 8 and 16 threads, where tuning cost 3 to 6% of throughput; at 1 to 4 threads it cost nothing
-measurable. (On an earlier, slower disk the ratio stayed between 0.98 and 1.08 at every thread count.) Taking the
-shadow updates out of the lock, or sharding the cache, are the obvious fixes.
+With many threads (`native/blockcache_mt.c`: disk reads outside the lock, a block being read is never evicted and
+other threads wait for it). The shadows can be updated under the cache lock (`one`), under their own lock
+(`separate`), or batched per thread and applied when the shadow lock is free (`batched`). In this run every mode was
+at least as fast as the fixed cache at every thread count (tuned hits more, so it reads the disk less), and batching
+was the fastest at every count:
+
+```
+MULTI-THREADED LIVE BLOCK CACHE (4 traces, 5% cache, first 3M requests, disk reads outside the lock). Median over traces of req/s, and of tuned/fixed per trace.
+  threads | fixed req/s |      one req/s  ratio | separate req/s  ratio |  batched req/s  ratio | hit fixed | hit tuned(sep)
+        1 |       27464 |          28550  1.036 |          27964  1.016 |          28773  1.044 | 0.3355 | 0.3554
+        2 |       45688 |          46683  1.018 |          46872  1.022 |          47058  1.027 | 0.3355 | 0.3554
+        4 |       66830 |          68618  1.023 |          69274  1.033 |          69384  1.036 | 0.3355 | 0.3554
+        8 |       89035 |          91784  1.028 |          91668  1.028 |          93632  1.050 | 0.3355 | 0.3554
+       16 |      111006 |         114612  1.028 |         116066  1.043 |         116998  1.049 | 0.3355 | 0.3554
+```
+
+An earlier run with only the single-lock mode, on a faster disk, showed tuning 3 to 6% slower than the fixed cache at
+8 and 16 threads, so with a fast enough device the single lock does cost throughput; batching the shadow updates is
+the fix:
 
 ```
 MULTI-THREADED LIVE BLOCK CACHE (4 traces, 5% cache, first 3M requests, one lock, disk reads outside it). Median over traces.
