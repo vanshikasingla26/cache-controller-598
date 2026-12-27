@@ -26,22 +26,31 @@ N = os.path.join(os.path.dirname(__file__), "..", "native")
 R = "results/real"
 BYTES_PER_ITEM = 4710
 IDS = "/home/claude/ids"
+MIN_BYTES = 64 << 20  # CacheLib needs a few 4 MB slabs; smaller caches are skipped (and noted in the summary)
 
 
 def run_all(a):
     c = pd.read_csv(os.path.join(R, "confirm_new_traces_raw_new_libmaster.csv"))
     c["size"] = c["size"].round(4)
     c = c[c["size"].isin([0.01, 0.05])]
-    rawp = os.path.join(R, "cachelib_all_raw.csv")
+    rawp = os.path.join(R, "cachelib_all_raw.csv" if not a.reverse else "cachelib_all_raw_rev.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
-    done = {(r["trace"], round(r["size"], 4), r["mode"]) for r in rows}
+    others = [x for x in (os.path.join(R, "cachelib_all_raw.csv"), os.path.join(R, "cachelib_all_raw_rev.csv")) if x != rawp]
     os.makedirs(IDS, exist_ok=True)
-    for p in sorted(c.file.unique()):
+    order = sorted(c.file.unique())
+    for p in (order[::-1] if a.reverse else order):
+        done = {(r["trace"], round(r["size"], 4), r["mode"]) for r in rows}
+        for o in others:  # the other process's results (it runs from the other end)
+            if os.path.exists(o):
+                done |= {(r["trace"], round(r["size"], 4), r["mode"]) for r in pd.read_csv(o).to_dict("records")}
         todo = [(round(f, 4), int(cap)) for f, cap in c[c.file == p][["size", "capacity"]].values
-                if not all((p, round(f, 4), m) in done for m in ("fixed", "tuned"))]
+                if not all((p, round(f, 4), m) in done for m in ("fixed", "tuned"))
+                and int(cap) * BYTES_PER_ITEM >= MIN_BYTES]
         if not todo:
             continue
-        idf = os.path.join(IDS, os.path.basename(p) + ".bin")
+        if a.summary:
+            continue
+        idf = os.path.join(IDS, os.path.basename(p) + (".rev" if a.reverse else "") + ".bin")
         subprocess.run([f"{N}/dump_ids", "--trace", p, "--out", idf, "--nreq", "12000000"], check=True, capture_output=True)
         for f, cap in todo:
             for mode in ("fixed", "tuned"):
@@ -56,7 +65,10 @@ def run_all(a):
                 pd.DataFrame(rows).to_csv(rawp, index=False)
                 print(f"  {p} {f:.0%} {mode}: items {rows[-1]['items']} {rows[-1]['time_s']:.0f} s", flush=True)
         os.remove(idf)
-    df = pd.DataFrame(rows)
+    parts = [pd.read_csv(x) for x in (os.path.join(R, "cachelib_all_raw.csv"), os.path.join(R, "cachelib_all_raw_rev.csv"))
+             if os.path.exists(x)]
+    df = pd.concat(parts).drop_duplicates(["trace", "size", "mode"])
+    df["size"] = df["size"].round(4)
     cm = c.set_index(["file", "size"])
     L = ["CACHELIB (Lru2QAllocator / MM2Q), all new traces, first 12M requests, 4000-byte values. In-place tuning of the "
          "hot/cold split vs CacheLib's default (30/30), windows 2..n: mean [95% CI] | tuned better/worse"]
@@ -84,6 +96,8 @@ def run_all(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--reverse", action="store_true", help="with --all: work from the last trace (a second process)")
+    ap.add_argument("--summary", action="store_true", help="with --all: only summarize")
     a = ap.parse_args()
     if a.all:
         return run_all(a)

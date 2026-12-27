@@ -1094,6 +1094,25 @@ cmake --build native/cachelib/build
 python -u scripts/cachelib_eval.py
 ```
 
+All new traces at 1% and 5% caches (`python -u scripts/cachelib_eval.py --all`, optionally a second worker with
+`--all --reverse`; caches under 64 MB are skipped because CacheLib needs a few 4 MB slabs, which leaves out 11 traces at
+1% and 4 at 5%). Tuning helps clearly at 5% and not at 1%, where it is as often worse as better on the traces with
+the largest changes:
+
+```
+CACHELIB (Lru2QAllocator / MM2Q), all new traces, first 12M requests, 4000-byte values. In-place tuning of the hot/cold split vs CacheLib's default (30/30), windows 2..n: mean [95% CI] | tuned better/worse
+  cache 1% (81 traces)
+    misses saved (% of fixed)  -0.37 [-1.22, +0.41] | 53/28
+    gain (% of ARC's misses)   -0.30 [-1.30, +0.73] | 53/28
+    hit ratio change (points)  +0.06 [-0.29, +0.41] | 53/28
+    losses over 1% of ARC's misses: 12
+  cache 5% (88 traces)
+    misses saved (% of fixed)  +1.82 [+1.22, +2.48] | 72/15
+    gain (% of ARC's misses)   +1.98 [+1.31, +2.72] | 72/15
+    hit ratio change (points)  +0.55 [+0.36, +0.76] | 72/15
+    losses over 1% of ARC's misses: 3
+```
+
 ## In-place tuning on a live data path (`native/blockcache.c`, `scripts/blockcache_eval.py`)
 
 A block cache with real data: 4 KB buffers in memory, misses read from a 1 GB file of random bytes with `O_DIRECT`
