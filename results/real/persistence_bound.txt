@@ -1,0 +1,17 @@
+PERSISTENCE BOUND FOR IN-PLACE RE-TUNING, new traces, 15 S3-FIFO settings. % of ARC's misses, windows 2..n.
+  G_free: hindsight best setting per window | rho: lead persistence | bound: rho x G_free | FTL: follow the leader on
+  the fixed settings' rates | achieved: in-place tuning on the live cache
+  cache 1% (92 traces): mean G_free 1.30, rho median 0.59, bound 0.98, FTL 1.02, achieved 0.93
+    bound vs achieved per trace: Spearman +0.89 (p 9e-33), Pearson +0.98, slope through 0 1.01; G_free alone vs achieved: Spearman +0.86
+    achieved above the bound on 33 traces; share of the hindsight gain lost to imperfect persistence: 24%
+  cache 5% (92 traces): mean G_free 3.20, rho median 0.55, bound 2.24, FTL 2.32, achieved 2.14
+    bound vs achieved per trace: Spearman +0.89 (p 3e-32), Pearson +0.97, slope through 0 1.01; G_free alone vs achieved: Spearman +0.78
+    achieved above the bound on 37 traces; share of the hindsight gain lost to imperfect persistence: 30%
+  cache 10% (92 traces): mean G_free 3.65, rho median 0.34, bound 2.07, FTL 2.21, achieved 1.86
+    bound vs achieved per trace: Spearman +0.82 (p 9e-24), Pearson +0.93, slope through 0 1.04; G_free alone vs achieved: Spearman +0.69
+    achieved above the bound on 30 traces; share of the hindsight gain lost to imperfect persistence: 43%
+  all sizes: bound vs achieved Spearman +0.86 (p 2e-80)
+  WHOLE-POLICY SWITCHING (17 candidates, persistence rule), same model with a cost per switch:
+    cache 1% (91 traces): bound 1.35, achieved 0.81, switches/trace 0.6; bound vs achieved Spearman +0.59; fit achieved = 0.82 x bound - 0.22 x switches, Pearson +0.93
+    cache 5% (92 traces): bound 2.77, achieved 1.80, switches/trace 1.5; bound vs achieved Spearman +0.72; fit achieved = 0.90 x bound - 0.35 x switches, Pearson +0.83
+    cache 10% (92 traces): bound 2.90, achieved 0.94, switches/trace 1.6; bound vs achieved Spearman +0.59; fit achieved = 0.73 x bound - 0.60 x switches, Pearson +0.73

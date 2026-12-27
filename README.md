@@ -1191,6 +1191,44 @@ REAL OBJECT SIZES, new traces: gain over our S3-FIFO(0.1,2) in % of ARC's misses
     adapt_byte  request +1.32 [+0.75, +1.95] 72/20  |  byte +1.65 [+0.93, +2.43] 63/29
 ```
 
+## A persistence model of online re-tuning (`scripts/persistence_bound.py`)
+
+Let L_w be the hindsight per-window lead (the best setting in window w minus the default) and suppose the lead of
+window w's winner one window later is rho x L_w plus zero-mean noise, rho being the lead persistence used throughout.
+A causal rule then cannot expect more than rho x E[L_w] per window, and following the winner gets that, less the cost
+of each change. So the expected online gain is about rho x G_free - c x (number of changes), where G_free is the gain
+of free switching with hindsight and c the cost of one change. In-place changes cost almost nothing (c ~ 0); a
+whole-policy switch costs warm-up.
+
+Measured per trace on the new traces, rho x G_free predicts what in-place tuning achieves on the live cache almost
+exactly (Pearson 0.93 to 0.98, slope through zero 1.01 to 1.04), and the same model with a fitted cost per switch
+explains whole-policy switching (cost 0.22, 0.35 and 0.60% of ARC's misses per switch at 1, 5 and 10%, growing with
+the cache as warm-up should). In-place tuning reaches 90 to 95% of what persistence allows; the hindsight gain lost to
+imperfect persistence is 24, 30 and 43%. ("Bound" holds in expectation under the model; on single traces the
+achieved gain is sometimes a little above it.)
+
+```
+PERSISTENCE BOUND FOR IN-PLACE RE-TUNING, new traces, 15 S3-FIFO settings. % of ARC's misses, windows 2..n.
+  G_free: hindsight best setting per window | rho: lead persistence | bound: rho x G_free | FTL: follow the leader on
+  the fixed settings' rates | achieved: in-place tuning on the live cache
+  cache 1% (92 traces): mean G_free 1.30, rho median 0.59, bound 0.98, FTL 1.02, achieved 0.93
+    bound vs achieved per trace: Spearman +0.89 (p 9e-33), Pearson +0.98, slope through 0 1.01; G_free alone vs achieved: Spearman +0.86
+    achieved above the bound on 33 traces; share of the hindsight gain lost to imperfect persistence: 24%
+  cache 5% (92 traces): mean G_free 3.20, rho median 0.55, bound 2.24, FTL 2.32, achieved 2.14
+    bound vs achieved per trace: Spearman +0.89 (p 3e-32), Pearson +0.97, slope through 0 1.01; G_free alone vs achieved: Spearman +0.78
+    achieved above the bound on 37 traces; share of the hindsight gain lost to imperfect persistence: 30%
+  cache 10% (92 traces): mean G_free 3.65, rho median 0.34, bound 2.07, FTL 2.21, achieved 1.86
+    bound vs achieved per trace: Spearman +0.82 (p 9e-24), Pearson +0.93, slope through 0 1.04; G_free alone vs achieved: Spearman +0.69
+    achieved above the bound on 30 traces; share of the hindsight gain lost to imperfect persistence: 43%
+  all sizes: bound vs achieved Spearman +0.86 (p 2e-80)
+  WHOLE-POLICY SWITCHING (17 candidates, persistence rule), same model with a cost per switch:
+    cache 1% (91 traces): bound 1.35, achieved 0.81, switches/trace 0.6; bound vs achieved Spearman +0.59; fit achieved = 0.82 x bound - 0.22 x switches, Pearson +0.93
+    cache 5% (92 traces): bound 2.77, achieved 1.80, switches/trace 1.5; bound vs achieved Spearman +0.72; fit achieved = 0.90 x bound - 0.35 x switches, Pearson +0.83
+    cache 10% (92 traces): bound 2.90, achieved 0.94, switches/trace 1.6; bound vs achieved Spearman +0.59; fit achieved = 0.73 x bound - 0.60 x switches, Pearson +0.73
+```
+
+Reproduce: `python scripts/persistence_bound.py`
+
 ## Tuning within a family plus rare family switches (`native/multifamily.c`, `scripts/multifamily_eval.py`)
 
 Picking, per trace and in hindsight, the best of in-place-tuned S3-FIFO, 2Q and W-TinyLFU would gain +1.45 / +3.38 /
