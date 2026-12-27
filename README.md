@@ -1191,6 +1191,38 @@ REAL OBJECT SIZES, new traces: gain over our S3-FIFO(0.1,2) in % of ARC's misses
     adapt_byte  request +1.32 [+0.75, +1.95] 72/20  |  byte +1.65 [+0.93, +2.43] 63/29
 ```
 
+## Admission control for S3-FIFO (`native/admit_s3fifo.c`, `scripts/admit_eval.py`)
+
+A block missing for the first time is admitted with probability p (by a hash of its ID); otherwise its ID goes into a
+history FIFO of h x cache IDs and it is admitted if requested again while there. The fixed filter (p = 0, h = 4) is
+badly harmful on these traces; tuned in place together with S3-FIFO's settings (15 x 4 = 60 shadows), the filter is
+switched on in 7 to 17% of decisions and adds a little at a 1% cache and nothing at larger ones. S3-FIFO's small
+queue already does most of an admission filter's work.
+
+```
+ADMISSION CONTROL FOR S3-FIFO, new traces. % of ARC's misses, windows 2..n: mean [95% CI] | better/worse
+  cache 1% (90 traces)
+    fixed filter vs default S3-FIFO        -7.65 [-9.44, -5.96] | 14/76
+    tuned S3-FIFO + filter vs default      +1.25 [+0.81, +1.76] | 71/19
+    tuned S3-FIFO (no filter) vs default   +0.92 [+0.59, +1.33] | 72/18
+    tuned + filter vs tuned (no filter)    +0.33 [+0.10, +0.64] | 39/34
+    filter switched on in 17% of decisions
+  cache 5% (91 traces)
+    fixed filter vs default S3-FIFO        -10.18 [-12.18, -8.24] | 9/82
+    tuned S3-FIFO + filter vs default      +2.17 [+1.42, +3.00] | 62/29
+    tuned S3-FIFO (no filter) vs default   +2.10 [+1.40, +2.88] | 65/26
+    tuned + filter vs tuned (no filter)    +0.07 [-0.04, +0.21] | 31/29
+    filter switched on in 10% of decisions
+  cache 10% (91 traces)
+    fixed filter vs default S3-FIFO        -13.52 [-15.73, -11.36] | 4/87
+    tuned S3-FIFO + filter vs default      +1.79 [+1.12, +2.57] | 61/30
+    tuned S3-FIFO (no filter) vs default   +1.84 [+1.18, +2.61] | 65/26
+    tuned + filter vs tuned (no filter)    -0.05 [-0.14, +0.04] | 21/21
+    filter switched on in 7% of decisions
+```
+
+Reproduce: `python -u scripts/admit_eval.py --shard 0/2` (and 1/2), then `python scripts/admit_eval.py --summary`
+
 ## A persistence model of online re-tuning (`scripts/persistence_bound.py`)
 
 Let L_w be the hindsight per-window lead (the best setting in window w minus the default) and suppose the lead of

@@ -42,12 +42,14 @@ def run(cmd):
 def traces(s):
     if s == "beyond":
         return sorted(glob.glob("data/beyond/*/*.zst"))
+    if s == "more":
+        return sorted(glob.glob("data/more/*/*.zst"))
     return sorted(glob.glob("data/new/*/*.zst"))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", default="beyond", choices=["beyond", "new"])
+    ap.add_argument("--set", default="beyond", choices=["beyond", "new", "more"])
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--out", default="results/real")

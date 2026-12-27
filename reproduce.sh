@@ -196,3 +196,6 @@ python -u scripts/multifamily_eval.py --phase test --shard 0/2
 python -u scripts/multifamily_eval.py --phase test --shard 1/2
 python scripts/multifamily_eval.py --phase test --summary
 python scripts/persistence_bound.py
+python -u scripts/admit_eval.py --shard 0/2
+python -u scripts/admit_eval.py --shard 1/2
+python scripts/admit_eval.py --summary
