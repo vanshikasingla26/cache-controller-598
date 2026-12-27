@@ -34,7 +34,7 @@ if [ "$1" = master ]; then
   mv -f adaptive_s3fifo.tmp adaptive_s3fifo
   echo built native/adaptive_s3fifo
   # real object sizes, the live block cache (single- and multi-threaded), workload features, W-TinyLFU
-  for P in s3fifo_bytes lcs_bytes blockcache blockcache_mt trace_features adaptive_wtinylfu adaptive_2q multifamily admit_s3fifo; do
+  for P in s3fifo_bytes lcs_bytes blockcache blockcache_mt trace_features adaptive_wtinylfu adaptive_2q multifamily admit_s3fifo dump_ids; do
     gcc -O3 -march=native -DLCS_MASTER -o $P.tmp $P.c -IlibCacheSim-src/libCacheSim/include -I$INC \
       $(pkg-config --cflags glib-2.0) "$LIB" $(pkg-config --libs glib-2.0) -lzstd -lm -lpthread -ldl -lstdc++
     mv -f $P.tmp $P; echo built native/$P

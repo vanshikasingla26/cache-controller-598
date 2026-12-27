@@ -1068,6 +1068,32 @@ python scripts/adaptive_s3fifo_eval.py --phase test --wide --compat 7 --rate 0.1
 S3_COMPAT=7 python scripts/hybrid_eval.py --out results/lcs
 ```
 
+## In-place tuning inside CacheLib (`native/cachelib/mm2q_tune.cpp`, `scripts/cachelib_eval.py`)
+
+CacheLib (Meta's cache library), its 2Q policy (an `Lru2QAllocator` pool, MM2Q), re-tuned while serving requests with
+`CacheAllocator::overridePoolConfig`. The live cache stores 4000-byte values; 9 miniature CacheLib caches run the
+hot/cold splits {10,30,60,80} x {10,30,60} (valid pairs) on a hash sample; at each window end the live pool moves to the
+best (EWMA 0.3). LRU refresh time is 0 so every hit counts. CacheLib is built with its own `getdeps.py`
+(see `native/cachelib/CMakeLists.txt`); trace IDs are dumped with `native/dump_ids`.
+
+```
+CACHELIB (Lru2QAllocator / MM2Q), 12 traces, first 12M requests, ~5% cache, 4000-byte values. In-place tuning of the hot/cold split vs CacheLib's default (30/30), windows 2..n: mean [95% CI] | tuned better/worse
+  misses saved (% of fixed)  +2.50 [+0.49, +4.78] | 10/2
+  hit ratio change (points)  +0.79 [-0.12, +1.76] | 10/2
+  splits in force after the first window: default 30/30 in 6% of windows; most common 10/10
+  replay time: fixed median 12 s, tuned median 43 s (shadows are full CacheLib caches, at least 64 MB each, so the sample is larger than 5% on small caches)
+```
+
+Reproduce:
+
+```
+python3 <CacheLib>/build/fbcode_builder/getdeps.py --allow-system-packages build cachelib --no-tests --scratch-path <scratch>
+P=$(ls -d <scratch>/installed/* | tr '\n' ';')
+cmake -S native/cachelib -B native/cachelib/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$P" -DCL_INSTALLED=<scratch>/installed
+cmake --build native/cachelib/build
+python -u scripts/cachelib_eval.py
+```
+
 ## In-place tuning on a live data path (`native/blockcache.c`, `scripts/blockcache_eval.py`)
 
 A block cache with real data: 4 KB buffers in memory, misses read from a 1 GB file of random bytes with `O_DIRECT`

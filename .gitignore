@@ -226,3 +226,4 @@ data/
 results/repro*/
 results/real/logs/
 results/lcs/
+native/cachelib/build/
