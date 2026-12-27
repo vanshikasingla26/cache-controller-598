@@ -199,3 +199,7 @@ python scripts/persistence_bound.py
 python -u scripts/admit_eval.py --shard 0/2
 python -u scripts/admit_eval.py --shard 1/2
 python scripts/admit_eval.py --summary
+python scripts/fetch_more_traces.py --download
+python -u scripts/bytes_eval.py --set more --shard 0/2
+python -u scripts/bytes_eval.py --set more --shard 1/2
+python scripts/bytes_eval.py --summary --set more

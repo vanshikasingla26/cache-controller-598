@@ -1173,6 +1173,26 @@ python -u scripts/bytes_eval.py --set beyond --shard 0/2   # and --shard 1/2
 python scripts/bytes_eval.py --summary --set beyond
 ```
 
+55 more non-block traces (the 36 larger Twitter clusters, 3 metaKV, 1 wiki, 1 tencentPhoto and 14 traces from the
+2026 Alibaba "thinkahead" set), picked by rule in `results/real/more_traces_manifest.csv` before download
+(`python scripts/fetch_more_traces.py --list --download`, then `python -u scripts/bytes_eval.py --set more`):
+
+```
+REAL OBJECT SIZES, more traces: gain over our S3-FIFO(0.1,2) in % of ARC's misses (request misses | byte misses), windows 2..n, mean [95% CI] | better/worse
+  cache 1% of unique bytes (55 traces); our S3-FIFO vs libCacheSim byte hit ratio: median diff 0.000, max 0.000 points
+    ARC         request -3.71 [-6.76, -0.41] 19/36  |  byte +0.57 [-6.85, +11.98] 20/35
+    adapt_req   request +2.26 [+0.96, +4.41] 47/7  |  byte +1.71 [-0.89, +5.19] 42/12
+    adapt_byte  request +2.08 [+0.75, +4.23] 40/14  |  byte +2.70 [+0.68, +5.98] 42/12
+  cache 5% of unique bytes (55 traces); our S3-FIFO vs libCacheSim byte hit ratio: median diff 0.000, max 0.000 points
+    ARC         request -5.45 [-7.37, -3.59] 17/37  |  byte -7.36 [-9.60, -5.11] 16/38
+    adapt_req   request +1.04 [+0.50, +1.60] 43/10  |  byte +0.91 [+0.24, +1.57] 41/13
+    adapt_byte  request +1.02 [+0.53, +1.52] 41/12  |  byte +1.04 [+0.44, +1.67] 42/12
+  cache 10% of unique bytes (55 traces); our S3-FIFO vs libCacheSim byte hit ratio: median diff 0.000, max 0.000 points
+    ARC         request -5.36 [-7.31, -3.48] 16/38  |  byte -7.12 [-9.28, -5.00] 15/39
+    adapt_req   request +0.75 [-0.03, +1.41] 46/8  |  byte +0.72 [-0.19, +1.50] 43/11
+    adapt_byte  request +0.69 [-0.12, +1.36] 43/11  |  byte +0.85 [-0.07, +1.62] 46/8
+```
+
 The 92 new block traces with their real request sizes (caches in bytes):
 
 ```
