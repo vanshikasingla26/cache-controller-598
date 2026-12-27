@@ -1191,6 +1191,97 @@ REAL OBJECT SIZES, new traces: gain over our S3-FIFO(0.1,2) in % of ARC's misses
     adapt_byte  request +1.32 [+0.75, +1.95] 72/20  |  byte +1.65 [+0.93, +2.43] 63/29
 ```
 
+## Tuning within a family plus rare family switches (`native/multifamily.c`, `scripts/multifamily_eval.py`)
+
+Picking, per trace and in hindsight, the best of in-place-tuned S3-FIFO, 2Q and W-TinyLFU would gain +1.45 / +3.38 /
++3.14% of ARC's misses on the new traces, against +0.92 / +2.10 / +1.84% for in-place S3-FIFO alone. The multi-family
+controller tries to reach that online: 42 shadows cover all three families' settings, the live cache tunes in place
+within its family, and it changes family (carrying its blocks over, least valuable first) only as a switch rule
+allows. The rule was chosen per cache size on the study traces and frozen.
+
+```
+MULTI-FAMILY CONTROLLER, tune (study traces). Gain over static S3-FIFO, % of ARC's misses, windows 2..n: mean [95% CI] | better/worse | losses>1% | family switches per trace
+  cache 1% (33 traces), frozen rule: commit4
+    never       +1.22 [+0.68, +1.82] | 27/6 | 0 | 0.00
+    commit1     +1.48 [+0.68, +2.33] | 26/7 | 1 | 0.36
+    commit2     +1.49 [+0.66, +2.36] | 24/9 | 1 | 0.42
+    commit4     +1.65 [+0.88, +2.49] | 25/8 | 0 | 0.45 <- frozen
+    margin0.5   +1.56 [+0.80, +2.39] | 25/8 | 1 | 0.64
+    margin1     +1.45 [+0.81, +2.17] | 27/6 | 0 | 0.27
+    margin2     +1.29 [+0.76, +1.88] | 28/5 | 0 | 0.06
+    persist0.5  +1.54 [+0.76, +2.37] | 26/7 | 1 | 0.48
+    persist1    +1.40 [+0.79, +2.10] | 28/5 | 0 | 0.18
+  cache 5% (33 traces), frozen rule: margin2
+    never       +1.53 [+0.71, +2.46] | 29/4 | 1 | 0.00
+    commit1     +0.82 [+0.08, +1.60] | 24/9 | 4 | 0.36
+    commit2     +1.21 [+0.20, +2.16] | 28/5 | 4 | 0.33
+    commit4     +1.59 [+0.53, +2.71] | 27/6 | 2 | 0.27
+    margin0.5   +1.31 [+0.23, +2.47] | 25/8 | 6 | 1.21
+    margin1     +1.39 [+0.38, +2.46] | 26/7 | 4 | 0.58
+    margin2     +1.60 [+0.75, +2.56] | 29/4 | 1 | 0.12 <- frozen
+    persist0.5  +1.44 [+0.32, +2.55] | 26/7 | 3 | 0.58
+    persist1    +1.40 [+0.34, +2.47] | 28/5 | 2 | 0.27
+  cache 10% (33 traces), frozen rule: never
+    never       +0.77 [+0.02, +1.45] | 22/11 | 5 | 0.00 <- frozen
+    commit1     -0.10 [-1.30, +1.01] | 18/15 | 10 | 0.30
+    commit2     +0.10 [-0.85, +0.95] | 20/13 | 6 | 0.39
+    commit4     +0.56 [-0.28, +1.32] | 21/12 | 6 | 0.21
+    margin0.5   -0.58 [-2.02, +0.66] | 16/17 | 9 | 1.45
+    margin1     -0.17 [-1.47, +0.95] | 19/14 | 8 | 1.03
+    margin2     +0.46 [-0.54, +1.30] | 22/11 | 6 | 0.30
+    persist0.5  -0.18 [-1.44, +0.93] | 18/15 | 9 | 0.61
+    persist1    +0.07 [-1.12, +1.10] | 19/14 | 7 | 0.27
+```
+
+New traces:
+
+```
+MULTI-FAMILY CONTROLLER, test (new traces). Gain over static S3-FIFO, % of ARC's misses, windows 2..n: mean [95% CI] | better/worse | losses>1% | family switches per trace
+  cache 1% (90 traces), frozen rule: commit4
+    never       +0.92 [+0.59, +1.33] | 72/18 | 0 | 0.00
+    commit1     +0.87 [+0.50, +1.32] | 66/24 | 2 | 0.28
+    commit2     +0.99 [+0.61, +1.45] | 68/22 | 1 | 0.27
+    commit4     +1.08 [+0.66, +1.57] | 66/24 | 1 | 0.37 <- frozen
+    margin0.5   +1.17 [+0.74, +1.67] | 68/22 | 0 | 0.43
+    margin1     +1.08 [+0.70, +1.54] | 70/20 | 0 | 0.21
+    margin2     +1.04 [+0.68, +1.48] | 72/18 | 0 | 0.07
+    persist0.5  +1.14 [+0.74, +1.62] | 70/20 | 0 | 0.39
+    persist1    +1.03 [+0.66, +1.47] | 71/19 | 0 | 0.17
+  cache 5% (91 traces), frozen rule: margin2
+    never       +2.09 [+1.40, +2.85] | 65/26 | 3 | 0.00
+    commit1     +1.67 [+0.81, +2.61] | 59/32 | 9 | 0.35
+    commit2     +1.79 [+0.96, +2.74] | 58/33 | 9 | 0.35
+    commit4     +2.34 [+1.55, +3.21] | 68/23 | 6 | 0.45
+    margin0.5   +2.07 [+1.16, +3.05] | 59/32 | 7 | 0.78
+    margin1     +2.20 [+1.39, +3.11] | 66/25 | 5 | 0.40
+    margin2     +2.24 [+1.48, +3.10] | 65/26 | 3 | 0.18 <- frozen
+    persist0.5  +2.24 [+1.43, +3.17] | 66/25 | 5 | 0.56
+    persist1    +2.20 [+1.42, +3.11] | 64/27 | 5 | 0.29
+  cache 10% (91 traces), frozen rule: never
+    never       +1.82 [+1.16, +2.59] | 65/26 | 4 | 0.00 <- frozen
+    commit1     +1.31 [+0.47, +2.21] | 59/32 | 10 | 0.25
+    commit2     +1.42 [+0.55, +2.36] | 59/32 | 13 | 0.27
+    commit4     +1.76 [+0.89, +2.71] | 61/30 | 8 | 0.34
+    margin0.5   +1.69 [+0.86, +2.62] | 54/37 | 15 | 1.01
+    margin1     +1.79 [+1.02, +2.67] | 58/33 | 8 | 0.54
+    margin2     +1.90 [+1.21, +2.70] | 65/26 | 4 | 0.15
+    persist0.5  +1.85 [+1.06, +2.74] | 59/32 | 8 | 0.57
+    persist1    +1.85 [+1.12, +2.70] | 61/30 | 3 | 0.27
+```
+
+The frozen rules add +0.16 (1%, p = 0.28) and +0.15 (5%, p = 0.18) over in-place S3-FIFO and nothing at 10%, so
+almost none of the hindsight headroom is reachable by switching families online, even with the contents carried
+over. Which family is best does not stay put long enough to act on.
+
+Reproduce:
+
+```
+python -u scripts/multifamily_eval.py --phase tune --shard 0/2   # and 1/2
+python scripts/multifamily_eval.py --phase tune --summary
+python -u scripts/multifamily_eval.py --phase test --shard 0/2   # and 1/2
+python scripts/multifamily_eval.py --phase test --summary
+```
+
 ## In-place tuning on a third policy: 2Q's Kin and Kout (`native/adaptive_2q.c`, `scripts/twoq_eval.py`)
 
 Our 2Q (A1in FIFO of Kin x cache, A1out ghost of Kout x cache IDs, Am LRU) matches libCacheSim's TwoQ exactly at the

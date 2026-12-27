@@ -189,3 +189,9 @@ python -u scripts/blockcache_mt_eval.py --backing /home/claude/backing.bin
 python -u scripts/twoq_eval.py --shard 0/2
 python -u scripts/twoq_eval.py --shard 1/2
 python scripts/twoq_eval.py --summary
+python -u scripts/multifamily_eval.py --phase tune --shard 0/2
+python -u scripts/multifamily_eval.py --phase tune --shard 1/2
+python scripts/multifamily_eval.py --phase tune --summary
+python -u scripts/multifamily_eval.py --phase test --shard 0/2
+python -u scripts/multifamily_eval.py --phase test --shard 1/2
+python scripts/multifamily_eval.py --phase test --summary
