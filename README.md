@@ -1146,8 +1146,8 @@ LIVE BLOCK CACHE (12 new traces, 5% cache, first 12M requests, 4 KB blocks, O_DI
 Reproduce:
 
 ```
-dd if=/dev/urandom of=/home/claude/backing.bin bs=1M count=1024
-python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 12000000
+dd if=/dev/urandom of=/tmp/backing.bin bs=1M count=1024
+python -u scripts/blockcache_eval.py --backing /tmp/backing.bin --nreq 12000000
 ```
 
 With only the first 3M requests (6 windows, most of them warm-up) the gains are smaller:
@@ -1193,8 +1193,8 @@ MULTI-THREADED LIVE BLOCK CACHE (4 traces, 5% cache, first 3M requests, one lock
 ```
 
 ```
-python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 3000000
-python -u scripts/blockcache_mt_eval.py --backing /home/claude/backing.bin
+python -u scripts/blockcache_eval.py --backing /tmp/backing.bin --nreq 3000000
+python -u scripts/blockcache_mt_eval.py --backing /tmp/backing.bin
 ```
 
 ## Real object sizes and byte hit ratio (`native/s3fifo_bytes.c`, `scripts/bytes_eval.py`)

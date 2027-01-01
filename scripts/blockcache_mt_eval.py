@@ -4,7 +4,7 @@ cache metadata and the shadows, disk reads (O_DIRECT, 1 GB file) outside the loc
 shadows under the cache lock ("one"), under their own lock ("separate"), or batched per thread ("batched").
 Output: results/real/blockcache_mt_raw.csv and blockcache_mt.txt
 
-  python -u scripts/blockcache_mt_eval.py --backing /home/claude/backing.bin
+  python -u scripts/blockcache_mt_eval.py --backing /tmp/backing.bin
 """
 import argparse
 import os

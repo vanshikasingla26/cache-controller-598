@@ -25,7 +25,7 @@ from scripts.blockcache_eval import picks_and_caps  # noqa: E402
 N = os.path.join(os.path.dirname(__file__), "..", "native")
 R = "results/real"
 BYTES_PER_ITEM = 4710
-IDS = "/home/claude/ids"
+IDS = os.environ.get("IDS_DIR", "/tmp/ids")
 SHADOW_MIN = 64 << 20  # shadows are at least this large (mm2q_tune), or the live cache's size if that is smaller
 MIN_BYTES = 8 << 20  # CacheLib needs at least two 4 MB slabs (a 122 KB cache aborts); smaller caches are skipped
 

@@ -3,8 +3,8 @@ O_DIRECT). 12 new traces picked with seed 598 (4 each from Alibaba, CloudPhysics
 requests, fixed S3-FIFO(0.1,2) vs in-place tuning, run alternately on an otherwise idle machine, single thread.
 Output: results/real/blockcache_raw_<N>M.csv and blockcache_<N>M.txt
 
-  dd if=/dev/urandom of=/home/claude/backing.bin bs=1M count=1024
-  python -u scripts/blockcache_eval.py --backing /home/claude/backing.bin --nreq 12000000
+  dd if=/dev/urandom of=/tmp/backing.bin bs=1M count=1024
+  python -u scripts/blockcache_eval.py --backing /tmp/backing.bin --nreq 12000000
 """
 import argparse
 import os
