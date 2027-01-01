@@ -1081,7 +1081,7 @@ CACHELIB (Lru2QAllocator / MM2Q), 12 traces, first 12M requests, ~5% cache, 4000
   misses saved (% of fixed)  +2.50 [+0.49, +4.78] | 10/2
   hit ratio change (points)  +0.79 [-0.12, +1.76] | 10/2
   splits in force after the first window: default 30/30 in 6% of windows; most common 10/10
-  replay time: fixed median 12 s, tuned median 43 s (shadows are full CacheLib caches, at least 64 MB each, so the sample is larger than 5% on small caches)
+  replay time: fixed median 12 s, tuned median 43 s (shadows are full CacheLib caches of at least 64 MB or the live cache's size, so the sample is larger than 5% on small caches)
 ```
 
 Reproduce:
@@ -1095,23 +1095,34 @@ python -u scripts/cachelib_eval.py
 ```
 
 All new traces at 1% and 5% caches (`python -u scripts/cachelib_eval.py --all`, optionally a second worker with
-`--all --reverse`; caches under 64 MB are skipped because CacheLib needs a few 4 MB slabs, which leaves out 11 traces at
-1% and 4 at 5%). Tuning helps clearly at 5% and not at 1%, where it is as often worse as better on the traces with
-the largest changes:
+`--all --reverse`; caches under 8 MB are skipped because CacheLib needs at least two 4 MB slabs, which leaves out 3
+traces at 1% and 1 at 5%).
+
+Our first version of this run showed no gain at 1% (-0.37% of fixed's misses, 12 traces losing more than 1% of ARC's
+misses). The cause was our shadow sizing, not CacheLib: each shadow was at least 64 MB, and at 1% the live cache is
+under 64 MB on about half the traces, so the shadows modeled a cache up to 20 times larger than the live one and
+picked splits that suit a large cache. The worst traces were all small caches (12 to 40 MB). Shadows are now never
+larger than the live cache (below 64 MB they are full copies of it, sample rate 1), and the tuned runs on those caches
+were redone (`--rerun-small`, results/real/cachelib_small_raw.csv). The three worst traces went from -13.8, -13.3 and
+-5.3% of fixed's misses to +8.8, +7.6 and +8.4%:
 
 ```
 CACHELIB (Lru2QAllocator / MM2Q), all new traces, first 12M requests, 4000-byte values. In-place tuning of the hot/cold split vs CacheLib's default (30/30), windows 2..n: mean [95% CI] | tuned better/worse
-  cache 1% (81 traces)
-    misses saved (% of fixed)  -0.37 [-1.22, +0.41] | 53/28
-    gain (% of ARC's misses)   -0.30 [-1.30, +0.73] | 53/28
-    hit ratio change (points)  +0.06 [-0.29, +0.41] | 53/28
-    losses over 1% of ARC's misses: 12
-  cache 5% (88 traces)
-    misses saved (% of fixed)  +1.82 [+1.22, +2.48] | 72/15
-    gain (% of ARC's misses)   +1.98 [+1.31, +2.72] | 72/15
-    hit ratio change (points)  +0.55 [+0.36, +0.76] | 72/15
-    losses over 1% of ARC's misses: 3
+  cache 1% (89 traces)
+    misses saved (% of fixed)  +1.12 [+0.70, +1.61] | 71/18
+    gain (% of ARC's misses)   +1.35 [+0.76, +2.11] | 71/18
+    hit ratio change (points)  +0.52 [+0.31, +0.77] | 71/18
+    losses over 1% of ARC's misses: 1
+  cache 5% (91 traces)
+    misses saved (% of fixed)  +1.90 [+1.31, +2.52] | 74/16
+    gain (% of ARC's misses)   +2.07 [+1.41, +2.78] | 74/16
+    hit ratio change (points)  +0.59 [+0.38, +0.80] | 74/16
+    losses over 1% of ARC's misses: 2
 ```
+
+The lesson carries over to any shadow-based tuner: a miniature cache has to model the live cache's size, and a floor
+on the shadow size for the sake of the cache library breaks that on small caches unless the sample rate is capped
+at 1 and the shadow shrinks with the live cache.
 
 ## In-place tuning on a live data path (`native/blockcache.c`, `scripts/blockcache_eval.py`)
 

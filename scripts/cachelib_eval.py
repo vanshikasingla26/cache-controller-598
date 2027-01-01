@@ -27,7 +27,7 @@ R = "results/real"
 BYTES_PER_ITEM = 4710
 IDS = "/home/claude/ids"
 SHADOW_MIN = 64 << 20  # shadows are at least this large (mm2q_tune), or the live cache's size if that is smaller
-MIN_BYTES = 64 << 20  # CacheLib needs a few 4 MB slabs; smaller caches are skipped (and noted in the summary)
+MIN_BYTES = 8 << 20  # CacheLib needs at least two 4 MB slabs (a 122 KB cache aborts); smaller caches are skipped
 
 
 def run_all(a):

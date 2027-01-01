@@ -205,3 +205,5 @@ python -u scripts/bytes_eval.py --set more --shard 1/2
 python scripts/bytes_eval.py --summary --set more
 python -u scripts/cachelib_eval.py
 python -u scripts/cachelib_eval.py --all
+python -u scripts/cachelib_eval.py --rerun-small
+python scripts/cachelib_eval.py --all --summary

@@ -1,11 +1,11 @@
 CACHELIB (Lru2QAllocator / MM2Q), all new traces, first 12M requests, 4000-byte values. In-place tuning of the hot/cold split vs CacheLib's default (30/30), windows 2..n: mean [95% CI] | tuned better/worse
-  cache 1% (81 traces)
-    misses saved (% of fixed)  -0.37 [-1.22, +0.41] | 53/28
-    gain (% of ARC's misses)   -0.30 [-1.30, +0.73] | 53/28
-    hit ratio change (points)  +0.06 [-0.29, +0.41] | 53/28
-    losses over 1% of ARC's misses: 12
-  cache 5% (88 traces)
-    misses saved (% of fixed)  +1.82 [+1.22, +2.48] | 72/15
-    gain (% of ARC's misses)   +1.98 [+1.31, +2.72] | 72/15
-    hit ratio change (points)  +0.55 [+0.36, +0.76] | 72/15
-    losses over 1% of ARC's misses: 3
+  cache 1% (89 traces)
+    misses saved (% of fixed)  +1.12 [+0.70, +1.61] | 71/18
+    gain (% of ARC's misses)   +1.35 [+0.76, +2.11] | 71/18
+    hit ratio change (points)  +0.52 [+0.31, +0.77] | 71/18
+    losses over 1% of ARC's misses: 1
+  cache 5% (91 traces)
+    misses saved (% of fixed)  +1.90 [+1.31, +2.52] | 74/16
+    gain (% of ARC's misses)   +2.07 [+1.41, +2.78] | 74/16
+    hit ratio change (points)  +0.59 [+0.38, +0.80] | 74/16
+    losses over 1% of ARC's misses: 2
