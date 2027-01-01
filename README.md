@@ -1337,6 +1337,47 @@ PERSISTENCE BOUND FOR IN-PLACE RE-TUNING, new traces, 15 S3-FIFO settings. % of 
 
 Reproduce: `python scripts/persistence_bound.py`
 
+## The persistence model on 2Q and W-TinyLFU tuning (`scripts/static_all_eval.py`, `scripts/persistence_bound_families.py`)
+
+Does the model above hold beyond S3-FIFO? For every new trace and cache size we replay every fixed setting of our 2Q
+(18 settings of Kin x Kout) and our W-TinyLFU (9 window sizes) in one pass (`--static-all`; the default setting's
+rates match the fixed runs of the earlier sections exactly), compute G_free, rho and the bound rho x G_free, and compare
+it with what in-place tuning of that family achieved on the live cache (the shadows vs fixed runs above).
+
+```
+PERSISTENCE BOUND ON 2Q AND W-TINYLFU TUNING, new traces. % of ARC's misses, windows 2..n.
+  G_free: hindsight best setting per window | best single setting: one fixed setting picked in hindsight |
+  bound: rho x G_free | FTL: follow the leader on fixed rates | achieved: in-place tuning on the live cache
+  2Q (18 settings, default 0.25,0.5); max |fixed from this pass - fixed in the live run| = 0
+    cache 1% (90 traces): G_free 2.43, best single setting 2.16, rho median 0.78, bound 1.89, FTL 2.02, achieved 1.87
+      bound vs achieved: Pearson +0.98, Spearman +0.88, slope through 0 1.01; achieved - bound mean -0.02 [-0.20, +0.14]; achieved / bound 99%; lost to imperfect persistence 22%
+    cache 5% (91 traces): G_free 4.70, best single setting 3.81, rho median 0.66, bound 3.18, FTL 3.47, achieved 3.24
+      bound vs achieved: Pearson +0.98, Spearman +0.91, slope through 0 0.99; achieved - bound mean +0.06 [-0.16, +0.31]; achieved / bound 102%; lost to imperfect persistence 32%
+    cache 10% (91 traces): G_free 4.41, best single setting 3.24, rho median 0.50, bound 2.43, FTL 2.80, achieved 1.97
+      bound vs achieved: Pearson +0.92, Spearman +0.78, slope through 0 0.93; achieved - bound mean -0.46 [-0.79, -0.12]; achieved / bound 81%; lost to imperfect persistence 45%
+  W-TinyLFU (9 settings, default 0.01); max |fixed from this pass - fixed in the live run| = 0
+    cache 1% (90 traces): G_free 4.66, best single setting 4.33, rho median 0.82, bound 4.06, FTL 4.27, achieved 4.11
+      bound vs achieved: Pearson +0.98, Spearman +0.95, slope through 0 1.01; achieved - bound mean +0.05 [-0.14, +0.21]; achieved / bound 101%; lost to imperfect persistence 13%
+    cache 5% (91 traces): G_free 6.64, best single setting 5.57, rho median 0.50, bound 4.72, FTL 5.10, achieved 4.97
+      bound vs achieved: Pearson +0.92, Spearman +0.86, slope through 0 1.07; achieved - bound mean +0.25 [-0.45, +1.02]; achieved / bound 105%; lost to imperfect persistence 29%
+    cache 10% (91 traces): G_free 8.42, best single setting 6.82, rho median 0.35, bound 5.55, FTL 6.18, achieved 5.69
+      bound vs achieved: Pearson +0.96, Spearman +0.84, slope through 0 1.14; achieved - bound mean +0.14 [-0.55, +0.98]; achieved / bound 103%; lost to imperfect persistence 34%
+```
+
+The bound predicts the per-trace gain of in-place tuning for both families about as well as for S3-FIFO: Pearson 0.92
+to 0.98, slope through 0 between 0.93 and 1.14, and the mean achieved gain within 5% of the bound in five of six cases.
+The exception is 2Q at a 10% cache, where tuning gets 81% of the bound ([-0.79, -0.12] below it). Changing Kin and
+Kout on a large live 2Q cache moves many blocks between queues, so those changes may not be free; we have not tested
+this. As for S3-FIFO, the share of the hindsight gain lost to imperfect persistence grows with cache size (13 to 22% at
+1%, 29 to 45% at 10%), and persistence, not the choice of rule, sets how much of the hindsight gain online tuning
+can get.
+
+```
+python -u scripts/static_all_eval.py --family 2q   # optionally a second worker with --reverse
+python -u scripts/static_all_eval.py --family wt
+python scripts/persistence_bound_families.py
+```
+
 ## Tuning within a family plus rare family switches (`native/multifamily.c`, `scripts/multifamily_eval.py`)
 
 Picking, per trace and in hindsight, the best of in-place-tuned S3-FIFO, 2Q and W-TinyLFU would gain +1.45 / +3.38 /

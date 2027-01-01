@@ -3,6 +3,7 @@ size (native/adaptive_2q --static-all, native/adaptive_wtinylfu --static-all), f
 scripts/persistence_bound.py. Output: results/real/static_all_{2q,wt}_raw_<i>.csv
 
   python -u scripts/static_all_eval.py --family 2q|wt [--shard i/n]
+Jobs run in a fixed random order, so the traces done at any point are a random sample of the (trace, size) pairs.
 """
 import argparse
 import os
@@ -25,20 +26,25 @@ def jobs():
     rates = rates[rates.set == "new"].drop_duplicates(["trace", "size"])
     capm = {(t, round(f, 4)): int(c) for t, f, c in rates[["trace", "size", "capacity"]].values}
     base["cap"] = [capm.get((p.split("/")[2] + ":" + os.path.basename(p).split(".")[0], f), 0) for p, f in zip(base.trace, base["size"])]
-    return base[base.cap > 0]
+    return base[base.cap > 0].sample(frac=1, random_state=598)  # random order: a run stopped early is a random sample
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--family", choices=["2q", "wt"], required=True)
     ap.add_argument("--shard", default="0/1")
+    ap.add_argument("--reverse", action="store_true", help="a second worker: from the end of the order, into raw_rev")
     a = ap.parse_args()
     si, sn = map(int, a.shard.split("/"))
-    rawp = os.path.join(R, f"static_all_{a.family}_raw_{si}.csv")
+    rawp = os.path.join(R, f"static_all_{a.family}_raw_{'rev' if a.reverse else si}.csv")
+    other = os.path.join(R, f"static_all_{a.family}_raw_{si if a.reverse else 'rev'}.csv")
     rows = pd.read_csv(rawp).to_dict("records") if os.path.exists(rawp) else []
     done = {(r["trace"], round(r["size"], 4)) for r in rows}
     T0 = time.time()
-    for p, f, nw, cap in jobs()[["trace", "size", "nwin", "cap"]].values.tolist()[si::sn]:
+    todo = jobs()[["trace", "size", "nwin", "cap"]].values.tolist()[si::sn]
+    for p, f, nw, cap in (todo[::-1] if a.reverse else todo):
+        if os.path.exists(other):  # the other worker's results
+            done |= {(t, round(z, 4)) for t, z in pd.read_csv(other, usecols=["trace", "size"]).values}
         if (p, round(f, 4)) in done:
             continue
         out = subprocess.run([os.path.join(os.path.dirname(__file__), "..", "native", BIN[a.family]), "--trace", p, "--cap",

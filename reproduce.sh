@@ -207,3 +207,6 @@ python -u scripts/cachelib_eval.py
 python -u scripts/cachelib_eval.py --all
 python -u scripts/cachelib_eval.py --rerun-small
 python scripts/cachelib_eval.py --all --summary
+python -u scripts/static_all_eval.py --family 2q
+python -u scripts/static_all_eval.py --family wt
+python scripts/persistence_bound_families.py

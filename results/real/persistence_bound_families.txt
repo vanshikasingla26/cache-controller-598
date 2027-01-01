@@ -1,0 +1,17 @@
+PERSISTENCE BOUND ON 2Q AND W-TINYLFU TUNING, new traces. % of ARC's misses, windows 2..n.
+  G_free: hindsight best setting per window | best single setting: one fixed setting picked in hindsight |
+  bound: rho x G_free | FTL: follow the leader on fixed rates | achieved: in-place tuning on the live cache
+  2Q (18 settings, default 0.25,0.5); max |fixed from this pass - fixed in the live run| = 0
+    cache 1% (90 traces): G_free 2.43, best single setting 2.16, rho median 0.78, bound 1.89, FTL 2.02, achieved 1.87
+      bound vs achieved: Pearson +0.98, Spearman +0.88, slope through 0 1.01; achieved - bound mean -0.02 [-0.20, +0.14]; achieved / bound 99%; lost to imperfect persistence 22%
+    cache 5% (91 traces): G_free 4.70, best single setting 3.81, rho median 0.66, bound 3.18, FTL 3.47, achieved 3.24
+      bound vs achieved: Pearson +0.98, Spearman +0.91, slope through 0 0.99; achieved - bound mean +0.06 [-0.16, +0.31]; achieved / bound 102%; lost to imperfect persistence 32%
+    cache 10% (91 traces): G_free 4.41, best single setting 3.24, rho median 0.50, bound 2.43, FTL 2.80, achieved 1.97
+      bound vs achieved: Pearson +0.92, Spearman +0.78, slope through 0 0.93; achieved - bound mean -0.46 [-0.79, -0.12]; achieved / bound 81%; lost to imperfect persistence 45%
+  W-TinyLFU (9 settings, default 0.01); max |fixed from this pass - fixed in the live run| = 0
+    cache 1% (90 traces): G_free 4.66, best single setting 4.33, rho median 0.82, bound 4.06, FTL 4.27, achieved 4.11
+      bound vs achieved: Pearson +0.98, Spearman +0.95, slope through 0 1.01; achieved - bound mean +0.05 [-0.14, +0.21]; achieved / bound 101%; lost to imperfect persistence 13%
+    cache 5% (91 traces): G_free 6.64, best single setting 5.57, rho median 0.50, bound 4.72, FTL 5.10, achieved 4.97
+      bound vs achieved: Pearson +0.92, Spearman +0.86, slope through 0 1.07; achieved - bound mean +0.25 [-0.45, +1.02]; achieved / bound 105%; lost to imperfect persistence 29%
+    cache 10% (91 traces): G_free 8.42, best single setting 6.82, rho median 0.35, bound 5.55, FTL 6.18, achieved 5.69
+      bound vs achieved: Pearson +0.96, Spearman +0.84, slope through 0 1.14; achieved - bound mean +0.14 [-0.55, +0.98]; achieved / bound 103%; lost to imperfect persistence 34%
