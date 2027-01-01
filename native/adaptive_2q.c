@@ -127,7 +127,7 @@ int main(int argc, char **argv) {
   uint64_t cap = 0;
   int64_t window = 500000, nwin = 24;
   double kin0 = 0.25, kout0 = 0.5, rate = 0.05, alpha = 0.3, margin = 0.0;
-  int shadows = 0;
+  int shadows = 0, static_all = 0;
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--trace")) trace = argv[++i];
     else if (!strcmp(argv[i], "--cap")) cap = strtoull(argv[++i], NULL, 10);
@@ -135,6 +135,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--nwin")) nwin = atoll(argv[++i]);
     else if (!strcmp(argv[i], "--static")) { kin0 = atof(argv[++i]); kout0 = atof(argv[++i]); }
     else if (!strcmp(argv[i], "--shadows")) shadows = 1;
+    else if (!strcmp(argv[i], "--static-all")) static_all = 1;
     else if (!strcmp(argv[i], "--rate")) rate = atof(argv[++i]);
     else if (!strcmp(argv[i], "--alpha")) alpha = atof(argv[++i]);
     else if (!strcmp(argv[i], "--margin")) margin = atof(argv[++i]);
@@ -154,6 +155,18 @@ int main(int argc, char **argv) {
   double SI[NS], SO[NS];
   for (int a = 0; a < 6; a++) for (int b = 0; b < 3; b++) { SI[a * 3 + b] = KI[a]; SO[a * 3 + b] = KO[b]; }
   int cur = 3 * 3 + 1;  // (0.25, 0.5)
+  if (static_all) {  // every grid setting as a fixed 2Q, one pass; prints hr_<kin>,<kout> per window
+    q2_t *cs = malloc(sizeof(q2_t) * NS);
+    for (int k = 0; k < NS; k++) q2_init(&cs[k], cap, SI[k], SO[k]);
+    double *hw = calloc(NS * nwin, sizeof(double));
+    for (int64_t w = 0; w < nwin; w++) {
+      int64_t hk[NS] = {0};
+      for (int64_t i = w * window; i < (w + 1) * window; i++) for (int k = 0; k < NS; k++) hk[k] += q2_get(&cs[k], ids[i]);
+      for (int k = 0; k < NS; k++) hw[k * nwin + w] = (double)hk[k] / window;
+    }
+    for (int k = 0; k < NS; k++) { printf("hr_%g,%g", SI[k], SO[k]); for (int64_t w = 0; w < nwin; w++) printf(" %.10f", hw[k * nwin + w]); printf("\n"); }
+    return 0;
+  }
   q2_t live; q2_init(&live, cap, kin0, kout0);
   q2_t *sh = malloc(sizeof(q2_t) * NS); double sm[NS] = {0};
   uint64_t mcap = (uint64_t)(cap * rate + 0.5); if (mcap < 50) mcap = 50;

@@ -151,6 +151,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--static")) { mode = 0; w0 = atof(argv[++i]); }
     else if (!strcmp(argv[i], "--shadows")) mode = 1;
     else if (!strcmp(argv[i], "--climb")) mode = 2;
+    else if (!strcmp(argv[i], "--static-all")) mode = 3;
     else if (!strcmp(argv[i], "--rate")) rate = atof(argv[++i]);
     else if (!strcmp(argv[i], "--alpha")) alpha = atof(argv[++i]);
     else if (!strcmp(argv[i], "--margin")) margin = atof(argv[++i]);
@@ -167,6 +168,18 @@ int main(int argc, char **argv) {
 
   enum { NS = 9 };
   const double WS[NS] = {0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8};
+  if (mode == 3) {  // every grid window as a fixed W-TinyLFU, one pass; prints hr_<w> per window
+    wt_t *cs = malloc(sizeof(wt_t) * NS);
+    for (int k = 0; k < NS; k++) wt_init(&cs[k], cap, WS[k]);
+    double *hw = calloc(NS * nwin, sizeof(double));
+    for (int64_t w = 0; w < nwin; w++) {
+      int64_t hk[NS] = {0};
+      for (int64_t i = w * window; i < (w + 1) * window; i++) for (int k = 0; k < NS; k++) hk[k] += wt_get(&cs[k], ids[i]);
+      for (int k = 0; k < NS; k++) hw[k * nwin + w] = (double)hk[k] / window;
+    }
+    for (int k = 0; k < NS; k++) { printf("hr_%g", WS[k]); for (int64_t w = 0; w < nwin; w++) printf(" %.10f", hw[k * nwin + w]); printf("\n"); }
+    return 0;
+  }
   wt_t live; wt_init(&live, cap, w0);
   double wf = w0;
   wt_t sh[NS]; double sm[NS] = {0};

@@ -95,7 +95,9 @@ int main(int argc, char** argv) {
   int cur = 4;  // hot 30 / cold 30
   Inst live = make(bytes, HOT[cur], COLD[cur]);
   std::vector<Inst> sh;
-  size_t sbytes = std::max<size_t>((size_t)(bytes * rate), (size_t)64 << 20);  // at least 64 MB per shadow
+  // at least 64 MB per shadow (CacheLib needs a few 4 MB slabs), but never larger than the live cache: below 64 MB the
+  // shadows are full copies (sample rate 1) of the live cache's size, so each one models the cache it is meant to model
+  size_t sbytes = std::max<size_t>((size_t)(bytes * rate), std::min<size_t>(bytes, (size_t)64 << 20));
   double srate = std::min(1.0, (double)sbytes / bytes);  // sample rate matched to the shadow size
   if (tune) for (int k = 0; k < NS; k++) sh.push_back(make(sbytes, HOT[k], COLD[k]));
   double sm[NS] = {0};

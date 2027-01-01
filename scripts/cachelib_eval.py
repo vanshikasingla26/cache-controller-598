@@ -26,6 +26,7 @@ N = os.path.join(os.path.dirname(__file__), "..", "native")
 R = "results/real"
 BYTES_PER_ITEM = 4710
 IDS = "/home/claude/ids"
+SHADOW_MIN = 64 << 20  # shadows are at least this large (mm2q_tune), or the live cache's size if that is smaller
 MIN_BYTES = 64 << 20  # CacheLib needs a few 4 MB slabs; smaller caches are skipped (and noted in the summary)
 
 
@@ -65,10 +66,7 @@ def run_all(a):
                 pd.DataFrame(rows).to_csv(rawp, index=False)
                 print(f"  {p} {f:.0%} {mode}: items {rows[-1]['items']} {rows[-1]['time_s']:.0f} s", flush=True)
         os.remove(idf)
-    parts = [pd.read_csv(x) for x in (os.path.join(R, "cachelib_all_raw.csv"), os.path.join(R, "cachelib_all_raw_rev.csv"))
-             if os.path.exists(x)]
-    df = pd.concat(parts).drop_duplicates(["trace", "size", "mode"])
-    df["size"] = df["size"].round(4)
+    df = all_rows()
     cm = c.set_index(["file", "size"])
     L = ["CACHELIB (Lru2QAllocator / MM2Q), all new traces, first 12M requests, 4000-byte values. In-place tuning of the "
          "hot/cold split vs CacheLib's default (30/30), windows 2..n: mean [95% CI] | tuned better/worse"]
@@ -93,12 +91,56 @@ def run_all(a):
     open(os.path.join(R, "cachelib_all.txt"), "w").write(txt + "\n")
 
 
+def all_rows():
+    d = pd.concat([pd.read_csv(os.path.join(R, x)) for x in ("cachelib_all_raw.csv", "cachelib_all_raw_rev.csv")
+                   if os.path.exists(os.path.join(R, x))]).drop_duplicates(["trace", "size", "mode"])
+    d["size"] = d["size"].round(4)
+    sp = os.path.join(R, "cachelib_small_raw.csv")
+    if os.path.exists(sp):  # the corrected tuned runs replace the first ones
+        s = pd.read_csv(sp)
+        s["size"] = s["size"].round(4)
+        key = set(zip(s.trace, s["size"], s["mode"]))
+        d = pd.concat([d[[k not in key for k in zip(d.trace, d["size"], d["mode"])]], s], ignore_index=True)
+    return d
+
+
+def rerun_small():
+    d = all_rows()
+    t = d[(d["mode"] == "tuned") & (d.cap * BYTES_PER_ITEM < SHADOW_MIN)]
+    sp = os.path.join(R, "cachelib_small_raw.csv")
+    rows = pd.read_csv(sp).to_dict("records") if os.path.exists(sp) else []
+    done = {(r["trace"], round(r["size"], 4)) for r in rows}
+    os.makedirs(IDS, exist_ok=True)
+    for p, g in t.groupby("trace"):
+        todo = [(f, int(c)) for f, c in g[["size", "cap"]].values if (p, round(f, 4)) not in done]
+        if not todo:
+            continue
+        idf = os.path.join(IDS, os.path.basename(p) + ".small.bin")
+        subprocess.run([f"{N}/dump_ids", "--trace", p, "--out", idf, "--nreq", "12000000"], check=True, capture_output=True)
+        for f, cap in todo:
+            out = subprocess.run([f"{N}/cachelib/build/mm2q_tune", "--ids", idf, "--bytes", str(cap * BYTES_PER_ITEM), "--tune"],
+                                 capture_output=True, text=True, check=True).stdout
+            dd = dict(line.split(" ", 1) for line in out.splitlines() if " " in line)
+            hr = [float(x) for x in dd["hr"].split()]
+            rows.append({"trace": p, "size": f, "mode": "tuned", "cap": cap, "items": int(dd["items"]), "plan": dd["plan"],
+                         "time_s": float(dd["time_s"]), "shadow_rate": float(dd["shadow_rate"]),
+                         **{f"w{i + 1}": v for i, v in enumerate(hr)}})
+            pd.DataFrame(rows).to_csv(sp, index=False)
+            print(f"  {p} {f:.0%} cap {cap}: {float(dd['time_s']):.0f} s", flush=True)
+        os.remove(idf)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--reverse", action="store_true", help="with --all: work from the last trace (a second process)")
     ap.add_argument("--summary", action="store_true", help="with --all: only summarize")
+    ap.add_argument("--rerun-small", action="store_true",
+                    help="rerun the tuned runs whose live cache is under 64 MB, with shadows no larger than the live cache "
+                         "(the first --all runs used 64 MB shadows there, larger than the cache they modeled)")
     a = ap.parse_args()
+    if a.rerun_small:
+        return rerun_small()
     if a.all:
         return run_all(a)
     picks, caps = picks_and_caps()
